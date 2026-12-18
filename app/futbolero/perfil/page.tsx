@@ -3,6 +3,8 @@ import { createClient } from "@/lib/supabase/server";
 import { logout } from "@/app/login/actions";
 import { Avatar } from "@/components/shared/Avatar";
 import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import { PerfilForm } from "@/components/futbolero/PerfilForm";
 
 export default async function PerfilPage() {
   const supabase = await createClient();
@@ -11,7 +13,7 @@ export default async function PerfilPage() {
   } = await supabase.auth.getUser();
   if (!user) redirect("/login");
 
-  const { data: perfil } = await supabase.from("usuarios").select("nombre, email").eq("id", user.id).single();
+  const { data: perfil } = await supabase.from("usuarios").select("nombre, email, telefono").eq("id", user.id).single();
   const nombre = perfil?.nombre ?? "";
   const email = perfil?.email ?? user.email ?? "";
 
@@ -26,6 +28,10 @@ export default async function PerfilPage() {
           <p className="text-[15px] text-muted-foreground">{email}</p>
         </div>
       </div>
+
+      <Card className="px-5 py-5">
+        <PerfilForm nombre={nombre} telefono={perfil?.telefono ?? null} />
+      </Card>
 
       <form action={logout}>
         <Button type="submit" variant="outline" size="lg" className="w-full">
