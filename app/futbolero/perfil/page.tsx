@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { PerfilForm } from "@/components/futbolero/PerfilForm";
 import { FotoPerfil } from "@/components/futbolero/FotoPerfil";
 import Link from "next/link";
-import { ChevronRight, Users } from "lucide-react";
+import { ChevronRight, Users, Shield } from "lucide-react";
 
 export default async function PerfilPage() {
   const supabase = await createClient();
@@ -38,6 +38,7 @@ export default async function PerfilPage() {
       <ul className="flex flex-col overflow-hidden rounded-card bg-card">
         {[
           { href: "/futbolero/amigos", label: "Amigos", Icono: Users },
+          { href: "/futbolero/equipos", label: "Mis equipos", Icono: Shield },
         ].map(({ href, label, Icono }) => (
           <li key={href} className="border-b border-border last:border-0">
             <Link href={href} className="flex items-center gap-3 px-4 py-3.5 text-[16px] font-semibold">

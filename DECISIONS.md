@@ -3,6 +3,13 @@
 Ver SPEC.md 10.7. Registro breve de decisiones no cubiertas explícitamente por
 SPEC.md, para que el siguiente agente no tenga que re-descubrir el contexto.
 
+## 2026-12-18 — Equipos, invitación por enlace y Partido (odd/tasks/fase-1-2.md T11)
+
+- **Partido:** se crea la entidad `partidos` (migración 22) = una reserva + un equipo + un cupo (default 10). La Fase 2 y la 3 cuelgan de acá (pool, publicaciones, estadísticas, cumplimiento). Una reserva tiene como máximo un partido.
+- **Equipos:** solo se entra con el enlace de invitación (`unirse_a_equipo`), no hay insert directo en `equipo_miembros`. El capitán puede generar un enlace nuevo, que invalida el anterior. La invitación por WhatsApp es un enlace `wa.me` con el texto armado: no necesita la API de WhatsApp (jugador #N3).
+- **Asistencia:** cada integrante responde "Voy" o "No voy" desde el equipo o desde la reserva. El resumen muestra cuántos van y cuántos faltan.
+- **Fuera de este slice:** conectar el cobro grupal con los integrantes del equipo (hoy el link de cobro sigue siendo anónimo) y el pool comunitario (DECISIÓN D5).
+
 ## 2026-12-18 — Notificaciones base: bandeja en la app, push web y correo (odd/tasks/fase-1-2.md T9)
 
 - **Bandeja en la app:** `notificaciones` (migración 20) guarda cada aviso, que se ve en `/futbolero/avisos` y `/admin/avisos`. El usuario solo puede marcarlos como leídos.

@@ -8,6 +8,7 @@ import { cobroGrupalHabilitado } from "@/lib/featureFlags";
 import { cancelarReserva } from "./actions";
 import { horarioTerminado } from "@/lib/resenas";
 import { FormResena } from "@/components/futbolero/FormResena";
+import { PartidoDeReserva } from "@/components/futbolero/PartidoDeReserva";
 
 export default async function ReservaDetallePage({
   params,
@@ -135,6 +136,12 @@ export default async function ReservaDetallePage({
       aportesIniciales={aportes ?? []}
       origenSitio={origenSitio}
       cobroGrupalHabilitado={mostrarCobroGrupal}
+    />
+    <PartidoDeReserva
+      supabase={supabase}
+      reservaId={reserva.id}
+      userId={user.id}
+      activa={["creada", "pendiente_validacion", "confirmada"].includes(reserva.estado) && !horarioTerminado(slot.fecha, slot.hora_fin)}
     />
     {puedeCalificar && <FormResena reservaId={reserva.id} existente={resena} />}
     </>

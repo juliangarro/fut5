@@ -1,0 +1,21 @@
+import { describe, expect, test } from "vitest";
+import { enlaceWhatsApp, faltan, textoInvitacion, validarEquipo } from "./equipos";
+
+function fd(c: Record<string, string>) {
+  const f = new FormData();
+  for (const [k, v] of Object.entries(c)) f.set(k, v);
+  return f;
+}
+
+describe("equipos", () => {
+  test("valida nombre", () => expect(validarEquipo(fd({ nombre: "x" }))).toEqual({ error: "El nombre debe tener entre 2 y 50 caracteres." }));
+  test("descripción vacía queda en null", () => expect(validarEquipo(fd({ nombre: " Los Pibes ", descripcion: " " }))).toEqual({ nombre: "Los Pibes", descripcion: null }));
+  test("faltan nunca es negativo", () => {
+    expect(faltan(10, 7)).toBe(3);
+    expect(faltan(10, 12)).toBe(0);
+  });
+  test("enlace de WhatsApp con el texto codificado", () =>
+    expect(enlaceWhatsApp(textoInvitacion("Los Pibes & Cía", "https://app/x"))).toBe(
+      "https://wa.me/?text=%C2%A1Unite%20a%20Los%20Pibes%20%26%20C%C3%ADa%20en%20Dale%20Cancha!%20https%3A%2F%2Fapp%2Fx"
+    ));
+});

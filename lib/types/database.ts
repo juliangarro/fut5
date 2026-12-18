@@ -345,6 +345,38 @@ export interface Database {
         Update: { estado: "aceptada" };
         Relationships: [];
       };
+      equipos: {
+        Row: {
+          id: string;
+          nombre: string;
+          descripcion: string | null;
+          imagen_path: string | null;
+          capitan_id: string;
+          token_invitacion: string;
+          created_at: string;
+        };
+        Insert: { nombre: string; descripcion?: string | null; capitan_id: string };
+        Update: Partial<{ nombre: string; descripcion: string | null; imagen_path: string | null }>;
+        Relationships: [];
+      };
+      equipo_miembros: {
+        Row: { equipo_id: string; user_id: string; rol: "capitan" | "miembro"; unido_at: string };
+        Insert: never;
+        Update: never;
+        Relationships: [];
+      };
+      partidos: {
+        Row: { id: string; reserva_id: string; equipo_id: string; creado_por: string; cupo: number; created_at: string };
+        Insert: { reserva_id: string; equipo_id: string; creado_por: string; cupo?: number };
+        Update: Partial<{ cupo: number }>;
+        Relationships: [];
+      };
+      partido_asistencia: {
+        Row: { partido_id: string; user_id: string; va: boolean; respondido_at: string };
+        Insert: { partido_id: string; user_id: string; va: boolean };
+        Update: Partial<{ va: boolean }>;
+        Relationships: [];
+      };
       push_suscripciones: {
         Row: { id: string; user_id: string; endpoint: string; p256dh: string; auth: string; created_at: string };
         Insert: { user_id: string; endpoint: string; p256dh: string; auth: string };
@@ -384,6 +416,36 @@ export interface Database {
           estado: "pendiente" | "aceptada";
           la_pedi_yo: boolean;
         }[];
+      };
+      equipo_por_invitacion: {
+        Args: { p_token: string };
+        Returns: { id: string; nombre: string; descripcion: string | null; imagen_path: string | null; miembros: number; ya_soy_miembro: boolean }[];
+      };
+      unirse_a_equipo: { Args: { p_token: string }; Returns: string };
+      renovar_invitacion: { Args: { p_equipo_id: string }; Returns: string };
+      miembros_de_equipo: {
+        Args: { p_equipo_id: string };
+        Returns: { user_id: string; nombre: string; foto_path: string | null; rol: "capitan" | "miembro" }[];
+      };
+      partidos_de_equipo: {
+        Args: { p_equipo_id: string };
+        Returns: {
+          partido_id: string;
+          reserva_id: string;
+          cancha: string;
+          fecha: string;
+          hora_inicio: string;
+          hora_fin: string;
+          cupo: number;
+          van: number;
+          no_van: number;
+          mi_respuesta: boolean | null;
+          estado_reserva: EstadoReserva;
+        }[];
+      };
+      asistencia_de_partido: {
+        Args: { p_partido_id: string };
+        Returns: { user_id: string; nombre: string; foto_path: string | null; va: boolean | null }[];
       };
       resenas_de_cancha: {
         Args: { p_cancha_id: string; p_limite?: number };
