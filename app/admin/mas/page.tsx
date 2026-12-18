@@ -1,11 +1,12 @@
 import Link from "next/link";
-import { LandPlot, ChartColumn, Plus, ChevronRight } from "lucide-react";
+import { LandPlot, ChartColumn, Plus, ChevronRight, Star } from "lucide-react";
 import { logout } from "@/app/login/actions";
 import { Button } from "@/components/ui/button";
 
 const LINKS = [
   { href: "/admin/canchas", label: "Canchas", icono: LandPlot },
   { href: "/admin/insights", label: "Estadísticas", icono: ChartColumn },
+  { href: "/admin/resenas", label: "Reseñas", icono: Star },
   { href: "/admin/canchas/nueva", label: "Nueva cancha", icono: Plus },
 ];
 

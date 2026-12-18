@@ -85,7 +85,7 @@ S16 · Pulir recursivamente las instrucciones del proyecto (`AGENTS.md`/`CLAUDE.
 | T2 | S5 | vencimiento de `creada` + vencimiento al vuelo | fix(reservas) |
 | T3 | S3 | perfil jugador (foto, posición, teléfono) | feat(perfil) |
 | T4 | S4 | localidad + filtros | feat(canchas) |
-| T5 | S6 | reseñas | pending |
+| T5 | S6 | reseñas | feat(resenas) |
 | T6 | S7, S8 | perfil negocio + agenda | pending |
 | T7 | S9 | reservas manuales | pending |
 | T8 | S10 | reglas recurrentes + bloqueos + precio | pending |

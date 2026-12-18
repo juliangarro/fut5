@@ -276,6 +276,10 @@ export interface Database {
         Args: Record<string, never>;
         Returns: void;
       };
+      resenas_de_cancha: {
+        Args: { p_cancha_id: string; p_limite?: number };
+        Returns: { id: string; puntaje: number; comentario: string | null; created_at: string; autor: string }[];
+      };
       vencer_suscripciones_y_addons: {
         Args: Record<string, never>;
         Returns: void;

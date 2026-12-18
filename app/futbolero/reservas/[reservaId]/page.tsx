@@ -6,6 +6,8 @@ import { obtenerUrlComprobanteFirmada } from "@/lib/obtenerUrlComprobanteFirmada
 import { ReservaEstado } from "@/components/ReservaEstado";
 import { cobroGrupalHabilitado } from "@/lib/featureFlags";
 import { cancelarReserva } from "./actions";
+import { horarioTerminado } from "@/lib/resenas";
+import { FormResena } from "@/components/futbolero/FormResena";
 
 export default async function ReservaDetallePage({
   params,
@@ -107,7 +109,13 @@ export default async function ReservaDetallePage({
     ? await obtenerUrlComprobanteFirmada(supabase, reserva.comprobante_url, reserva.id)
     : null;
 
+  const puedeCalificar = reserva.estado === "confirmada" && horarioTerminado(slot.fecha, slot.hora_fin);
+  const { data: resena } = puedeCalificar
+    ? await supabase.from("calificaciones").select("puntaje, comentario").eq("reserva_id", reserva.id).maybeSingle()
+    : { data: null };
+
   return (
+    <>
     <ReservaEstado
       reservaInicial={{
         id: reserva.id,
@@ -128,5 +136,7 @@ export default async function ReservaDetallePage({
       origenSitio={origenSitio}
       cobroGrupalHabilitado={mostrarCobroGrupal}
     />
+    {puedeCalificar && <FormResena reservaId={reserva.id} existente={resena} />}
+    </>
   );
 }
