@@ -95,6 +95,16 @@ S16 · Pulir recursivamente las instrucciones del proyecto (`AGENTS.md`/`CLAUDE.
 | T12 | S15 | clientes del dueño + ausencias | feat(clientes) |
 | T13 | S16 | instrucciones del proyecto | docs(agentes) |
 
+## Para publicar (lo hace o autoriza el humano)
+
+1. Revisar y mergear la PR de `feat/fase-1-2-autonomo`.
+2. Correr las migraciones 12 a 24 contra Supabase de producción, en orden. Antes, hacer un respaldo: el plan Free no tiene backups.
+3. Configurar SMTP propio en Supabase Auth, para la confirmación de correo y la recuperación de contraseña.
+4. Cargar las variables de `.env.example` (VAPID, Resend, `NEXT_PUBLIC_SITE_URL`) en Vercel.
+5. Desplegar `vercel.json`, que trae el cron nuevo `generar-horarios`.
+6. Avisar a las cuentas actuales que entren con "¿Olvidaste tu contraseña?", porque no tienen contraseña.
+7. Revisar las pantallas nuevas en el preview de Vercel: **no están verificadas visualmente**. En esta sesión no hubo un Supabase con API para renderizarlas con datos.
+
 ## Log
 
 L1: "Ok, empezar con lo que sea posible, em, sí, de la fase uno y 2 avanzar lo que se pueda, de forma autónoma, lo que requiere una decisión, dejarlo marcado."
