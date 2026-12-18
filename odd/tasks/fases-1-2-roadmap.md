@@ -105,7 +105,7 @@
 - **L4:** Línea base antes de tocar código: `tsc` limpio (tras
   `next typegen`), lint limpio, 109 tests unitarios pasan, 1 archivo de
   integración falla por falta de Postgres local (preexistente).
-- **L5 (cierre de T1-T4):** suite completa `npx vitest run`: 153 tests
+- **L5 (cierre de T1-T4):** suite completa `npx vitest run`: 158 tests
   pasan, 1 skip; el único archivo que falla es
   `tests/integration/concurrencia-doble-reserva.test.ts` (ECONNREFUSED
   127.0.0.1:54322, preexistente — L4). `tsc` y `lint` limpios.
