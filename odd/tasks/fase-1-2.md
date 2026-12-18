@@ -98,7 +98,7 @@ S16 · Pulir recursivamente las instrucciones del proyecto (`AGENTS.md`/`CLAUDE.
 ## Para publicar (lo hace o autoriza el humano)
 
 1. Revisar y mergear la PR de `feat/fase-1-2-autonomo`.
-2. Correr las migraciones 12 a 24 contra Supabase de producción, en orden. Antes, hacer un respaldo: el plan Free no tiene backups.
+2. Correr las migraciones 12 a 25 contra Supabase de producción, en orden. Antes, hacer un respaldo: el plan Free no tiene backups.
 3. Configurar SMTP propio en Supabase Auth, para la confirmación de correo y la recuperación de contraseña.
 4. Cargar las variables de `.env.example` (VAPID, Resend, `NEXT_PUBLIC_SITE_URL`) en Vercel.
 5. Desplegar `vercel.json`, que trae el cron nuevo `generar-horarios`.
