@@ -4,7 +4,10 @@ import { createClient } from "@/lib/supabase/server";
 import { obtenerUrlComprobanteFirmada } from "@/lib/obtenerUrlComprobanteFirmada";
 import { ReservaEstado } from "@/components/ReservaEstado";
 import { cobroGrupalHabilitado } from "@/lib/featureFlags";
-import { cancelarReserva } from "./actions";
+import { CalificarCancha } from "@/components/futbolero/CalificarCancha";
+import { hoyCR } from "@/lib/fecha";
+import { puedeCalificar } from "@/lib/calificaciones";
+import { calificarReserva, cancelarReserva } from "./actions";
 
 export default async function ReservaDetallePage({
   params,
@@ -105,6 +108,11 @@ export default async function ReservaDetallePage({
     ? await obtenerUrlComprobanteFirmada(supabase, reserva.comprobante_url, reserva.id)
     : null;
 
+  const mostrarCalificar = puedeCalificar({ estado: reserva.estado, fecha: slot.fecha }, hoyCR());
+  const { data: calificacion } = mostrarCalificar
+    ? await supabase.from("calificaciones").select("puntaje").eq("reserva_id", reserva.id).maybeSingle()
+    : { data: null };
+
   return (
     <ReservaEstado
       reservaInicial={{
@@ -125,6 +133,15 @@ export default async function ReservaDetallePage({
       aportesIniciales={aportes ?? []}
       origenSitio={origenSitio}
       cobroGrupalHabilitado={mostrarCobroGrupal}
-    />
+    >
+      {mostrarCalificar && (
+        <CalificarCancha
+          reservaId={reserva.id}
+          nombreCancha={cancha.nombre}
+          puntajeExistente={calificacion?.puntaje ?? null}
+          onCalificar={calificarReserva}
+        />
+      )}
+    </ReservaEstado>
   );
 }

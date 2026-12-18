@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, useTransition } from "react";
+import { useEffect, useState, useTransition, type ReactNode } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Check, ChevronLeft } from "lucide-react";
@@ -68,6 +68,7 @@ export function ReservaEstado({
   aportesIniciales,
   origenSitio,
   cobroGrupalHabilitado,
+  children,
 }: {
   reservaInicial: ReservaVista;
   comprobanteUrl: string | null;
@@ -77,6 +78,8 @@ export function ReservaEstado({
   aportesIniciales: { id: string; nombre: string; estado: EstadoAporte }[];
   origenSitio: string;
   cobroGrupalHabilitado: boolean;
+  /** Contenido extra al final (ej. calificar la cancha después de jugar). */
+  children?: ReactNode;
 }) {
   const router = useRouter();
   const [reserva, setReserva] = useState(reservaInicial);
@@ -282,6 +285,8 @@ export function ReservaEstado({
             Cancelar reserva
           </Button>
         )}
+
+        {children}
       </div>
 
       <ConfirmDialog
