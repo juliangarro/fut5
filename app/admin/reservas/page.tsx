@@ -7,6 +7,8 @@ import { hoyCR, sumarDiasCR } from "@/lib/fecha";
 import { formatearColones, formatearDiaCorto, formatearRangoHoras } from "@/lib/formato";
 import { EstadoReservaBadge } from "@/components/shared/EstadoReservaBadge";
 import { EmptyState } from "@/components/shared/EmptyState";
+import { Aviso } from "@/components/shared/Aviso";
+import { BotonCancelarManual } from "./BotonCancelarManual";
 import { CalendarDays } from "lucide-react";
 
 const RANGOS = { proximos: { desde: 0, hasta: 14, texto: "Próximos 14 días" }, pasados: { desde: -14, hasta: -1, texto: "Últimos 14 días" } } as const;
@@ -16,9 +18,9 @@ const RANGOS = { proximos: { desde: 0, hasta: 14, texto: "Próximos 14 días" },
 export default async function AgendaPage({
   searchParams,
 }: {
-  searchParams: Promise<{ rango?: string; cancha?: string }>;
+  searchParams: Promise<{ rango?: string; cancha?: string; creada?: string }>;
 }) {
-  const { rango: rangoParam, cancha } = await searchParams;
+  const { rango: rangoParam, cancha, creada } = await searchParams;
   const rango = rangoParam === "pasados" ? "pasados" : "proximos";
   const supabase = await createClient();
   await vencerReservasAlVuelo(supabase);
@@ -41,7 +43,12 @@ export default async function AgendaPage({
     <div className="flex flex-col gap-5 px-5 pt-[52px] pb-6 lg:px-0 lg:pt-0">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-2xl font-bold lg:text-[32px]">Reservas</h1>
+        <Link href="/admin/reservas/nueva" className="rounded-full bg-brand px-4 py-2 text-[15px] font-bold text-white">
+          Agregar reserva
+        </Link>
       </div>
+
+      {creada === "1" && <Aviso tono="exito">Reserva agregada. El horario ya no está disponible en la app.</Aviso>}
 
       <nav className="flex flex-wrap gap-2 text-[15px]" aria-label="Filtros de agenda">
         {(Object.keys(RANGOS) as (keyof typeof RANGOS)[]).map((r) => (
@@ -88,7 +95,10 @@ export default async function AgendaPage({
                       {f.canchaNombre} · {formatearColones(f.monto)}
                     </p>
                   </div>
-                  <EstadoReservaBadge estado={f.estado} />
+                  <div className="flex items-center gap-2">
+                    <EstadoReservaBadge estado={f.estado} />
+                    {f.manual && f.estado === "confirmada" && <BotonCancelarManual reservaId={f.reservaId} />}
+                  </div>
                 </li>
               ))}
             </ul>

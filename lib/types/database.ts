@@ -21,6 +21,7 @@ export type EstadoReserva =
 export type CanalNotificacion = "push" | "email";
 export type EstadoEnvioNotificacion = "pendiente" | "enviada" | "fallida";
 export type ModoCobro = "individual" | "grupal";
+export type OrigenReserva = "app" | "manual";
 export type EstadoAporte = "pendiente" | "comprobante_subido" | "confirmado" | "rechazado";
 export type TierSuscripcion = "pro" | "pro_plus";
 export type EstadoSuscripcion = "activa" | "en_gracia" | "vencida";
@@ -112,7 +113,8 @@ export interface Database {
       reservas: {
         Row: {
           id: string;
-          futbolero_id: string;
+          /** null en reservas manuales (origen = 'manual'). */
+          futbolero_id: string | null;
           slot_id: string;
           estado: EstadoReserva;
           comprobante_url: string | null;
@@ -125,12 +127,21 @@ export interface Database {
           modo_cobro: ModoCobro;
           token_cobro: string | null;
           cantidad_aportes: number | null;
+          origen: OrigenReserva;
+          cliente_nombre: string | null;
+          cliente_telefono: string | null;
         };
         Insert: {
           id?: string;
-          futbolero_id: string;
+          futbolero_id?: string | null;
           slot_id: string;
           monto: number;
+          // Solo reservas manuales del dueño (migración 18): la policy exige
+          // origen 'manual' + estado 'confirmada' + cliente_nombre.
+          origen?: OrigenReserva;
+          estado?: EstadoReserva;
+          cliente_nombre?: string | null;
+          cliente_telefono?: string | null;
         };
         Update: Partial<{
           comprobante_url: string;

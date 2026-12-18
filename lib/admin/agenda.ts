@@ -1,6 +1,7 @@
 import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database, EstadoReserva } from "@/lib/types/database";
+import { idsDeFutboleros, nombreCliente } from "@/lib/clienteReserva";
 
 export type FilaAgenda = {
   reservaId: string;
@@ -12,6 +13,7 @@ export type FilaAgenda = {
   cliente: string;
   estado: EstadoReserva;
   monto: number;
+  manual: boolean;
 };
 
 const ESTADOS_AGENDA: EstadoReserva[] = ["creada", "pendiente_validacion", "confirmada"];
@@ -45,12 +47,12 @@ export async function cargarAgenda(
 
   const { data: reservas } = await supabase
     .from("reservas")
-    .select("id, slot_id, futbolero_id, estado, monto")
+    .select("id, slot_id, futbolero_id, cliente_nombre, origen, estado, monto")
     .in("slot_id", slots.map((s) => s.id))
     .in("estado", ESTADOS_AGENDA);
   if (!reservas?.length) return [];
 
-  const ids = [...new Set(reservas.map((r) => r.futbolero_id).filter((x): x is string => Boolean(x)))];
+  const ids = idsDeFutboleros(reservas);
   const { data: usuarios } = ids.length
     ? await supabase.from("usuarios").select("id, nombre").in("id", ids)
     : { data: [] };
@@ -68,9 +70,10 @@ export async function cargarAgenda(
           horaFin: s.hora_fin,
           canchaId: s.cancha_id,
           canchaNombre: nombreCancha.get(s.cancha_id) ?? "",
-          cliente: nombreUsuario.get(r.futbolero_id) ?? "Jugador",
+          cliente: nombreCliente(r, nombreUsuario),
           estado: r.estado,
           monto: r.monto,
+          manual: r.origen === "manual",
         },
       ];
     })

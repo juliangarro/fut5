@@ -12,6 +12,7 @@ const fila = (p: Partial<FilaAgenda>): FilaAgenda => ({
   cliente: "Ana",
   estado: "confirmada",
   monto: 1000,
+  manual: false,
   ...p,
 });
 

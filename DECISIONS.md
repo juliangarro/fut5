@@ -3,6 +3,12 @@
 Ver SPEC.md 10.7. Registro breve de decisiones no cubiertas explícitamente por
 SPEC.md, para que el siguiente agente no tenga que re-descubrir el contexto.
 
+## 2026-12-18 — Reservas manuales y hueco de insert de reservas (odd/tasks/fase-1-2.md T7)
+
+- **Reservas manuales:** el dueño carga reservas hechas fuera de la app (`/admin/reservas/nueva`). En la migración 18, `reservas.futbolero_id` pasa a ser nullable y se agregan `origen` ('app' | 'manual'), `cliente_nombre` y `cliente_telefono`, con un check de coherencia. La reserva manual nace `confirmada`, el horario queda `reservado` y el dueño puede cancelarla. Cómo paga ese cliente queda fuera (DECISIÓN D2).
+- **Bug de seguridad cerrado:** la policy de insert del futbolero no restringía `estado` ni `monto`, y el trigger de transiciones solo corre en UPDATE. Con el cliente de Supabase, un futbolero podía insertar una reserva ya `confirmada` o con un monto menor. Ahora el insert del futbolero exige `estado='creada'`, sin comprobante y en cobro individual, y el trigger fija `monto` al precio del horario en toda reserva de la app.
+- Todo código que asumía `futbolero_id` no nulo (validaciones, export CSV, panel, insights, pago grupal) se ajustó con `lib/clienteReserva.ts`. Las manuales no cuentan para "clientes recurrentes".
+
 ## 2026-12-18 — Vencimiento de reservas `creada` y vencimiento al vuelo (odd/tasks/fase-1-2.md T2)
 
 - Una reserva `creada` (sin comprobante) ahora vence: a los `ventana_pago_minutos` (30) si es cobro individual, o a la hora del partido si es cobro grupal. Antes retenía el horario para siempre.
