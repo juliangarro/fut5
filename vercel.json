@@ -7,6 +7,10 @@
     {
       "path": "/api/cron/vencer-suscripciones",
       "schedule": "30 9 * * *"
+    },
+    {
+      "path": "/api/cron/generar-slots",
+      "schedule": "0 10 * * *"
     }
   ]
 }

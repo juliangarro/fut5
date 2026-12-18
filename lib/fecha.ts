@@ -21,3 +21,13 @@ export function sumarDiasCR(fechaISO: string, n: number): string {
   fecha.setUTCDate(fecha.getUTCDate() + n);
   return new Intl.DateTimeFormat("en-CA", { timeZone: ZONA_CR }).format(fecha);
 }
+
+/** Hora actual "HH:MM" (24h) en hora de Costa Rica. */
+export function horaActualCR(): string {
+  return new Intl.DateTimeFormat("en-GB", {
+    timeZone: ZONA_CR,
+    hour: "2-digit",
+    minute: "2-digit",
+    hourCycle: "h23",
+  }).format(new Date());
+}

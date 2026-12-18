@@ -69,6 +69,31 @@ export interface Database {
         Update: Partial<Database["public"]["Tables"]["canchas"]["Insert"]>;
         Relationships: [];
       };
+      reglas_horario: {
+        Row: {
+          id: string;
+          cancha_id: string;
+          dias_semana: number[];
+          hora_inicio: string;
+          hora_fin: string;
+          duracion_bloque_minutos: number;
+          precio: number;
+          activa: boolean;
+          created_at: string;
+        };
+        Insert: {
+          id?: string;
+          cancha_id: string;
+          dias_semana: number[];
+          hora_inicio: string;
+          hora_fin: string;
+          duracion_bloque_minutos?: number;
+          precio: number;
+          activa?: boolean;
+        };
+        Update: Partial<Database["public"]["Tables"]["reglas_horario"]["Insert"]>;
+        Relationships: [];
+      };
       slots: {
         Row: {
           id: string;

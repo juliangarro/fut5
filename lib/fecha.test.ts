@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, test, vi } from "vitest";
-import { hoyCR, sumarDiasCR } from "./fecha";
+import { horaActualCR, hoyCR, sumarDiasCR } from "./fecha";
 
 afterEach(() => {
   vi.useRealTimers();
@@ -44,5 +44,17 @@ describe("sumarDiasCR", () => {
 
   test("con n=0 devuelve la misma fecha", () => {
     expect(sumarDiasCR("2026-09-18", 0)).toBe("2026-09-18");
+  });
+});
+
+describe("horaActualCR", () => {
+  test("devuelve HH:MM en hora de Costa Rica (UTC-6), no en UTC", () => {
+    vi.setSystemTime(new Date("2026-09-19T02:05:00Z")); // 20:05 del 18 en CR
+    expect(horaActualCR()).toBe("20:05");
+  });
+
+  test("medianoche CR es 00:xx, no 24:xx", () => {
+    vi.setSystemTime(new Date("2026-09-19T06:07:00Z")); // 00:07 en CR
+    expect(horaActualCR()).toBe("00:07");
   });
 });
