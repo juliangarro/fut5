@@ -51,6 +51,7 @@ Usá un subagente solo con una razón concreta: exploración amplia, escritores 
 - **Escritura directa contra escritura del sistema.** Un trigger que distingue las dos usa `current_user in ('authenticated', 'anon')`. Las funciones `security definer` corren como su dueño, no como `authenticated`.
 - **Una policy no puede leer otra tabla protegida por RLS.** Si la necesita, va un helper `security definer` chico, como `es_admin_de_slot`, `es_futbolero` o `es_miembro_de`.
 - **Funciones RPC `security definer`.** Validan `auth.uid()` adentro, devuelven solo las columnas que la pantalla necesita y llevan `set search_path = public`.
+- **Permisos de toda función nueva.** Postgres la deja ejecutable por PUBLIC, y Supabase además la expone a `anon` por PostgREST. Siempre `revoke execute ... from public, anon` y `grant` solo a quien la usa. "Sin `auth.uid()`" **no** significa "es el cron": un visitante anónimo podía borrar horarios ajenos (cerrado en la migración 24).
 - **Orden de los triggers.** Los BEFORE corren en orden alfabético por nombre. Si el orden importa, ponelo en el nombre y comentalo.
 - **Fechas.** `slots.fecha` y `hora_*` están en hora de Costa Rica. En SQL usá `(fecha + hora) at time zone 'America/Costa_Rica'` y en TS `lib/fecha.ts`. Nunca `current_date` (es UTC).
 - **Tipos.** `lib/types/database.ts` está escrito a mano. Actualizalo en el mismo commit que la migración. Sin embeds de PostgREST: se hacen consultas separadas y se unen en TS.
