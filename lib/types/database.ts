@@ -332,6 +332,19 @@ export interface Database {
         Update: Partial<{ leida_at: string | null }>;
         Relationships: [];
       };
+      amistades: {
+        Row: {
+          id: string;
+          solicitante_id: string;
+          receptor_id: string;
+          estado: "pendiente" | "aceptada";
+          created_at: string;
+          respondida_at: string | null;
+        };
+        Insert: { solicitante_id: string; receptor_id: string };
+        Update: { estado: "aceptada" };
+        Relationships: [];
+      };
       push_suscripciones: {
         Row: { id: string; user_id: string; endpoint: string; p256dh: string; auth: string; created_at: string };
         Insert: { user_id: string; endpoint: string; p256dh: string; auth: string };
@@ -352,6 +365,25 @@ export interface Database {
       retirar_slots_de_regla: {
         Args: { p_regla_id: string };
         Returns: number;
+      };
+      buscar_jugadores: {
+        Args: { p_q: string };
+        Returns: { id: string; nombre: string; foto_path: string | null }[];
+      };
+      perfil_de_jugador: {
+        Args: { p_id: string };
+        Returns: { id: string; nombre: string; foto_path: string | null; posicion: Posicion | null; detalle_visible: boolean }[];
+      };
+      mis_contactos: {
+        Args: Record<string, never>;
+        Returns: {
+          amistad_id: string;
+          otro_id: string;
+          nombre: string;
+          foto_path: string | null;
+          estado: "pendiente" | "aceptada";
+          la_pedi_yo: boolean;
+        }[];
       };
       resenas_de_cancha: {
         Args: { p_cancha_id: string; p_limite?: number };
