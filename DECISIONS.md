@@ -3,6 +3,12 @@
 Ver SPEC.md 10.7. Registro breve de decisiones no cubiertas explícitamente por
 SPEC.md, para que el siguiente agente no tenga que re-descubrir el contexto.
 
+## 2026-12-18 — Horario semanal, bloqueos y protección de slots (odd/tasks/fase-1-2.md T8)
+
+- `generar_slots_desde_reglas()` (migración 19) publica los horarios de cada regla activa desde hoy hasta `semanas_horario_adelante` (4) semanas. Es idempotente por `slots_unicidad`. Corre al guardar una regla y en el cron diario nuevo `/api/cron/generar-horarios`. **Requiere desplegar `vercel.json`** con el tercer cron.
+- Al borrar una regla, se retiran sus horarios futuros libres y sin historial. Los que tienen reservas se quedan.
+- **Hueco cerrado:** `slots_update_admin` dejaba que el dueño pusiera cualquier estado en un slot, incluso `reservado` o `disponible` sobre uno con una reserva en curso. El trigger `proteger_slot` limita la escritura directa (rol `authenticated`) a alternar disponible ↔ bloqueado y a cambiar el precio de un horario libre o bloqueado. Los triggers y funciones security definer no pasan por esa regla.
+
 ## 2026-12-18 — Reservas manuales y hueco de insert de reservas (odd/tasks/fase-1-2.md T7)
 
 - **Reservas manuales:** el dueño carga reservas hechas fuera de la app (`/admin/reservas/nueva`). En la migración 18, `reservas.futbolero_id` pasa a ser nullable y se agregan `origen` ('app' | 'manual'), `cliente_nombre` y `cliente_telefono`, con un check de coherencia. La reserva manual nace `confirmada`, el horario queda `reservado` y el dueño puede cancelarla. Cómo paga ese cliente queda fuera (DECISIÓN D2).

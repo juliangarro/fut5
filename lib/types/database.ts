@@ -240,6 +240,30 @@ export interface Database {
         }>;
         Relationships: [];
       };
+      reglas_horario: {
+        Row: {
+          id: string;
+          cancha_id: string;
+          dias_semana: number[];
+          hora_inicio: string;
+          hora_fin: string;
+          duracion_bloque_minutos: number;
+          precio: number;
+          activa: boolean;
+          created_at: string;
+        };
+        Insert: {
+          cancha_id: string;
+          dias_semana: number[];
+          hora_inicio: string;
+          hora_fin: string;
+          duracion_bloque_minutos: number;
+          precio: number;
+          activa?: boolean;
+        };
+        Update: Partial<Database["public"]["Tables"]["reglas_horario"]["Insert"]>;
+        Relationships: [];
+      };
       perfiles_negocio: {
         Row: {
           admin_id: string;
@@ -306,6 +330,14 @@ export interface Database {
       expirar_reservas_vencidas: {
         Args: Record<string, never>;
         Returns: void;
+      };
+      generar_slots_desde_reglas: {
+        Args: { p_cancha_id?: string | null };
+        Returns: number;
+      };
+      retirar_slots_de_regla: {
+        Args: { p_regla_id: string };
+        Returns: number;
       };
       resenas_de_cancha: {
         Args: { p_cancha_id: string; p_limite?: number };
