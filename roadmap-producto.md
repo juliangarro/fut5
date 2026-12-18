@@ -36,7 +36,7 @@ La app funciona, pero se ve vacía. Para un Futbolero eligiendo dónde jugar
 Esto es lo que más amenaza la adopción (SPEC.md ya lo marca como riesgo #1
 del producto, no técnico).
 
-> **2026-12-18, rama `claude/fases-1-2-autonomo` (sin mergear):** #1 hecho;
+> **2026-12-18, rama `claude/peaceful-fermi-h6yf98` (sin mergear):** #1 hecho;
 > #2 hecho para horarios (bloquear/eliminar) — borrar canchas pendiente de
 > decisión; #3 pendiente de decisión (magic link vs. contraseña, proveedor
 > SMTP). Ver `odd/tasks/fases-1-2-roadmap.md`.
@@ -58,7 +58,7 @@ del producto, no técnico).
 
 ## Fase 2 — Cerrar el loop: que confirmar una reserva no dependa de tener la pestaña abierta
 
-> **2026-12-18, rama `claude/fases-1-2-autonomo` (sin mergear):** #2 hecho
+> **2026-12-18, rama `claude/peaceful-fermi-h6yf98` (sin mergear):** #2 hecho
 > (solo puntaje; comentarios esperan moderación); #3 hecho (nombre y
 > teléfono; preferencias esperan #1); #1 pendiente de decisión (canal y
 > proveedor). Ver `odd/tasks/fases-1-2-roadmap.md`.

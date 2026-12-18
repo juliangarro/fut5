@@ -1,6 +1,6 @@
 # Feature: Fases 1 y 2 del roadmap (avance autónomo)
 
-- **Rama:** `claude/fases-1-2-autonomo` (desde `main` @ `efbbd3b`). Nada de
+- **Rama:** `claude/peaceful-fermi-h6yf98` (desde `main` @ `efbbd3b`). Nada de
   esto toca producción: no se corre `supabase db push`, no se mergea, no se
   despliega.
 - **Fuente de requerimientos:** `roadmap-producto.md` (Fases 1 y 2) y el doc

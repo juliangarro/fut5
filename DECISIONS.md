@@ -866,7 +866,7 @@ Antes de operar con canchas reales, resolver con una de estas dos opciones
   ejecutaron contra una base real. Revisarlas con cuidado antes de aplicarlas
   a producción.**
 
-## 2026-12-18 — Fases 1 y 2 del roadmap (rama `claude/fases-1-2-autonomo`)
+## 2026-12-18 — Fases 1 y 2 del roadmap (rama `claude/peaceful-fermi-h6yf98`)
 
 Detalle completo, specs y decisiones pendientes en
 `odd/tasks/fases-1-2-roadmap.md`. Resumen de lo decidido al implementar:
