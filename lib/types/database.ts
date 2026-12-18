@@ -8,6 +8,8 @@
 // inferencia de tipos colapsa a `never` en vez de dar el tipo esperado.
 
 export type RolUsuario = "futbolero" | "admin_cancha";
+export type Posicion = "portero" | "defensa" | "medio" | "delantero" | "cualquiera";
+export type VisibilidadPerfil = "publico" | "amigos";
 export type EstadoSlot = "disponible" | "retenido" | "reservado" | "bloqueado";
 export type EstadoReserva =
   | "creada"
@@ -37,9 +39,18 @@ export interface Database {
           email: string;
           auth_provider: string;
           created_at: string;
+          posicion: Posicion | null;
+          foto_path: string | null;
+          visibilidad_perfil: VisibilidadPerfil;
         };
         Insert: Record<string, never>; // se crea vía trigger on_auth_user_created
-        Update: Partial<{ nombre: string; telefono: string | null }>;
+        Update: Partial<{
+          nombre: string;
+          telefono: string | null;
+          posicion: Posicion | null;
+          foto_path: string | null;
+          visibilidad_perfil: VisibilidadPerfil;
+        }>;
         Relationships: [];
       };
       canchas: {
