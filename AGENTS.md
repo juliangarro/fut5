@@ -7,3 +7,69 @@ This version has breaking changes — APIs, conventions, and file structure may 
 This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
 
 <!-- END:nextjs-agent-rules -->
+
+# Dale Cancha — instrucciones para agentes
+
+Reservas de canchas de fútbol 5 en Costa Rica, con pago por SINPE Móvil validado a mano. Next.js 16 (App Router) + Supabase (Postgres, Auth, Storage, Realtime) + Vercel.
+
+Fuentes de verdad, en este orden:
+
+1. Lo que el humano a cargo pida en la conversación.
+2. `SPEC.md`: producto y arquitectura. La §10 aplica a todo.
+3. `DECISIONS.md`: por qué el código es como es.
+4. `odd/tasks/<feature>.md`: specs y tareas de la feature en curso.
+
+Si el código contradice a SPEC.md y no hay una decisión registrada, preguntá antes de "arreglar" cualquiera de los dos.
+
+## Cómo trabajar (Organic-Driven Development, gentle-ai)
+
+Seguí el protocolo ODD de [gentle-ai](https://github.com/Gentleman-Programming/gentle-ai/blob/main/docs/usage.md):
+
+1. **Autorizar.** Una pregunta, revisión o propuesta es solo lectura: no toques código ni crees tareas.
+2. **Explorar.** Leé el código, las migraciones y las decisiones que toca el cambio antes de escribir.
+3. **Resolver la incertidumbre.** Investigá solo una duda concreta. Una decisión de producto va al humano, una pregunta a la vez. Lo que no se pueda decidir sin él se marca como `DECISIÓN` y no se implementa.
+4. **Clasificar.** Un trabajo es chico si se puede retomar con el pedido y el `git diff`. Si no, es grande. El tamaño no se mide por cantidad de archivos.
+5. **Rastrear el trabajo grande** antes de la primera escritura: `odd/tasks/<feature>.md` con Specs (`S#`, citando las palabras exactas del pedido), Tasks (ID, `S#`, ruta, commit) y Log (`L1` es el pedido textual).
+6. **Implementar tarea por tarea.** Escribí el test primero cuando haya un test determinista posible. Marcá una tarea como hecha solo con evidencia observada. Commits revisables de unas 400 líneas, en Conventional Commits, en una rama de feature.
+7. **Cerrar.** Reportá lo verificado, lo que falló o quedó pendiente, y el paso siguiente.
+
+Usá un subagente solo con una razón concreta: exploración amplia, escritores en paralelo o un verificador independiente. Por ejemplo, una revisión de seguridad de migraciones la debe hacer alguien que no escribió el código.
+
+## Reglas que no se negocian
+
+- **Nunca** corras una migración ni escribas datos en el Supabase de producción sin que el humano lo pida en ese momento. Producción y `.env.local` apuntan al único proyecto real. Revisá TESTING.md §0.
+- **Nunca** hagas push ni merge a `main`: cada push a `main` despliega a producción. Trabajá en ramas, y la PR la revisa y mergea el humano.
+- La autorización vive en Postgres: RLS para saber de quién es la fila y triggers para saber qué transición es válida. Una validación en una route o en la UI es una segunda capa, nunca la única. Cualquier cosa que el cliente de Supabase pueda hacer desde el navegador, asumí que alguien la va a hacer.
+- Los comprobantes son datos financieros. Van en un bucket privado y se leen con URLs firmadas. No se loguean.
+- No metas secretos al repo. Toda variable nueva va a `.env.example`, sin valor, con una línea que diga para qué sirve.
+
+## Patrones de base de datos (aprendidos, no teóricos)
+
+- **Cada migración nueva** trae su test pgTAP en `supabase/tests/<tema>_test.sql`. El test prueba lo que un usuario *no* puede hacer, no solo el camino feliz.
+- **Una policy de INSERT** restringe también el estado inicial y los montos. Ya pasó que un futbolero podía insertar una reserva `confirmada` (cerrado en la migración 18).
+- **Una policy de UPDATE solo dice de quién es la fila.** Las columnas y transiciones válidas las controla un trigger BEFORE UPDATE. Ver `autorizar_transicion_reserva`, `proteger_slot` y `proteger_notificacion`.
+- **Escritura directa contra escritura del sistema.** Un trigger que distingue las dos usa `current_user in ('authenticated', 'anon')`. Las funciones `security definer` corren como su dueño, no como `authenticated`.
+- **Una policy no puede leer otra tabla protegida por RLS.** Si la necesita, va un helper `security definer` chico, como `es_admin_de_slot`, `es_futbolero` o `es_miembro_de`.
+- **Funciones RPC `security definer`.** Validan `auth.uid()` adentro, devuelven solo las columnas que la pantalla necesita y llevan `set search_path = public`.
+- **Orden de los triggers.** Los BEFORE corren en orden alfabético por nombre. Si el orden importa, ponelo en el nombre y comentalo.
+- **Fechas.** `slots.fecha` y `hora_*` están en hora de Costa Rica. En SQL usá `(fecha + hora) at time zone 'America/Costa_Rica'` y en TS `lib/fecha.ts`. Nunca `current_date` (es UTC).
+- **Tipos.** `lib/types/database.ts` está escrito a mano. Actualizalo en el mismo commit que la migración. Sin embeds de PostgREST: se hacen consultas separadas y se unen en TS.
+
+## Verificar antes de decir "listo"
+
+- `npx tsc --noEmit`, `npx eslint .` y `npx vitest run`. Si falta el tipo `LayoutProps`, corré antes `npx next typegen`.
+- Tests de base de datos: con Docker y Supabase CLI, `npm run test:db`. Sin Docker, `scripts/db-local/test.sh` corre las migraciones y los tests pgTAP sobre un Postgres local con un stub de `auth`/`storage` (requisitos en el encabezado del script).
+- `tests/integration/` necesita `SUPABASE_DB_URL` apuntando a una base **local** ya migrada. Los E2E (`npm run test:e2e`) necesitan el Supabase local completo (TESTING.md).
+- Un cambio de UI que no se pudo ver en un navegador se reporta como "no verificado visualmente". No alcanza con decir que compila.
+
+## Convenciones
+
+- El dominio va en español (`Reserva`, `Slot`, `Comprobante`, `Cancha`) y el código genérico puede ir en inglés. Los textos de la UI van en español con voseo ("Reservá", "Elegí"), sin prometer tiempos que la app no controla.
+- La lógica pura va en `lib/` con test unitario. Las páginas y las actions solo orquestan.
+- Las server actions devuelven `{ error }` para errores esperados y lanzan solo cuando la UI muestra un toast.
+- Los avisos a usuarios pasan por `lib/notificaciones.ts` dentro de `despuesDeResponder()`, para que un canal caído no rompa la acción.
+- Cada decisión que no está en SPEC.md lleva una entrada en `DECISIONS.md` (las más nuevas arriba) con qué se decidió, por qué y qué quedó pendiente.
+
+## Mejorar estas instrucciones
+
+Al cerrar cada feature grande, releé este archivo contra lo que pasó. Si algo te hizo perder tiempo o casi rompe producción, agregá la regla en la sección que corresponda, con el caso concreto. Si una regla ya no aplica, borrala. Mantené el archivo corto: lo que es historia va a DECISIONS.md, y acá solo queda lo que cambia cómo se trabaja.

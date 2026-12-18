@@ -93,7 +93,7 @@ S16 · Pulir recursivamente las instrucciones del proyecto (`AGENTS.md`/`CLAUDE.
 | T10 | S12 | amigos + privacidad | feat(amigos) |
 | T11 | S13, S14 | equipos + partido + asistencia | feat(equipos) |
 | T12 | S15 | clientes del dueño + ausencias | feat(clientes) |
-| T13 | S16 | instrucciones del proyecto | pending |
+| T13 | S16 | instrucciones del proyecto | docs(agentes) |
 
 ## Log
 
