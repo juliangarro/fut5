@@ -22,9 +22,13 @@ export const admin = createClient(SUPABASE_URL, SERVICE_ROLE_KEY, {
   auth: { autoRefreshToken: false, persistSession: false },
 });
 
+/** Contraseña de todas las cuentas que siembran los E2E (solo base local). */
+export const E2E_PASSWORD = "e2e-password-123";
+
 async function crearUsuario(email: string, rol: "futbolero" | "admin_cancha") {
   const { data, error } = await admin.auth.admin.createUser({
     email,
+    password: E2E_PASSWORD,
     email_confirm: true,
     user_metadata: { rol },
   });

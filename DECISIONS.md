@@ -3,6 +3,17 @@
 Ver SPEC.md 10.7. Registro breve de decisiones no cubiertas explícitamente por
 SPEC.md, para que el siguiente agente no tenga que re-descubrir el contexto.
 
+## 2026-12-18 — Login real con contraseña + consentimiento (odd/tasks/fase-1-2.md T1)
+
+Se retira el flujo temporal `entrar` (2026-09-15), que dejaba entrar a cualquier cuenta sabiendo solo el correo.
+
+- `/login` es correo + contraseña. `/register` agrega nombre, rol y una casilla obligatoria de términos y privacidad. `/recuperar` manda un enlace a `/auth/callback?next=/auth/set-password`, que ya existía.
+- El consentimiento se guarda en `consentimientos` (migración 12) desde `handle_new_user`, leyendo `consentimiento_version` de la metadata del registro. Queda en la misma transacción que la cuenta, aunque haga falta confirmar el correo. La constancia es inmutable: no hay policy de update ni de delete.
+- Textos legales en `app/legal/*`, marcados como BORRADOR (`lib/legal.ts`). Falta revisión de un abogado (Ley 8968).
+- `next` se valida con `lib/destinoSeguro.ts` para que no sirva de redirección abierta.
+- **Pendiente de infraestructura:** SMTP propio en Supabase Auth. Sin SMTP, el servicio de correo por defecto de Supabase limita mucho los envíos. Las 15 cuentas actuales (creadas con `entrar`) no tienen contraseña: entran con "¿Olvidaste tu contraseña?".
+- Los E2E (`e2e/helpers/auth.ts`) ahora crean la cuenta con una contraseña fija de E2E y entran por el formulario real.
+
 ## 2026-09-19 (9) — Los 3 bugs del UAT arreglados y verificados; suite Playwright 8/8 determinística; handoff de pase a producción
 
 Continuación directa de (8). Se arreglaron los 3 bugs en código real (no
