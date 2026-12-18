@@ -66,6 +66,8 @@ export interface Database {
           politica_cancelacion: string | null;
           rating_promedio: number;
           created_at: string;
+          provincia: string | null;
+          canton: string | null;
         };
         Insert: {
           id?: string;
@@ -76,6 +78,8 @@ export interface Database {
           fotos?: string[];
           numero_sinpe: string;
           politica_cancelacion?: string | null;
+          provincia?: string | null;
+          canton?: string | null;
         };
         Update: Partial<Database["public"]["Tables"]["canchas"]["Insert"]>;
         Relationships: [];

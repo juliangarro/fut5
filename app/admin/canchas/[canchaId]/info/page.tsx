@@ -22,7 +22,7 @@ export default async function InfoCanchaPage({
 
   const { data: cancha } = await supabase
     .from("canchas")
-    .select("id, admin_id, nombre, numero_sinpe, descripcion, politica_cancelacion, amenidades, fotos")
+    .select("id, admin_id, nombre, numero_sinpe, descripcion, politica_cancelacion, amenidades, fotos, provincia, canton")
     .eq("id", canchaId)
     .single();
 
@@ -62,6 +62,8 @@ export default async function InfoCanchaPage({
             descripcion: cancha.descripcion,
             politica_cancelacion: cancha.politica_cancelacion,
             amenidades: parsearAmenidades(cancha.amenidades),
+            provincia: cancha.provincia,
+            canton: cancha.canton,
           }}
         />
       </Card>

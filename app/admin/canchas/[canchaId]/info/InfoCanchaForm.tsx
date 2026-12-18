@@ -9,6 +9,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Button } from "@/components/ui/button";
 import { Aviso } from "@/components/shared/Aviso";
+import { CamposLocalidad } from "@/components/admin/CamposLocalidad";
 
 export function InfoCanchaForm({
   canchaId,
@@ -21,6 +22,8 @@ export function InfoCanchaForm({
     descripcion: string | null;
     politica_cancelacion: string | null;
     amenidades: AmenidadKey[];
+    provincia: string | null;
+    canton: string | null;
   };
 }) {
   const accion = actualizarCancha.bind(null, canchaId);
@@ -36,6 +39,7 @@ export function InfoCanchaForm({
         <Label htmlFor="numero_sinpe">Número SINPE Móvil</Label>
         <Input id="numero_sinpe" name="numero_sinpe" required defaultValue={cancha.numero_sinpe} />
       </div>
+      <CamposLocalidad provincia={cancha.provincia} canton={cancha.canton} />
       <div className="flex flex-col gap-1.5">
         <Label htmlFor="descripcion">Descripción</Label>
         <Textarea id="descripcion" name="descripcion" rows={3} defaultValue={cancha.descripcion ?? ""} />
