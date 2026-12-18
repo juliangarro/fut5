@@ -9,6 +9,7 @@ import { EstadoReservaBadge } from "@/components/shared/EstadoReservaBadge";
 import { EmptyState } from "@/components/shared/EmptyState";
 import { Aviso } from "@/components/shared/Aviso";
 import { BotonCancelarManual } from "./BotonCancelarManual";
+import { BotonAsistencia } from "./BotonAsistencia";
 import { CalendarDays } from "lucide-react";
 
 const RANGOS = { proximos: { desde: 0, hasta: 14, texto: "Próximos 14 días" }, pasados: { desde: -14, hasta: -1, texto: "Últimos 14 días" } } as const;
@@ -97,7 +98,8 @@ export default async function AgendaPage({
                   </div>
                   <div className="flex items-center gap-2">
                     <EstadoReservaBadge estado={f.estado} />
-                    {f.manual && f.estado === "confirmada" && <BotonCancelarManual reservaId={f.reservaId} />}
+                    {rango === "proximos" && f.manual && f.estado === "confirmada" && <BotonCancelarManual reservaId={f.reservaId} />}
+                    {rango === "pasados" && f.estado === "confirmada" && <BotonAsistencia reservaId={f.reservaId} actual={f.asistencia} />}
                   </div>
                 </li>
               ))}

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { LandPlot, ChartColumn, Plus, ChevronRight, Star, Store, CalendarDays, Bell } from "lucide-react";
+import { LandPlot, ChartColumn, Plus, ChevronRight, Star, Store, CalendarDays, Bell, Users } from "lucide-react";
 import { logout } from "@/app/login/actions";
 import { Button } from "@/components/ui/button";
 
@@ -7,6 +7,7 @@ const LINKS = [
   { href: "/admin/reservas", label: "Reservas", icono: CalendarDays },
   { href: "/admin/canchas", label: "Canchas", icono: LandPlot },
   { href: "/admin/insights", label: "Estadísticas", icono: ChartColumn },
+  { href: "/admin/clientes", label: "Clientes", icono: Users },
   { href: "/admin/resenas", label: "Reseñas", icono: Star },
   { href: "/admin/perfil", label: "Mi negocio", icono: Store },
   { href: "/admin/avisos", label: "Avisos", icono: Bell },

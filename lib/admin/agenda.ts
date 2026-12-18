@@ -1,6 +1,6 @@
 import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
-import type { Database, EstadoReserva } from "@/lib/types/database";
+import type { Asistencia, Database, EstadoReserva } from "@/lib/types/database";
 import { idsDeFutboleros, nombreCliente } from "@/lib/clienteReserva";
 
 export type FilaAgenda = {
@@ -14,6 +14,7 @@ export type FilaAgenda = {
   estado: EstadoReserva;
   monto: number;
   manual: boolean;
+  asistencia: Asistencia | null;
 };
 
 const ESTADOS_AGENDA: EstadoReserva[] = ["creada", "pendiente_validacion", "confirmada"];
@@ -47,7 +48,7 @@ export async function cargarAgenda(
 
   const { data: reservas } = await supabase
     .from("reservas")
-    .select("id, slot_id, futbolero_id, cliente_nombre, origen, estado, monto")
+    .select("id, slot_id, futbolero_id, cliente_nombre, origen, estado, monto, asistencia")
     .in("slot_id", slots.map((s) => s.id))
     .in("estado", ESTADOS_AGENDA);
   if (!reservas?.length) return [];
@@ -74,6 +75,7 @@ export async function cargarAgenda(
           estado: r.estado,
           monto: r.monto,
           manual: r.origen === "manual",
+          asistencia: r.asistencia,
         },
       ];
     })

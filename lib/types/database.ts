@@ -22,6 +22,7 @@ export type CanalNotificacion = "push" | "email" | "in_app";
 export type EstadoEnvioNotificacion = "pendiente" | "enviada" | "fallida";
 export type ModoCobro = "individual" | "grupal";
 export type OrigenReserva = "app" | "manual";
+export type Asistencia = "llego" | "no_llego";
 export type EstadoAporte = "pendiente" | "comprobante_subido" | "confirmado" | "rechazado";
 export type TierSuscripcion = "pro" | "pro_plus";
 export type EstadoSuscripcion = "activa" | "en_gracia" | "vencida";
@@ -132,6 +133,8 @@ export interface Database {
           origen: OrigenReserva;
           cliente_nombre: string | null;
           cliente_telefono: string | null;
+          asistencia: Asistencia | null;
+          asistencia_marcada_at: string | null;
         };
         Insert: {
           id?: string;
@@ -152,6 +155,7 @@ export interface Database {
           modo_cobro: ModoCobro;
           token_cobro: string;
           cantidad_aportes: number;
+          asistencia: Asistencia | null;
         }>;
         Relationships: [];
       };
@@ -446,6 +450,25 @@ export interface Database {
       asistencia_de_partido: {
         Args: { p_partido_id: string };
         Returns: { user_id: string; nombre: string; foto_path: string | null; va: boolean | null }[];
+      };
+      clientes_de_admin: {
+        Args: Record<string, never>;
+        Returns: {
+          clave: string;
+          futbolero_id: string | null;
+          nombre: string;
+          telefono: string | null;
+          manual: boolean;
+          confirmadas: number;
+          ausencias: number;
+          monto_total: number;
+          primera_fecha: string;
+          ultima_fecha: string;
+        }[];
+      };
+      equipos_frecuentes_de_admin: {
+        Args: Record<string, never>;
+        Returns: { equipo_id: string; nombre: string; partidos: number; ultima_fecha: string }[];
       };
       resenas_de_cancha: {
         Args: { p_cancha_id: string; p_limite?: number };

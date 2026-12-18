@@ -3,6 +3,12 @@
 Ver SPEC.md 10.7. Registro breve de decisiones no cubiertas explícitamente por
 SPEC.md, para que el siguiente agente no tenga que re-descubrir el contexto.
 
+## 2026-12-18 — Clientes del dueño y registro de ausencias (odd/tasks/fase-1-2.md T12)
+
+- `reservas.asistencia` ('llego' | 'no_llego') la marca solo el dueño, en reservas confirmadas cuyo partido ya empezó (migración 23, dentro de `autorizar_transicion_reserva`). El jugador no la puede tocar. Es el dato base para "cumplimiento del jugador" (#N5, Fase 3).
+- `clientes_de_admin()` agrupa a los clientes con cuenta y a los manuales (por nombre y teléfono), con reservas confirmadas, ausencias, total pagado y fechas. `/admin/clientes` muestra quiénes reservan más, quiénes dejaron de venir (al menos 2 reservas, la última hace más de 14 días y menos de 90) y los equipos que más juegan.
+- El aviso push de "este equipo dejó de venir" (#5) queda como lista en pantalla. Mandarlo como aviso necesita S11 en producción y un cron, y es trivial una vez estén.
+
 ## 2026-12-18 — Equipos, invitación por enlace y Partido (odd/tasks/fase-1-2.md T11)
 
 - **Partido:** se crea la entidad `partidos` (migración 22) = una reserva + un equipo + un cupo (default 10). La Fase 2 y la 3 cuelgan de acá (pool, publicaciones, estadísticas, cumplimiento). Una reserva tiene como máximo un partido.
