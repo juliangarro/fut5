@@ -94,6 +94,50 @@ S16 · Pulir recursivamente las instrucciones del proyecto (`AGENTS.md`/`CLAUDE.
 | T11 | S13, S14 | equipos + partido + asistencia | feat(equipos) |
 | T12 | S15 | clientes del dueño + ausencias | feat(clientes) |
 | T13 | S16 | instrucciones del proyecto | docs(agentes) |
+| T14 | S1–S15 | pruebas funcionales en staging | pending (espera staging) |
+
+## Pruebas funcionales en staging (T14, pendiente)
+
+Lo de arriba está verificado en código: tipos, lint, 190 tests unitarios y de integración, 15 archivos pgTAP y build. **Ninguna función se probó todavía usándola en un navegador con datos.** Este plan se corre de punta a punta en el preview de staging (`scripts/staging/README.md`). Cada ítem se marca solo con evidencia observada, una captura o el estado de la base. Si un ítem falla, se arregla y se vuelve a correr el bloque entero.
+
+### Cuentas (S1, S2, S3)
+- [ ] Registro nuevo sin marcar la casilla: lo bloquea. Marcándola: entra, y en la base queda la fila en `consentimientos`.
+- [ ] Login con contraseña incorrecta: error genérico. Con la correcta: entra al panel del rol.
+- [ ] `?next=//evil.com` en el login: termina en el panel, no en otro sitio.
+- [ ] "Olvidé mi contraseña" con un correo del equipo de Supabase: llega el enlace y permite fijar una contraseña nueva.
+- [ ] Perfil: cambiar nombre, teléfono, posición y privacidad, recargar y ver que quedó. Subir una foto y verla en el avatar.
+
+### Buscar y reservar (S4, S5)
+- [ ] Filtro por provincia y por cantón, por un día con horario libre, por franja y por características. Cada filtro cambia el resultado como corresponde.
+- [ ] Reservar un horario: aparece el aviso "antes de las HH:MM". Sin pagar, después de 30 min el horario vuelve a estar libre al recargar el detalle de la cancha, sin esperar al cron.
+- [ ] Subir el comprobante y que el dueño lo confirme: el estado cambia en vivo, o al recargar si Realtime no está.
+
+### Reseñas (S6)
+- [ ] Ana abre su partido jugado: califica 4★ con comentario. La reseña aparece en el detalle de la cancha, solo con su nombre de pila. El dueño la ve en Reseñas.
+- [ ] En un partido futuro no aparece el formulario.
+
+### Dueño (S7, S8, S9, S10, S15)
+- [ ] Mi negocio: guardar datos. Aparece "sin verificar".
+- [ ] Agenda: próximos 14 días y últimos 14 días, filtro por cancha.
+- [ ] Agregar una reserva manual: el horario deja de estar disponible para Ana. Cancelarla: vuelve a estar libre.
+- [ ] Horario semanal nuevo: publica los horarios. Borrarlo: se van los libres y quedan los reservados.
+- [ ] Bloquear y desbloquear un horario. Cambiar el precio y verlo del lado del jugador.
+- [ ] Crear un horario suelto que se pise con otro: muestra el error y no lo crea.
+- [ ] Reservas pasadas: marcar "No llegó". Clientes muestra la ausencia y Beto aparece en "Dejaron de venir".
+
+### Avisos (S11)
+- [ ] El comprobante subido aparece en la bandeja del dueño, y la confirmación o el rechazo en la del jugador. El contador de la barra baja al abrirla.
+- [ ] Instalar la app en Android o en el escritorio. En iPhone, sin instalar, se ve la explicación para agregarla a la pantalla de inicio.
+- [ ] Con las llaves VAPID cargadas: activar los avisos y recibir un push real al confirmar una reserva.
+
+### Amigos y equipos (S12, S13, S14)
+- [ ] Ana busca "ramirez" sin tilde y encuentra a Beto. Acepta la solicitud de Caro.
+- [ ] Caro ve el perfil de Beto cerrado (sin posición). Ana lo ve completo.
+- [ ] Ana copia el enlace de "Los Pibes". Caro lo abre, entra y aparece en Integrantes. "Invitar por WhatsApp" abre wa.me con el texto.
+- [ ] Ana asocia una reserva futura a "Los Pibes". Beto marca "Voy" desde el equipo y Ana ve "Van 1 de 10 · faltan 9" en la reserva.
+
+### Seguridad, desde el navegador con la sesión de Caro
+- [ ] Con la consola y el cliente de Supabase: insertar una reserva `confirmada`, cambiar `expira_at`, cambiar `configuracion`, llamar a `retirar_slots_de_regla`. Todo tiene que fallar.
 
 ## Para publicar (lo hace o autoriza el humano)
 
@@ -111,4 +155,6 @@ L1: "Ok, empezar con lo que sea posible, em, sí, de la fase uno y 2 avanzar lo 
 L2: "Y puedes abrir un canvas aquí mismo si es más fácil para manipular Vercel o Supa. Quiero envolvimiento mínimo."
 L3: "También deja una tarea de pulir recursivamente las instrucciones de este proyecto. Invocar skills de Gentle AI si se necesitan y recordar los principios y mejores prácticas de programación. Para este proyecto." (Confirmado vigente: "No, la tarea de pulir instrucciones sigue vigente".)
 L4: El usuario aclaró por voz que el plan básico y el premium son planes de la app que la stakeholder quiere armar con funciones distintas, no planes de Supabase. D3 queda como decisión de contenido.
+L6: "Revisaste no solo el codigo, pero sino la funcionalidad? Es decir, para la siguiente sesión, asegurate de probar cada cosa que hiciste hasta darnos cuenta que funciona realmente"
+L7: "Mantener esto en un lower environment para yo revisar cuando esté list" — prefiere crear él el proyecto de staging ("No, lo hago yo después").
 L5: Evidencia de entorno: no se puede levantar Supabase local en Docker (registros bloqueados por el proxy). Se usa Postgres 16 + PostGIS + pgTAP con stub de `auth`/`storage`. Las 11 migraciones existentes aplican y los 2 tests pgTAP pasan (14 + 10). El test de concurrencia de doble reserva pasa contra ese Postgres.

@@ -62,7 +62,8 @@ Usá un subagente solo con una razón concreta: exploración amplia, escritores 
 - `npx tsc --noEmit`, `npx eslint .` y `npx vitest run`. Si falta el tipo `LayoutProps`, corré antes `npx next typegen`.
 - Tests de base de datos: con Docker y Supabase CLI, `npm run test:db`. Sin Docker, `scripts/db-local/test.sh` corre las migraciones y los tests pgTAP sobre un Postgres local con un stub de `auth`/`storage` (requisitos en el encabezado del script).
 - `tests/integration/` necesita `SUPABASE_DB_URL` apuntando a una base **local** ya migrada. Los E2E (`npm run test:e2e`) necesitan el Supabase local completo (TESTING.md).
-- Un cambio de UI que no se pudo ver en un navegador se reporta como "no verificado visualmente". No alcanza con decir que compila.
+- **Que el código pase los tests no significa que la función ande.** Antes de dar algo por terminado, cada función se usa de punta a punta en el ambiente de staging (`scripts/staging/README.md`) con las cuentas de prueba, y se marca en el plan de pruebas de la feature solo con evidencia observada. Lo que no se pudo probar así se reporta como "no probado funcionalmente", con el motivo.
+- Staging es el *lower environment* donde el humano revisa antes de producción. Lo nuevo llega primero ahí. A producción, solo lo que se probó en staging y él aprobó.
 
 ## Convenciones
 
