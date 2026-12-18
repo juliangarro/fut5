@@ -3,6 +3,15 @@
 Ver SPEC.md 10.7. Registro breve de decisiones no cubiertas explícitamente por
 SPEC.md, para que el siguiente agente no tenga que re-descubrir el contexto.
 
+## 2026-12-18 — Notificaciones base: bandeja en la app, push web y correo (odd/tasks/fase-1-2.md T9)
+
+- **Bandeja en la app:** `notificaciones` (migración 20) guarda cada aviso, que se ve en `/futbolero/avisos` y `/admin/avisos`. El usuario solo puede marcarlos como leídos.
+- **Push web:** se hace sin OneSignal: `web-push` con llaves VAPID propias y `public/sw.js`. `app/manifest.ts` y los íconos vuelven la app instalable. En iPhone el botón explica cómo agregarla a la pantalla de inicio, porque push solo funciona así (iOS 16.4+). El push no cachea páginas, a propósito.
+- **Correo:** se manda por la API REST de Resend, sin SDK. Solo sale si están `RESEND_API_KEY`, `CORREO_REMITENTE` y `NEXT_PUBLIC_SITE_URL`, y la persona no apagó `avisos_por_correo`.
+- **Eventos:** comprobante subido (al dueño), reserva confirmada y rechazada (al jugador). Corren en `after()`: un canal caído no frena la respuesta ni la validación.
+- **Pendiente de infraestructura:** generar las llaves VAPID (`npx web-push generate-vapid-keys`), crear la cuenta de Resend con el dominio verificado y cargar las variables en Vercel. Sin eso solo funciona la bandeja.
+- WhatsApp queda fuera (DECISIÓN D4).
+
 ## 2026-12-18 — Horario semanal, bloqueos y protección de slots (odd/tasks/fase-1-2.md T8)
 
 - `generar_slots_desde_reglas()` (migración 19) publica los horarios de cada regla activa desde hoy hasta `semanas_horario_adelante` (4) semanas. Es idempotente por `slots_unicidad`. Corre al guardar una regla y en el cron diario nuevo `/api/cron/generar-horarios`. **Requiere desplegar `vercel.json`** con el tercer cron.

@@ -42,6 +42,11 @@ export function PerfilForm({ inicial }: { inicial: DatosPerfil }) {
         </select>
       </div>
 
+      <label className="flex items-center gap-3 text-[15px]">
+        <input type="checkbox" name="avisos_por_correo" defaultChecked={inicial.avisos_por_correo} className="size-5 accent-brand" />
+        Recibir también por correo los avisos de mis reservas
+      </label>
+
       {state && "error" in state && <Aviso tono="error">{state.error}</Aviso>}
       {state && "exito" in state && <Aviso tono="exito">Perfil guardado.</Aviso>}
 

@@ -14,7 +14,7 @@ export default async function PerfilPage() {
 
   const { data: perfil } = await supabase
     .from("usuarios")
-    .select("nombre, email, telefono, posicion, foto_path, visibilidad_perfil")
+    .select("nombre, email, telefono, posicion, foto_path, visibilidad_perfil, avisos_por_correo")
     .eq("id", user.id)
     .single();
 
@@ -39,6 +39,7 @@ export default async function PerfilPage() {
           telefono: perfil?.telefono ?? null,
           posicion: perfil?.posicion ?? null,
           visibilidad_perfil: perfil?.visibilidad_perfil ?? "amigos",
+          avisos_por_correo: perfil?.avisos_por_correo ?? true,
         }}
       />
 

@@ -10,12 +10,12 @@ function fd(c: Record<string, string>) {
 describe("validarPerfil", () => {
   test("limpia teléfono y acepta campos opcionales vacíos", () => {
     expect(validarPerfil(fd({ nombre: " Ana ", telefono: "8888-1234" }))).toEqual({
-      datos: { nombre: "Ana", telefono: "88881234", posicion: null, visibilidad_perfil: "amigos" },
+      datos: { nombre: "Ana", telefono: "88881234", posicion: null, visibilidad_perfil: "amigos", avisos_por_correo: false },
     });
   });
   test("acepta +506", () => {
-    const r = validarPerfil(fd({ nombre: "Ana", telefono: "+506 8888 1234", posicion: "portero", visibilidad_perfil: "publico" }));
-    expect(r).toEqual({ datos: { nombre: "Ana", telefono: "+50688881234", posicion: "portero", visibilidad_perfil: "publico" } });
+    const r = validarPerfil(fd({ nombre: "Ana", telefono: "+506 8888 1234", posicion: "portero", visibilidad_perfil: "publico", avisos_por_correo: "on" }));
+    expect(r).toEqual({ datos: { nombre: "Ana", telefono: "+50688881234", posicion: "portero", visibilidad_perfil: "publico", avisos_por_correo: true } });
   });
   test.each([
     [{ nombre: "A" }, /nombre/],

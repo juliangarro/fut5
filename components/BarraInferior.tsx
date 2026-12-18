@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Search, Calendar, User, LayoutGrid, ClipboardCheck, Ellipsis } from "lucide-react";
+import { Search, Calendar, User, LayoutGrid, ClipboardCheck, Ellipsis, Bell } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 const ICONOS = {
@@ -12,6 +12,7 @@ const ICONOS = {
   layoutGrid: LayoutGrid,
   clipboardCheck: ClipboardCheck,
   ellipsis: Ellipsis,
+  bell: Bell,
 } as const;
 
 export type ItemBarraInferior = {

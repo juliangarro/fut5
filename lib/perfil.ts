@@ -17,6 +17,7 @@ export type DatosPerfil = {
   telefono: string | null;
   posicion: Posicion | null;
   visibilidad_perfil: VisibilidadPerfil;
+  avisos_por_correo: boolean;
 };
 
 /** Valida el formulario de perfil. Devuelve los datos limpios o un mensaje de error. */
@@ -39,6 +40,7 @@ export function validarPerfil(formData: FormData): { datos: DatosPerfil } | { er
       telefono: telefonoCrudo || null,
       posicion: (posicion || null) as Posicion | null,
       visibilidad_perfil: visibilidad,
+      avisos_por_correo: formData.get("avisos_por_correo") === "on",
     },
   };
 }

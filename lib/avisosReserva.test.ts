@@ -1,0 +1,12 @@
+import { describe, expect, test } from "vitest";
+import { componerAviso } from "./avisosReserva";
+
+const d = { reservaId: "r1", cancha: "Norte", cuando: "Mañana 18:00 – 19:00", motivo: "Monto incompleto" };
+
+describe("componerAviso", () => {
+  test("comprobante subido va a la cola del dueño", () => expect(componerAviso("comprobante_subido", d).url).toBe("/admin/validaciones"));
+  test("confirmada lleva al detalle de la reserva", () =>
+    expect(componerAviso("confirmada", d)).toMatchObject({ titulo: "¡Reserva confirmada!", url: "/futbolero/reservas/r1" }));
+  test("rechazada incluye el motivo", () => expect(componerAviso("rechazada", d).cuerpo).toContain("Monto incompleto"));
+  test("rechazada sin motivo no deja texto colgando", () => expect(componerAviso("rechazada", { ...d, motivo: null }).cuerpo).toBe("Norte, Mañana 18:00 – 19:00."));
+});

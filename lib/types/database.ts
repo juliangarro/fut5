@@ -18,7 +18,7 @@ export type EstadoReserva =
   | "rechazada"
   | "expirada"
   | "cancelada";
-export type CanalNotificacion = "push" | "email";
+export type CanalNotificacion = "push" | "email" | "in_app";
 export type EstadoEnvioNotificacion = "pendiente" | "enviada" | "fallida";
 export type ModoCobro = "individual" | "grupal";
 export type OrigenReserva = "app" | "manual";
@@ -43,6 +43,7 @@ export interface Database {
           posicion: Posicion | null;
           foto_path: string | null;
           visibilidad_perfil: VisibilidadPerfil;
+          avisos_por_correo: boolean;
         };
         Insert: Record<string, never>; // se crea vía trigger on_auth_user_created
         Update: Partial<{
@@ -51,6 +52,7 @@ export interface Database {
           posicion: Posicion | null;
           foto_path: string | null;
           visibilidad_perfil: VisibilidadPerfil;
+          avisos_por_correo: boolean;
         }>;
         Relationships: [];
       };
@@ -313,15 +315,27 @@ export interface Database {
           canal: CanalNotificacion;
           estado_envio: EstadoEnvioNotificacion;
           created_at: string;
+          titulo: string;
+          cuerpo: string;
+          url: string | null;
+          leida_at: string | null;
         };
         Insert: {
-          id?: string;
           user_id: string;
           tipo: string;
           canal: CanalNotificacion;
           estado_envio?: EstadoEnvioNotificacion;
+          titulo: string;
+          cuerpo: string;
+          url?: string | null;
         };
-        Update: Partial<{ estado_envio: EstadoEnvioNotificacion }>;
+        Update: Partial<{ leida_at: string | null }>;
+        Relationships: [];
+      };
+      push_suscripciones: {
+        Row: { id: string; user_id: string; endpoint: string; p256dh: string; auth: string; created_at: string };
+        Insert: { user_id: string; endpoint: string; p256dh: string; auth: string };
+        Update: Record<string, never>;
         Relationships: [];
       };
     };

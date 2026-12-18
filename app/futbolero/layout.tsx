@@ -5,14 +5,10 @@ import { BarraInferior } from "@/components/BarraInferior";
 const LINKS = [
   { href: "/futbolero/canchas", label: "Buscar" },
   { href: "/futbolero/reservas", label: "Mis reservas" },
+  { href: "/futbolero/avisos", label: "Avisos" },
   { href: "/futbolero/perfil", label: "Perfil" },
 ];
 
-const ITEMS_BARRA = [
-  { href: "/futbolero/canchas", label: "Buscar", icono: "search" as const },
-  { href: "/futbolero/reservas", label: "Mis reservas", icono: "calendar" as const },
-  { href: "/futbolero/perfil", label: "Perfil", icono: "user" as const },
-];
 
 export default async function FutboleroLayout({ children }: { children: React.ReactNode }) {
   const supabase = await createClient();
@@ -21,10 +17,24 @@ export default async function FutboleroLayout({ children }: { children: React.Re
   } = await supabase.auth.getUser();
 
   let nombre = "";
+  let avisosNuevos = 0;
   if (user) {
     const { data: perfil } = await supabase.from("usuarios").select("nombre").eq("id", user.id).single();
     nombre = perfil?.nombre ?? "";
+    const { count } = await supabase
+      .from("notificaciones")
+      .select("id", { count: "exact", head: true })
+      .eq("user_id", user.id)
+      .is("leida_at", null);
+    avisosNuevos = count ?? 0;
   }
+
+  const itemsBarra = [
+    { href: "/futbolero/canchas", label: "Buscar", icono: "search" as const },
+    { href: "/futbolero/reservas", label: "Mis reservas", icono: "calendar" as const },
+    { href: "/futbolero/avisos", label: "Avisos", icono: "bell" as const, contador: avisosNuevos },
+    { href: "/futbolero/perfil", label: "Perfil", icono: "user" as const },
+  ];
 
   return (
     <div className="min-h-dvh bg-background">
@@ -35,7 +45,7 @@ export default async function FutboleroLayout({ children }: { children: React.Re
         {children}
       </main>
       <div className="md:hidden">
-        <BarraInferior items={ITEMS_BARRA} ocultarEnSubrutas />
+        <BarraInferior items={itemsBarra} ocultarEnSubrutas />
       </div>
     </div>
   );

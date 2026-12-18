@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { LayoutGrid, ClipboardCheck, Calendar, LandPlot, ChartColumn, LogOut, Star, Store, CalendarDays } from "lucide-react";
+import { LayoutGrid, ClipboardCheck, Calendar, LandPlot, ChartColumn, LogOut, Star, Store, CalendarDays, Bell } from "lucide-react";
 import { logout } from "@/app/login/actions";
 import { Marca } from "@/components/shared/Marca";
 import { Avatar } from "@/components/shared/Avatar";
@@ -18,6 +18,7 @@ const ITEMS = [
   { href: "/admin/insights", label: "Estadísticas", icono: ChartColumn },
   { href: "/admin/resenas", label: "Reseñas", icono: Star },
   { href: "/admin/perfil", label: "Mi negocio", icono: Store },
+  { href: "/admin/avisos", label: "Avisos", icono: Bell },
 ];
 
 export function SidebarAdmin({
