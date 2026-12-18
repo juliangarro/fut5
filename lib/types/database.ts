@@ -229,6 +229,26 @@ export interface Database {
         }>;
         Relationships: [];
       };
+      perfiles_negocio: {
+        Row: {
+          admin_id: string;
+          nombre_negocio: string;
+          telefono_contacto: string | null;
+          email_contacto: string | null;
+          cedula: string | null;
+          verificado: boolean;
+          updated_at: string;
+        };
+        Insert: {
+          admin_id: string;
+          nombre_negocio: string;
+          telefono_contacto?: string | null;
+          email_contacto?: string | null;
+          cedula?: string | null;
+        };
+        Update: Partial<Database["public"]["Tables"]["perfiles_negocio"]["Insert"]>;
+        Relationships: [];
+      };
       calificaciones: {
         Row: {
           id: string;

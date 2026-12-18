@@ -86,7 +86,7 @@ S16 · Pulir recursivamente las instrucciones del proyecto (`AGENTS.md`/`CLAUDE.
 | T3 | S3 | perfil jugador (foto, posición, teléfono) | feat(perfil) |
 | T4 | S4 | localidad + filtros | feat(canchas) |
 | T5 | S6 | reseñas | feat(resenas) |
-| T6 | S7, S8 | perfil negocio + agenda | pending |
+| T6 | S7, S8 | perfil negocio + agenda | feat(admin) |
 | T7 | S9 | reservas manuales | pending |
 | T8 | S10 | reglas recurrentes + bloqueos + precio | pending |
 | T9 | S11 | PWA + notificaciones | pending |
