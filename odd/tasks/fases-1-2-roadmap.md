@@ -81,7 +81,7 @@
 | ID | Spec | Estado | Commit |
 |----|------|--------|--------|
 | T1 | S1 | hecho (13+2 tests reglas, 5 tests cron, 2 tests horaActualCR) | ver `git log --grep "reglas de horario"` |
-| T2 | S2 | pendiente | — |
+| T2 | S2 | hecho (3 tests reglas de estado, 5 tests de actions) | ver `git log --grep "bloquear y eliminar"` |
 | T3 | S3 | pendiente | — |
 | T4 | S4 | pendiente | — |
 | T5 | S5 | pendiente | — |

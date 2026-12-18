@@ -4,6 +4,7 @@ import { createClient } from "@/lib/supabase/server";
 import { hoyCR } from "@/lib/fecha";
 import { CrearSlotForm } from "@/components/CrearSlotForm";
 import { ListaReglas, NuevaReglaForm } from "@/components/admin/ReglasHorario";
+import { AccionesSlot } from "@/components/admin/AccionesSlot";
 import { SelectorCancha } from "@/components/admin/SelectorCancha";
 import { BotonVolver } from "@/components/shared/BotonVolver";
 import { Aviso } from "@/components/shared/Aviso";
@@ -103,17 +104,22 @@ export default async function NuevoSlotPage({
         {(slots ?? []).length === 0 && (
           <li className="text-[15px] text-muted-foreground">Todavía no hay horarios.</li>
         )}
-        {(slots ?? []).map((slot) => (
-          <li key={slot.id}>
-            <Card className="flex-row items-center justify-between px-4 py-3">
-              <span className="text-[15px]">
-                {formatearDiaCorto(slot.fecha, hoy)} · {formatearRangoHoras(slot.hora_inicio, slot.hora_fin)} ·{" "}
-                {formatearColones(slot.precio)}
-              </span>
-              <Badge variant={slot.estado === "disponible" ? "outline" : "secondary"}>{slot.estado}</Badge>
-            </Card>
-          </li>
-        ))}
+        {(slots ?? []).map((slot) => {
+          const descripcion = `${formatearDiaCorto(slot.fecha, hoy)} · ${formatearRangoHoras(slot.hora_inicio, slot.hora_fin)}`;
+          return (
+            <li key={slot.id}>
+              <Card className="flex flex-col gap-3 px-4 py-3">
+                <div className="flex items-center justify-between gap-3">
+                  <span className="text-[15px]">
+                    {descripcion} · {formatearColones(slot.precio)}
+                  </span>
+                  <Badge variant={slot.estado === "disponible" ? "outline" : "secondary"}>{slot.estado}</Badge>
+                </div>
+                <AccionesSlot canchaId={canchaId} slotId={slot.id} estado={slot.estado} descripcion={descripcion} />
+              </Card>
+            </li>
+          );
+        })}
       </ul>
     </div>
   );
