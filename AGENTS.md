@@ -33,7 +33,7 @@ Seguí el protocolo ODD de [gentle-ai](https://github.com/Gentleman-Programming/
 6. **Implementar tarea por tarea.** Escribí el test primero cuando haya un test determinista posible. Marcá una tarea como hecha solo con evidencia observada. Commits revisables de unas 400 líneas, en Conventional Commits, en una rama de feature.
 7. **Cerrar.** Reportá lo verificado, lo que falló o quedó pendiente, y el paso siguiente.
 
-Usá un subagente solo con una razón concreta: exploración amplia, escritores en paralelo o un verificador independiente. Por ejemplo, una revisión de seguridad de migraciones la debe hacer alguien que no escribió el código.
+Usá un subagente solo con una razón concreta: exploración amplia, escritores en paralelo o un verificador independiente. Una revisión de seguridad de migraciones la hace alguien que no escribió el código. En la Fase 1-2 encontró 2 críticos y 1 alto que los tests del autor no cubrían.
 
 ## Reglas que no se negocian
 
@@ -46,7 +46,8 @@ Usá un subagente solo con una razón concreta: exploración amplia, escritores 
 ## Patrones de base de datos (aprendidos, no teóricos)
 
 - **Cada migración nueva** trae su test pgTAP en `supabase/tests/<tema>_test.sql`. El test prueba lo que un usuario *no* puede hacer, no solo el camino feliz.
-- **Una policy de INSERT** restringe también el estado inicial y los montos. Ya pasó que un futbolero podía insertar una reserva `confirmada` (cerrado en la migración 18).
+- **Una policy de INSERT** restringe también el estado inicial y los montos. Ya pasó que un futbolero podía insertar una reserva `confirmada` (cerrado en la migración 18). Las columnas de sistema (`expira_at`, `*_at`, tokens) las fija un trigger y se protegen en el update: un `expira_at` puesto por el cliente retenía horarios para siempre (cerrado en la migración 25).
+- **Toda tabla nueva de `public` lleva RLS**, aunque sea de configuración. `configuracion` se podía reescribir sin sesión.
 - **Una policy de UPDATE solo dice de quién es la fila.** Las columnas y transiciones válidas las controla un trigger BEFORE UPDATE. Ver `autorizar_transicion_reserva`, `proteger_slot` y `proteger_notificacion`.
 - **Escritura directa contra escritura del sistema.** Un trigger que distingue las dos usa `current_user in ('authenticated', 'anon')`. Las funciones `security definer` corren como su dueño, no como `authenticated`.
 - **Una policy no puede leer otra tabla protegida por RLS.** Si la necesita, va un helper `security definer` chico, como `es_admin_de_slot`, `es_futbolero` o `es_miembro_de`.

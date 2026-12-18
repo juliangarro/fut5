@@ -27,21 +27,23 @@ SELECT ok(
 
 UPDATE reservas SET modo_cobro = 'grupal', token_cobro = gen_random_uuid(), cantidad_aportes = 5
 WHERE id = 'aa000000-0000-0000-0000-000000000001';
-SELECT is(
-  (SELECT expira_at FROM reservas WHERE id = 'aa000000-0000-0000-0000-000000000001'),
-  ((current_date + 3) + time '18:00') AT TIME ZONE 'America/Costa_Rica',
-  'al pasar a cobro grupal, vence a la hora del partido'
+SELECT ok(
+  (SELECT expira_at BETWEEN now() + interval '23 hours 59 minutes' AND now() + interval '24 hours 1 minute'
+   FROM reservas WHERE id = 'aa000000-0000-0000-0000-000000000001'),
+  'al pasar a cobro grupal, tiene 24 h (el partido es en 3 días)'
 );
 
 -- Simular que pasó el plazo (como operación de sistema, sin sesión).
-INSERT INTO reservas (id, futbolero_id, slot_id, monto, expira_at)
-VALUES ('aa000000-0000-0000-0000-000000000002', 'd0000000-0000-0000-0000-000000000001', 'f0000000-0000-0000-0000-000000000002', 10000, now() - interval '1 minute');
+INSERT INTO reservas (id, futbolero_id, slot_id, monto)
+VALUES ('aa000000-0000-0000-0000-000000000002', 'd0000000-0000-0000-0000-000000000001', 'f0000000-0000-0000-0000-000000000002', 10000);
+UPDATE reservas SET expira_at = now() - interval '1 minute' WHERE id = 'aa000000-0000-0000-0000-000000000002';
 
 -- Otro futbolero, con su propia sesión, pide el vencimiento al vuelo.
 SET LOCAL ROLE authenticated;
 SELECT set_config('request.jwt.claims', '{"sub":"d0000000-0000-0000-0000-000000000004"}', true);
 SELECT lives_ok($$ SELECT expirar_reservas_vencidas() $$, 'cualquier sesión puede pedir el vencimiento al vuelo');
 RESET ROLE;
+SELECT set_config('request.jwt.claims', '', true);
 
 SELECT is((SELECT estado::text FROM reservas WHERE id = 'aa000000-0000-0000-0000-000000000002'), 'expirada', 'la creada vencida expira');
 SELECT is((SELECT estado::text FROM slots WHERE id = 'f0000000-0000-0000-0000-000000000002'), 'disponible', 'y su slot se libera');
@@ -55,6 +57,7 @@ SELECT throws_ok(
   'P0001', NULL, 'después del vencimiento al vuelo, el futbolero sigue sin poder autoconfirmar'
 );
 RESET ROLE;
+SELECT set_config('request.jwt.claims', '', true);
 
 SELECT * FROM finish();
 ROLLBACK;

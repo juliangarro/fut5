@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { createClient } from "@/lib/supabase/server";
+import { createServiceRoleClient } from "@/lib/supabase/service-role";
 
 type Cuerpo = { endpoint?: unknown; keys?: { p256dh?: unknown; auth?: unknown } };
 
@@ -22,10 +23,15 @@ export async function POST(request: NextRequest) {
   const datos = leer(await request.json().catch(() => ({})));
   if (!datos) return NextResponse.json({ error: "Suscripción inválida" }, { status: 400 });
 
-  // Mismo navegador que ya estaba suscrito (por esta u otra cuenta): se reemplaza.
-  await supabase.from("push_suscripciones").delete().eq("endpoint", datos.endpoint);
-  const { error } = await supabase.from("push_suscripciones").insert({ user_id: user.id, ...datos });
-  if (error && error.code !== "23505") return NextResponse.json({ error: "No se pudo guardar" }, { status: 500 });
+  // Un navegador compartido que ya estaba suscrito por otra cuenta: la
+  // suscripción pasa a esta cuenta, para que los avisos de la anterior no
+  // le sigan llegando a quien usa el dispositivo ahora. Con la sesión del
+  // usuario, RLS no deja borrar la fila ajena, así que va con el service
+  // role, una vez verificado quién llama.
+  const servicio = createServiceRoleClient();
+  await servicio.from("push_suscripciones").delete().eq("endpoint", datos.endpoint);
+  const { error } = await servicio.from("push_suscripciones").insert({ user_id: user.id, ...datos });
+  if (error) return NextResponse.json({ error: "No se pudo guardar" }, { status: 500 });
   return NextResponse.json({ ok: true });
 }
 

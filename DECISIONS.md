@@ -3,6 +3,18 @@
 Ver SPEC.md 10.7. Registro breve de decisiones no cubiertas explícitamente por
 SPEC.md, para que el siguiente agente no tenga que re-descubrir el contexto.
 
+## 2026-12-18 — Revisión de seguridad independiente: migraciones 24 y 25
+
+Un revisor que no escribió el código (subagente de solo lectura) auditó las migraciones 12–23 contra un Postgres local. Hallazgos corregidos, con regresión en `supabase/tests/permisos_funciones_test.sql` y `revision_seguridad_test.sql`:
+
+- **CRÍTICO, existía antes:** `configuracion` no tenía RLS. Cualquiera (anon incluido) podía cambiar la ventana de pago, los kill switches o el horizonte del generador (DoS). Ahora es de solo lectura y escribe solo el service role.
+- **CRÍTICO:** las funciones nuevas eran ejecutables sin sesión. Un anónimo podía borrar los horarios libres de cualquier cancha. Arreglado en la migración 24: revoke a public y anon.
+- **ALTO:** un futbolero podía fijar `expira_at` para retener un horario sin pagar, y revivir una reserva expirada, cancelada o rechazada tocando `comprobante_url`. Ahora la base fija las columnas de sistema al insertar, el trigger las protege en el update y el comprobante solo se sube desde `creada`.
+- **MEDIO:** pasar a cobro grupal retenía gratis hasta el partido y salteaba el kill switch. Ahora el trigger respeta `cobro_grupal_habilitado` y el plazo es `horas_cobro_grupal` (24 h) o 1 h antes del partido, lo que pase primero. **Default provisional:** lo tiene que confirmar la stakeholder.
+- **MEDIO:** `son_amigos` y `puede_ver_perfil` se podían consultar con ids ajenos. Una reseña se podía mudar a otra cancha. Un navegador compartido seguía recibiendo los avisos de la cuenta anterior.
+- **BAJO:** un partido se podía reapuntar a otra reserva. Se podían crear horarios superpuestos en la misma cancha (doble reserva posible); ahora se rechazan y el generador los salta.
+- **Pendiente, conocido:** el consentimiento solo se exige en el formulario de registro. Un `signUp` directo contra la API de Auth crea la cuenta sin constancia. Cerrarlo requiere un hook de Auth o exigir el consentimiento al primer ingreso.
+
 ## 2026-12-18 — Clientes del dueño y registro de ausencias (odd/tasks/fase-1-2.md T12)
 
 - `reservas.asistencia` ('llego' | 'no_llego') la marca solo el dueño, en reservas confirmadas cuyo partido ya empezó (migración 23, dentro de `autorizar_transicion_reserva`). El jugador no la puede tocar. Es el dato base para "cumplimiento del jugador" (#N5, Fase 3).
