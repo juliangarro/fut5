@@ -3,6 +3,13 @@
 Ver SPEC.md 10.7. Registro breve de decisiones no cubiertas explícitamente por
 SPEC.md, para que el siguiente agente no tenga que re-descubrir el contexto.
 
+## 2026-12-18 — Vencimiento de reservas `creada` y vencimiento al vuelo (odd/tasks/fase-1-2.md T2)
+
+- Una reserva `creada` (sin comprobante) ahora vence: a los `ventana_pago_minutos` (30) si es cobro individual, o a la hora del partido si es cobro grupal. Antes retenía el horario para siempre.
+- `expirar_reservas_vencidas()` se llama también desde las páginas que leen horarios o reservas (`lib/vencerAlVuelo.ts`), no solo desde el cron diario. Para que una sesión de usuario pueda vencer reservas ajenas sin abrir otra puerta, la función marca `app.operacion_sistema` y `autorizar_transicion_reserva` la reconoce. PostgREST no expone `set_config`, así que un usuario no puede poner esa marca.
+- **Cambio de comportamiento visible:** los 30 min para validar un comprobante (SPEC.md 5.1.9) ahora se cumplen de verdad. Antes, con el cron diario, eran hasta 24 h. Un dueño que tarda más de 30 min en validar va a ver reservas expiradas. Se ajusta en `configuracion.ventana_retencion_minutos`.
+- Riesgo conocido, sin cambio: si un cobro grupal vence con aportes ya pagados, la devolución sigue siendo manual (igual que antes).
+
 ## 2026-12-18 — Login real con contraseña + consentimiento (odd/tasks/fase-1-2.md T1)
 
 Se retira el flujo temporal `entrar` (2026-09-15), que dejaba entrar a cualquier cuenta sabiendo solo el correo.

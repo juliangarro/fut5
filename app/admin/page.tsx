@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ClipboardCheck, CircleCheck, Plus, LandPlot } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
+import { vencerReservasAlVuelo } from "@/lib/vencerAlVuelo";
 import { datosPanel } from "@/lib/admin/panel";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/shared/EmptyState";
@@ -11,6 +12,7 @@ import { hoyCR } from "@/lib/fecha";
 
 export default async function AdminDashboard() {
   const supabase = await createClient();
+  await vencerReservasAlVuelo(supabase);
   const {
     data: { user },
   } = await supabase.auth.getUser();

@@ -8,6 +8,7 @@ import { Aviso } from "@/components/shared/Aviso";
 import { parsearAmenidades } from "@/lib/amenidades";
 import { hoyCR, sumarDiasCR } from "@/lib/fecha";
 import { calcularFranjaMasPedida } from "@/lib/franjas";
+import { vencerReservasAlVuelo } from "@/lib/vencerAlVuelo";
 
 export default async function CanchaDetailPage({
   params,
@@ -19,6 +20,7 @@ export default async function CanchaDetailPage({
   const { canchaId } = await params;
   const { error } = await searchParams;
   const supabase = await createClient();
+  await vencerReservasAlVuelo(supabase);
 
   const { data: cancha } = await supabase
     .from("canchas")

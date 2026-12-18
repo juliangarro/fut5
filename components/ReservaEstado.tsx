@@ -43,7 +43,9 @@ function pasoActual(estado: EstadoReserva) {
 function queSigue(reserva: ReservaVista): string {
   switch (reserva.estado) {
     case "creada":
-      return "Transferí y adjuntá el comprobante.";
+      return reserva.expira_at
+        ? `Transferí y adjuntá el comprobante antes de las ${formatearHoraDeTimestamp(reserva.expira_at)}, o el horario se libera.`
+        : "Transferí y adjuntá el comprobante.";
     case "pendiente_validacion":
       return reserva.expira_at
         ? `La cancha lo revisa. Vence a las ${formatearHoraDeTimestamp(reserva.expira_at)} si nadie responde.`
@@ -53,7 +55,9 @@ function queSigue(reserva: ReservaVista): string {
     case "rechazada":
       return reserva.motivo_rechazo ? `Motivo: ${reserva.motivo_rechazo}` : "El comprobante fue rechazado.";
     case "expirada":
-      return "Esta reserva venció porque no se confirmó el comprobante a tiempo. El horario fue liberado.";
+      return reserva.comprobante_subido_at
+        ? "Esta reserva venció porque no se confirmó el comprobante a tiempo. El horario fue liberado."
+        : "Esta reserva venció porque no se subió el comprobante a tiempo. El horario fue liberado.";
     case "cancelada":
       return "Cancelaste esta reserva.";
   }

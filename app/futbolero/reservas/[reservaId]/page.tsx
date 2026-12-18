@@ -1,6 +1,7 @@
 import { notFound, redirect } from "next/navigation";
 import { headers } from "next/headers";
 import { createClient } from "@/lib/supabase/server";
+import { vencerReservasAlVuelo } from "@/lib/vencerAlVuelo";
 import { obtenerUrlComprobanteFirmada } from "@/lib/obtenerUrlComprobanteFirmada";
 import { ReservaEstado } from "@/components/ReservaEstado";
 import { cobroGrupalHabilitado } from "@/lib/featureFlags";
@@ -13,6 +14,7 @@ export default async function ReservaDetallePage({
 }) {
   const { reservaId } = await params;
   const supabase = await createClient();
+  await vencerReservasAlVuelo(supabase);
 
   const {
     data: { user },

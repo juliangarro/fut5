@@ -82,7 +82,7 @@ S16 · Pulir recursivamente las instrucciones del proyecto (`AGENTS.md`/`CLAUDE.
 | ID | Spec | Ruta | Commit |
 |---|---|---|---|
 | T1 | S1, S2 | login/registro con contraseña + consentimientos | feat(auth) |
-| T2 | S5 | vencimiento de `creada` + vencimiento al vuelo | pending |
+| T2 | S5 | vencimiento de `creada` + vencimiento al vuelo | fix(reservas) |
 | T3 | S3 | perfil jugador (foto, posición, teléfono) | pending |
 | T4 | S4 | localidad + filtros | pending |
 | T5 | S6 | reseñas | pending |

@@ -1,4 +1,5 @@
 import { createClient } from "@/lib/supabase/server";
+import { vencerReservasAlVuelo } from "@/lib/vencerAlVuelo";
 import { hoyCR } from "@/lib/fecha";
 import { obtenerUrlComprobanteFirmada } from "@/lib/obtenerUrlComprobanteFirmada";
 import { ColaValidacion, type ItemCola } from "@/components/ColaValidacion";
@@ -9,6 +10,7 @@ import { ColaAportes, type ItemAporte } from "@/components/ColaAportes";
 // frecuencia de uso, por eso no está recortada por cancha individual.
 export default async function ValidacionesPage() {
   const supabase = await createClient();
+  await vencerReservasAlVuelo(supabase);
   const {
     data: { user },
   } = await supabase.auth.getUser();
