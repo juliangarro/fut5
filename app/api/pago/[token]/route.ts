@@ -36,7 +36,7 @@ export async function GET(_request: NextRequest, { params }: { params: Promise<{
   const { data: organizador } = await supabase
     .from("usuarios")
     .select("nombre")
-    .eq("id", reserva.futbolero_id)
+    .eq("id", reserva.futbolero_id ?? "")
     .single();
 
   const { data: aportes } = await supabase

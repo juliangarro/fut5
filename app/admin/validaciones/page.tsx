@@ -1,4 +1,6 @@
 import { createClient } from "@/lib/supabase/server";
+import { idsDeFutboleros } from "@/lib/clienteReserva";
+import { vencerReservasAlVuelo } from "@/lib/vencerAlVuelo";
 import { hoyCR } from "@/lib/fecha";
 import { obtenerUrlComprobanteFirmada } from "@/lib/obtenerUrlComprobanteFirmada";
 import { ColaValidacion, type ItemCola } from "@/components/ColaValidacion";
@@ -9,6 +11,7 @@ import { ColaAportes, type ItemAporte } from "@/components/ColaAportes";
 // frecuencia de uso, por eso no está recortada por cancha individual.
 export default async function ValidacionesPage() {
   const supabase = await createClient();
+  await vencerReservasAlVuelo(supabase);
   const {
     data: { user },
   } = await supabase.auth.getUser();
@@ -39,7 +42,7 @@ export default async function ValidacionesPage() {
         .order("comprobante_subido_at", { ascending: true })
     : { data: [] };
 
-  const futboleroIds = [...new Set((reservas ?? []).map((r) => r.futbolero_id))];
+  const futboleroIds = idsDeFutboleros(reservas ?? []);
   const { data: futboleros } = futboleroIds.length
     ? await supabase.from("usuarios").select("id, nombre, telefono").in("id", futboleroIds)
     : { data: [] };
@@ -49,7 +52,7 @@ export default async function ValidacionesPage() {
     (reservas ?? []).map(async (reserva) => {
       const slot = slotPorId.get(reserva.slot_id)!;
       const cancha = canchaPorId.get(slot.cancha_id);
-      const futbolero = futboleroPorId.get(reserva.futbolero_id);
+      const futbolero = futboleroPorId.get(reserva.futbolero_id ?? "");
       const comprobanteUrlFirmada = reserva.comprobante_url
         ? await obtenerUrlComprobanteFirmada(supabase, reserva.comprobante_url, reserva.id)
         : null;
@@ -90,7 +93,7 @@ export default async function ValidacionesPage() {
     : { data: [] };
 
   const organizadorIds = [
-    ...new Set((reservasGrupales ?? []).map((r) => r.futbolero_id)),
+    ...idsDeFutboleros(reservasGrupales ?? []),
   ];
   const { data: organizadores } = organizadorIds.length
     ? await supabase.from("usuarios").select("id, nombre").in("id", organizadorIds)
@@ -102,7 +105,7 @@ export default async function ValidacionesPage() {
       const reservaGrupal = reservaGrupalPorId.get(aporte.reserva_id)!;
       const slot = slotPorId.get(reservaGrupal.slot_id)!;
       const cancha = canchaPorId.get(slot.cancha_id);
-      const organizador = organizadorPorId.get(reservaGrupal.futbolero_id);
+      const organizador = organizadorPorId.get(reservaGrupal.futbolero_id ?? "");
       const comprobanteUrlFirmada = aporte.comprobante_url
         ? await obtenerUrlComprobanteFirmada(supabase, aporte.comprobante_url, aporte.reserva_id)
         : null;

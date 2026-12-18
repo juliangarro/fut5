@@ -3,9 +3,11 @@ import { ListaCanchas } from "./ListaCanchas";
 import { parsearAmenidades } from "@/lib/amenidades";
 import { hoyCR, sumarDiasCR } from "@/lib/fecha";
 import { Aviso } from "@/components/shared/Aviso";
+import { vencerReservasAlVuelo } from "@/lib/vencerAlVuelo";
 
 export default async function CanchasPage() {
   const supabase = await createClient();
+  await vencerReservasAlVuelo(supabase);
 
   const {
     data: { user },
@@ -19,7 +21,7 @@ export default async function CanchasPage() {
 
   const { data: canchas, error } = await supabase
     .from("canchas")
-    .select("id, nombre, descripcion, rating_promedio, fotos, amenidades")
+    .select("id, nombre, descripcion, rating_promedio, fotos, amenidades, provincia, canton")
     .order("rating_promedio", { ascending: false });
 
   if (error) {
@@ -35,13 +37,17 @@ export default async function CanchasPage() {
   const en14 = sumarDiasCR(hoy, 14);
   const { data: slotsDisponibles } = await supabase
     .from("slots")
-    .select("cancha_id, precio")
+    .select("cancha_id, precio, fecha, hora_inicio")
     .eq("estado", "disponible")
     .gte("fecha", hoy)
     .lte("fecha", en14);
 
   const precioMinimoPorCancha = new Map<string, number>();
+  const disponiblesPorCancha = new Map<string, { fecha: string; hora_inicio: string }[]>();
   for (const slot of slotsDisponibles ?? []) {
+    const lista = disponiblesPorCancha.get(slot.cancha_id) ?? [];
+    lista.push({ fecha: slot.fecha, hora_inicio: slot.hora_inicio });
+    disponiblesPorCancha.set(slot.cancha_id, lista);
     const actual = precioMinimoPorCancha.get(slot.cancha_id);
     if (actual === undefined || slot.precio < actual) {
       precioMinimoPorCancha.set(slot.cancha_id, slot.precio);
@@ -58,11 +64,16 @@ export default async function CanchasPage() {
       : null,
     amenidades: parsearAmenidades(c.amenidades),
     precioDesde: precioMinimoPorCancha.get(c.id) ?? null,
+    provincia: c.provincia,
+    canton: c.canton,
+    disponibles: disponiblesPorCancha.get(c.id) ?? [],
   }));
+
+  const dias = Array.from({ length: 7 }, (_, i) => sumarDiasCR(hoy, i));
 
   return (
     <div className="flex flex-col gap-4 pb-6">
-      <ListaCanchas canchas={canchasConDatos} nombre={nombre} />
+      <ListaCanchas canchas={canchasConDatos} nombre={nombre} dias={dias} hoyISO={hoy} />
     </div>
   );
 }

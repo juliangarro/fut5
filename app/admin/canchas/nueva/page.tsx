@@ -4,6 +4,7 @@ import { useActionState } from "react";
 import { crearCancha } from "./actions";
 import { BotonVolver } from "@/components/shared/BotonVolver";
 import { Aviso } from "@/components/shared/Aviso";
+import { CamposLocalidad } from "@/components/admin/CamposLocalidad";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -29,6 +30,7 @@ export default function NuevaCanchaPage() {
             <Label htmlFor="numero_sinpe">Número SINPE Móvil (para recibir pagos)</Label>
             <Input id="numero_sinpe" type="tel" name="numero_sinpe" required placeholder="8888-8888" />
           </div>
+          <CamposLocalidad />
           <div className="flex flex-col gap-1.5">
             <Label htmlFor="descripcion">Descripción</Label>
             <Textarea id="descripcion" name="descripcion" rows={3} />

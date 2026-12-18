@@ -2,6 +2,7 @@
 
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
+import { vencerReservasAlVuelo } from "@/lib/vencerAlVuelo";
 
 // Crea la Reserva (estado `creada`) recién acá, no al tocar el Slot en el
 // calendario — ver plan-ui-ux-canchas-fut5-cr.md 5.4: mirar el resumen de
@@ -14,6 +15,9 @@ export async function confirmarPago(canchaId: string, slotId: string) {
     data: { user },
   } = await supabase.auth.getUser();
   if (!user) redirect("/login");
+
+  // Si otra reserva abandonada retenía este horario, liberarla antes de intentar.
+  await vencerReservasAlVuelo(supabase);
 
   // Idempotente: si ya existe una reserva activa de este futbolero para este
   // slot (ej. volvió atrás y confirmó de nuevo), la reusa en vez de duplicar.

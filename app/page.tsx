@@ -45,7 +45,7 @@ export default async function Home() {
           variant="outline"
           className="w-full"
           nativeButton={false}
-          render={<Link href="/login?modo=crear" />}
+          render={<Link href="/register" />}
         >
           Crear cuenta
         </Button>

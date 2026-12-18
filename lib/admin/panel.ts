@@ -1,4 +1,5 @@
 import "server-only";
+import { idsDeFutboleros, nombreCliente } from "@/lib/clienteReserva";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "@/lib/types/database";
 import { hoyCR, sumarDiasCR } from "@/lib/fecha";
@@ -119,12 +120,12 @@ export async function datosPanel(
   const { data: reservasConfirmadas } = slotIdsFuturos.length
     ? await supabase
         .from("reservas")
-        .select("id, monto, slot_id, futbolero_id")
+        .select("id, monto, slot_id, futbolero_id, cliente_nombre")
         .in("slot_id", slotIdsFuturos)
         .eq("estado", "confirmada")
     : { data: [] };
 
-  const futboleroIds = [...new Set((reservasConfirmadas ?? []).map((r) => r.futbolero_id))];
+  const futboleroIds = idsDeFutboleros(reservasConfirmadas ?? []);
   const { data: futboleros } = futboleroIds.length
     ? await supabase.from("usuarios").select("id, nombre").in("id", futboleroIds)
     : { data: [] };
@@ -137,7 +138,7 @@ export async function datosPanel(
       return [
         {
           reservaId: reserva.id,
-          futboleroNombre: futboleroPorId.get(reserva.futbolero_id) ?? "Futbolero",
+          futboleroNombre: nombreCliente(reserva, futboleroPorId),
           canchaId: slot.cancha_id,
           fecha: slot.fecha,
           horaInicio: slot.hora_inicio,

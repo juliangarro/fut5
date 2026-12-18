@@ -1,8 +1,10 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
-import { hoyCR } from "@/lib/fecha";
+import { hoyCR, sumarDiasCR } from "@/lib/fecha";
 import { CrearSlotForm } from "@/components/CrearSlotForm";
+import { ReglasHorario } from "@/components/admin/ReglasHorario";
+import { AccionesSlot } from "@/components/admin/AccionesSlot";
 import { SelectorCancha } from "@/components/admin/SelectorCancha";
 import { BotonVolver } from "@/components/shared/BotonVolver";
 import { Aviso } from "@/components/shared/Aviso";
@@ -41,12 +43,20 @@ export default async function NuevoSlotPage({
     .eq("admin_id", user.id)
     .order("created_at", { ascending: true });
 
+  const { data: reglas } = await supabase
+    .from("reglas_horario")
+    .select("id, dias_semana, hora_inicio, hora_fin, duracion_bloque_minutos, precio")
+    .eq("cancha_id", canchaId)
+    .eq("activa", true)
+    .order("created_at");
+
   const hoy = hoyCR();
   const { data: slots } = await supabase
     .from("slots")
     .select("id, fecha, hora_inicio, hora_fin, precio, estado")
     .eq("cancha_id", canchaId)
     .gte("fecha", hoy)
+    .lte("fecha", sumarDiasCR(hoy, 14))
     .order("fecha")
     .order("hora_inicio");
 
@@ -68,22 +78,32 @@ export default async function NuevoSlotPage({
       {creado === "1" && <Aviso tono="exito">Horario creado.</Aviso>}
 
       <Card className="px-5 py-5">
-        <CrearSlotForm canchaId={canchaId} />
+        <ReglasHorario canchaId={canchaId} reglas={reglas ?? []} />
       </Card>
 
-      <h2 className="mt-2 text-[19px] font-bold">Próximos horarios</h2>
+      <details className="rounded-card bg-card px-5 py-4">
+        <summary className="cursor-pointer text-[16px] font-semibold">Agregar un horario suelto</summary>
+        <div className="mt-4">
+          <CrearSlotForm canchaId={canchaId} />
+        </div>
+      </details>
+
+      <h2 className="mt-2 text-[19px] font-bold">Próximos 14 días</h2>
       <ul className="flex flex-col gap-2">
         {(slots ?? []).length === 0 && (
           <li className="text-[15px] text-muted-foreground">Todavía no hay horarios.</li>
         )}
         {(slots ?? []).map((slot) => (
           <li key={slot.id}>
-            <Card className="flex-row items-center justify-between px-4 py-3">
+            <Card className="flex-row flex-wrap items-center justify-between gap-2 px-4 py-3">
               <span className="text-[15px]">
                 {formatearDiaCorto(slot.fecha, hoy)} · {formatearRangoHoras(slot.hora_inicio, slot.hora_fin)} ·{" "}
                 {formatearColones(slot.precio)}
               </span>
-              <Badge variant={slot.estado === "disponible" ? "outline" : "secondary"}>{slot.estado}</Badge>
+              <div className="flex items-center gap-2">
+                <AccionesSlot canchaId={canchaId} slotId={slot.id} estado={slot.estado} precio={slot.precio} />
+                <Badge variant={slot.estado === "disponible" ? "outline" : "secondary"}>{slot.estado}</Badge>
+              </div>
             </Card>
           </li>
         ))}

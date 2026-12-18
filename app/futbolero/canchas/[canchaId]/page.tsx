@@ -8,6 +8,8 @@ import { Aviso } from "@/components/shared/Aviso";
 import { parsearAmenidades } from "@/lib/amenidades";
 import { hoyCR, sumarDiasCR } from "@/lib/fecha";
 import { calcularFranjaMasPedida } from "@/lib/franjas";
+import { vencerReservasAlVuelo } from "@/lib/vencerAlVuelo";
+import { ListaResenas } from "@/components/shared/ListaResenas";
 
 export default async function CanchaDetailPage({
   params,
@@ -19,6 +21,7 @@ export default async function CanchaDetailPage({
   const { canchaId } = await params;
   const { error } = await searchParams;
   const supabase = await createClient();
+  await vencerReservasAlVuelo(supabase);
 
   const { data: cancha } = await supabase
     .from("canchas")
@@ -49,6 +52,7 @@ export default async function CanchaDetailPage({
     .order("hora_inicio");
 
   const franjaMasPedida = calcularFranjaMasPedida(slots ?? []);
+  const { data: resenas } = await supabase.rpc("resenas_de_cancha", { p_cancha_id: canchaId, p_limite: 10 });
 
   return (
     <div className="flex flex-col">
@@ -89,6 +93,11 @@ export default async function CanchaDetailPage({
         <div className="mt-1 flex flex-col gap-3">
           <h2 className="text-lg font-bold">Horarios disponibles</h2>
           <SlotPicker canchaId={canchaId} slots={slots ?? []} franjaMasPedida={franjaMasPedida} hoyISO={hoy} />
+        </div>
+
+        <div className="mt-2 flex flex-col gap-3">
+          <h2 className="text-lg font-bold">Reseñas</h2>
+          <ListaResenas resenas={resenas ?? []} vacio="Todavía nadie dejó una reseña." />
         </div>
       </div>
     </div>

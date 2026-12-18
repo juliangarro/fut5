@@ -1,4 +1,5 @@
 import "server-only";
+import { idsDeFutboleros } from "@/lib/clienteReserva";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { EstadoReserva } from "./types/database";
 
@@ -30,7 +31,7 @@ export function rangoPeriodo(dias: number, hoy = new Date()) {
 
 type ReservaCruda = {
   id: string;
-  futbolero_id: string;
+  futbolero_id: string | null;
   estado: EstadoReserva;
   monto: number;
   slot_id: string;
@@ -168,7 +169,8 @@ export async function calcularInsights(
   // Clientes recurrentes: entre quienes reservaron confirmado en el período,
   // cuántos tienen más de 1 reserva confirmada en total (histórico, no solo
   // el período) — ver plan-monetizacion-admin.md sección 2.
-  const futboleroIdsPeriodo = [...new Set(confirmadasPeriodo.map((r) => r.futbolero_id))];
+  // Las reservas manuales (sin cuenta) no cuentan para recurrencia.
+  const futboleroIdsPeriodo = idsDeFutboleros(confirmadasPeriodo);
   let proporcionRecurrentesPct: number | null = null;
   let clientesTop: DatosInsights["clientesTop"] = [];
   if (futboleroIdsPeriodo.length) {
@@ -179,6 +181,7 @@ export async function calcularInsights(
       .in("futbolero_id", futboleroIdsPeriodo);
     const conteoPorFutbolero = new Map<string, number>();
     for (const r of todasConfirmadas ?? []) {
+      if (!r.futbolero_id) continue;
       conteoPorFutbolero.set(r.futbolero_id, (conteoPorFutbolero.get(r.futbolero_id) ?? 0) + 1);
     }
     const recurrentes = [...conteoPorFutbolero.values()].filter((n) => n > 1).length;

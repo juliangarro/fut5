@@ -1,20 +1,21 @@
 import type { Page } from "@playwright/test";
+import { E2E_PASSWORD, admin } from "./db";
 
-// El login real (email/password) está deshabilitado temporalmente — ver
-// DECISIONS.md y app/login/actions.ts. El flujo activo (`entrar`) solo pide
-// email + rol y loguea al instante, sin correo de verdad — no hace falta
-// Mailpit ni leer un magic link para automatizar esto.
+// Login real con correo y contraseña (odd/tasks/fase-1-2.md S1). Si la
+// cuenta no existe todavía (specs que entran con un correo nuevo), se crea
+// con la contraseña de E2E antes de abrir el formulario.
 export async function loginComo(page: Page, email: string, rol: "futbolero" | "admin_cancha") {
+  const { error } = await admin.auth.admin.createUser({
+    email,
+    password: E2E_PASSWORD,
+    email_confirm: true,
+    user_metadata: { rol },
+  });
+  if (error && !/already/i.test(error.message)) throw error;
+
   await page.goto("/login");
   await page.getByLabel("Correo").fill(email);
-  // El radio de base-ui es un <span role="radio"> sin nombre accesible
-  // propio (no es un elemento "labelable" nativo, así que envolverlo en
-  // <label> no le hereda el texto) — hay que apuntarle directo, escopeado
-  // por el texto de su tarjeta.
-  await page
-    .locator("label", { hasText: rol === "futbolero" ? "Quiero jugar" : "Tengo una cancha" })
-    .locator('[role="radio"]')
-    .click();
+  await page.getByLabel("Contraseña").fill(E2E_PASSWORD);
   await page.getByRole("button", { name: "Entrar" }).click();
   // "/futbolero" redirige del lado del servidor a "/futbolero/canchas"
   // (y "/admin" probablemente a una subruta similar) — el glob "**/futbolero"

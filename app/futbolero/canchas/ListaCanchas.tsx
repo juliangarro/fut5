@@ -8,16 +8,12 @@ import { Avatar } from "@/components/shared/Avatar";
 import { ChipFiltro } from "@/components/shared/ChipFiltro";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import type { AmenidadKey } from "@/lib/amenidades";
+import { ETIQUETA_FRANJA, type Franja } from "@/lib/franjas";
+import { PROVINCIAS } from "@/lib/localidad";
+import { formatearDiaCorto } from "@/lib/formato";
+import { cantonesDisponibles, filtrarCanchas, type CanchaFiltrable } from "@/lib/filtrosCanchas";
 
-type Cancha = {
-  id: string;
-  nombre: string;
-  descripcion: string | null;
-  ratingPromedio: number;
-  fotoUrl: string | null;
-  amenidades: AmenidadKey[];
-  precioDesde: number | null;
-};
+type Cancha = CanchaFiltrable & { fotoUrl: string | null };
 
 const CHIPS: { key: AmenidadKey; label: string }[] = [
   { key: "techada", label: "Techada" },
@@ -26,42 +22,40 @@ const CHIPS: { key: AmenidadKey; label: string }[] = [
   { key: "iluminacion", label: "Iluminación" },
 ];
 
-function sinTildes(texto: string) {
-  return texto.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
-}
+const CLASE_SELECT = "h-10 min-w-0 flex-1 rounded-full border border-border bg-background px-3 text-[15px]";
 
-export function ListaCanchas({ canchas, nombre }: { canchas: Cancha[]; nombre: string }) {
+export function ListaCanchas({
+  canchas,
+  nombre,
+  dias,
+  hoyISO,
+}: {
+  canchas: Cancha[];
+  nombre: string;
+  /** Próximos días seleccionables en el filtro de disponibilidad. */
+  dias: string[];
+  hoyISO: string;
+}) {
   const [busqueda, setBusqueda] = useState("");
   const [amenidadesActivas, setAmenidadesActivas] = useState<AmenidadKey[]>([]);
+  const [provincia, setProvincia] = useState<string | null>(null);
+  const [canton, setCanton] = useState<string | null>(null);
+  const [fecha, setFecha] = useState<string | null>(null);
+  const [franja, setFranja] = useState<Franja | null>(null);
   const [orden, setOrden] = useState<"rating" | "precio">("rating");
 
   const hayPrecios = canchas.some((c) => c.precioDesde != null);
+  const hayLocalidades = canchas.some((c) => c.provincia);
+  const cantones = useMemo(() => cantonesDisponibles(canchas, provincia), [canchas, provincia]);
 
-  const filtradas = useMemo(() => {
-    const q = sinTildes(busqueda.trim());
-    let resultado = canchas.filter((c) => {
-      const coincideBusqueda =
-        q === "" || sinTildes(c.nombre).includes(q) || sinTildes(c.descripcion ?? "").includes(q);
-      const coincideAmenidades = amenidadesActivas.every((a) => c.amenidades.includes(a));
-      return coincideBusqueda && coincideAmenidades;
-    });
-
-    resultado = [...resultado].sort((a, b) => {
-      if (orden === "precio") {
-        if (a.precioDesde == null) return 1;
-        if (b.precioDesde == null) return -1;
-        return a.precioDesde - b.precioDesde;
-      }
-      return b.ratingPromedio - a.ratingPromedio;
-    });
-
-    return resultado;
-  }, [canchas, busqueda, amenidadesActivas, orden]);
+  const filtradas = useMemo(
+    () =>
+      filtrarCanchas(canchas, { busqueda, amenidades: amenidadesActivas, provincia, canton, fecha, franja, orden }) as Cancha[],
+    [canchas, busqueda, amenidadesActivas, provincia, canton, fecha, franja, orden]
+  );
 
   function alternarAmenidad(key: AmenidadKey) {
-    setAmenidadesActivas((actual) =>
-      actual.includes(key) ? actual.filter((a) => a !== key) : [...actual, key]
-    );
+    setAmenidadesActivas((actual) => (actual.includes(key) ? actual.filter((a) => a !== key) : [...actual, key]));
   }
 
   return (
@@ -81,22 +75,75 @@ export function ListaCanchas({ canchas, nombre }: { canchas: Cancha[]; nombre: s
             type="search"
             value={busqueda}
             onChange={(e) => setBusqueda(e.target.value)}
-            placeholder="Buscá por cancha"
+            placeholder="Buscá por cancha o cantón"
             className="h-full w-full bg-transparent text-base outline-none placeholder:text-muted-foreground"
           />
         </div>
+        {hayLocalidades && (
+          <div className="flex gap-2">
+            <label htmlFor="filtro-provincia" className="sr-only">
+              Provincia
+            </label>
+            <select
+              id="filtro-provincia"
+              value={provincia ?? ""}
+              onChange={(e) => {
+                setProvincia(e.target.value || null);
+                setCanton(null);
+              }}
+              className={CLASE_SELECT}
+            >
+              <option value="">Todas las provincias</option>
+              {PROVINCIAS.map((p) => (
+                <option key={p} value={p}>
+                  {p}
+                </option>
+              ))}
+            </select>
+            <label htmlFor="filtro-canton" className="sr-only">
+              Cantón
+            </label>
+            <select
+              id="filtro-canton"
+              value={canton ?? ""}
+              onChange={(e) => setCanton(e.target.value || null)}
+              className={CLASE_SELECT}
+              disabled={cantones.length === 0}
+            >
+              <option value="">Todos los cantones</option>
+              {cantones.map((c) => (
+                <option key={c} value={c}>
+                  {c}
+                </option>
+              ))}
+            </select>
+          </div>
+        )}
       </div>
 
-      <div className="flex gap-2 overflow-x-auto px-5 pb-1">
-        {CHIPS.map((a) => (
-          <ChipFiltro
-            key={a.key}
-            activo={amenidadesActivas.includes(a.key)}
-            onClick={() => alternarAmenidad(a.key)}
-          >
-            {a.label}
+      <div className="flex flex-col gap-2">
+        <div className="flex gap-2 overflow-x-auto px-5 pb-1" role="group" aria-label="Día con horario libre">
+          <ChipFiltro activo={fecha === null} onClick={() => setFecha(null)}>
+            Cualquier día
           </ChipFiltro>
-        ))}
+          {dias.map((d) => (
+            <ChipFiltro key={d} activo={fecha === d} onClick={() => setFecha(fecha === d ? null : d)}>
+              {formatearDiaCorto(d, hoyISO)}
+            </ChipFiltro>
+          ))}
+        </div>
+        <div className="flex gap-2 overflow-x-auto px-5 pb-1" role="group" aria-label="Franja y características">
+          {(Object.keys(ETIQUETA_FRANJA) as Franja[]).map((f) => (
+            <ChipFiltro key={f} activo={franja === f} onClick={() => setFranja(franja === f ? null : f)}>
+              {ETIQUETA_FRANJA[f]}
+            </ChipFiltro>
+          ))}
+          {CHIPS.map((a) => (
+            <ChipFiltro key={a.key} activo={amenidadesActivas.includes(a.key)} onClick={() => alternarAmenidad(a.key)}>
+              {a.label}
+            </ChipFiltro>
+          ))}
+        </div>
       </div>
 
       <div className="flex items-center justify-between px-5">
@@ -130,7 +177,7 @@ export function ListaCanchas({ canchas, nombre }: { canchas: Cancha[]; nombre: s
               key={cancha.id}
               id={cancha.id}
               nombre={cancha.nombre}
-              descripcion={cancha.descripcion}
+              descripcion={cancha.canton ? `${cancha.canton}${cancha.descripcion ? ` · ${cancha.descripcion}` : ""}` : cancha.descripcion}
               ratingPromedio={cancha.ratingPromedio}
               fotoUrl={cancha.fotoUrl}
               precioDesde={cancha.precioDesde}

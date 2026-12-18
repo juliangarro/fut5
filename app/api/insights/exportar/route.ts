@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { createClient } from "@/lib/supabase/server";
+import { idsDeFutboleros, nombreCliente } from "@/lib/clienteReserva";
 import { rangoPeriodo, PERIODOS, type PeriodoKey } from "@/lib/insights";
 
 function csvEscape(valor: string) {
@@ -49,12 +50,12 @@ export async function GET(request: NextRequest) {
   const { data: reservas } = slotIds.length
     ? await supabase
         .from("reservas")
-        .select("futbolero_id, estado, monto, slot_id")
+        .select("futbolero_id, cliente_nombre, estado, monto, slot_id")
         .in("slot_id", slotIds)
         .order("slot_id")
     : { data: [] };
 
-  const futboleroIds = [...new Set((reservas ?? []).map((r) => r.futbolero_id))];
+  const futboleroIds = idsDeFutboleros(reservas ?? []);
   const { data: futboleros } = futboleroIds.length
     ? await supabase.from("usuarios").select("id, nombre").in("id", futboleroIds)
     : { data: [] };
@@ -66,7 +67,7 @@ export async function GET(request: NextRequest) {
       csvEscape(canchaPorId.get(slot?.cancha_id ?? "") ?? ""),
       slot?.fecha ?? "",
       slot?.hora_inicio.slice(0, 5) ?? "",
-      csvEscape(nombrePorId.get(r.futbolero_id) ?? ""),
+      csvEscape(nombreCliente(r, nombrePorId)),
       r.estado,
       String(r.monto),
     ].join(",");
