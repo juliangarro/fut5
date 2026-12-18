@@ -84,7 +84,7 @@
 | T2 | S2 | hecho (3 tests reglas de estado, 5 tests de actions) | ver `git log --grep "bloquear y eliminar"` |
 | T3 | S3 | hecho (7 tests lógica, 3 tests componente, 4 tests action) | ver `git log --grep "calificar la cancha"` |
 | T4 | S4 | hecho (5 tests validador, 2 tests action) | ver `git log --grep "editar nombre"` |
-| T5 | S5 | pendiente | — |
+| T5 | S5 | hecho (`hasCurrentAgentRules` de Next = true: bloque administrado intacto) | ver `git log --grep "instrucciones"` |
 
 ## Log
 
@@ -105,3 +105,22 @@
 - **L4:** Línea base antes de tocar código: `tsc` limpio (tras
   `next typegen`), lint limpio, 109 tests unitarios pasan, 1 archivo de
   integración falla por falta de Postgres local (preexistente).
+- **L5 (cierre de T1-T4):** suite completa `npx vitest run`: 153 tests
+  pasan, 1 skip; el único archivo que falla es
+  `tests/integration/concurrencia-doble-reserva.test.ts` (ECONNREFUSED
+  127.0.0.1:54322, preexistente — L4). `tsc` y `lint` limpios.
+  `npm run build` completa (ahora el proxy permite `*.googleapis.com`, así
+  que la limitación de fuentes que cuenta HANDOFF.md ya no aplica en este
+  sandbox).
+- **L6 (no verificado acá):** no hubo Supabase local ni proyecto de prueba,
+  así que nada de esto se ejecutó contra una base real: falta recorrer en un
+  entorno con datos (1) crear una regla y ver los slots en el picker del
+  Futbolero, (2) pausar/eliminar regla, (3) bloquear/eliminar un slot,
+  (4) calificar una reserva confirmada de ayer y ver el promedio en la
+  cancha, (5) editar perfil. El cron nuevo necesita `CRON_SECRET` (ya
+  existe para los otros crons) y queda programado en `vercel.json` a las
+  10:00 UTC (04:00 CR).
+- **L7:** la regla "no tocar `app/**/actions.ts`, `app/api/**`" de
+  HANDOFF.md era del plan de rediseño (solo UI). Este trabajo agrega
+  actions y una ruta cron nuevas, pero no modifica la máquina de estados de
+  Reserva, ni migraciones, ni `lib/supabase/**`, ni `proxy.ts`.

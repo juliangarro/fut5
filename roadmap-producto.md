@@ -36,6 +36,11 @@ La app funciona, pero se ve vacía. Para un Futbolero eligiendo dónde jugar
 Esto es lo que más amenaza la adopción (SPEC.md ya lo marca como riesgo #1
 del producto, no técnico).
 
+> **2026-12-18, rama `claude/fases-1-2-autonomo` (sin mergear):** #1 hecho;
+> #2 hecho para horarios (bloquear/eliminar) — borrar canchas pendiente de
+> decisión; #3 pendiente de decisión (magic link vs. contraseña, proveedor
+> SMTP). Ver `odd/tasks/fases-1-2-roadmap.md`.
+
 1. **Reglas de horario recurrentes.** Hoy un AdminCancha crea cada horario
    uno por uno, a mano, semana por semana. Para una cancha con horario fijo
    (ej. todos los días 18-22h) esto es horas de trabajo tedioso antes de
@@ -52,6 +57,11 @@ del producto, no técnico).
    cualquier otro con solo saber su email.
 
 ## Fase 2 — Cerrar el loop: que confirmar una reserva no dependa de tener la pestaña abierta
+
+> **2026-12-18, rama `claude/fases-1-2-autonomo` (sin mergear):** #2 hecho
+> (solo puntaje; comentarios esperan moderación); #3 hecho (nombre y
+> teléfono; preferencias esperan #1); #1 pendiente de decisión (canal y
+> proveedor). Ver `odd/tasks/fases-1-2-roadmap.md`.
 
 1. **Notificaciones push/email.** Hoy el Realtime solo actualiza si el
    usuario tiene la app abierta en ese momento. Alguien que reserva, cierra

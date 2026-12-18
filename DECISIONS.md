@@ -865,3 +865,30 @@ Antes de operar con canchas reales, resolver con una de estas dos opciones
   siguiente agente o para el humano a cargo: las migraciones SQL nunca se
   ejecutaron contra una base real. Revisarlas con cuidado antes de aplicarlas
   a producción.**
+
+## 2026-12-18 — Fases 1 y 2 del roadmap (rama `claude/fases-1-2-autonomo`)
+
+Detalle completo, specs y decisiones pendientes en
+`odd/tasks/fases-1-2-roadmap.md`. Resumen de lo decidido al implementar:
+
+- **Reglas de horario recurrentes generan Slots en TypeScript, no en SQL.**
+  `lib/reglasHorario.ts` expande la regla (pura, testeada) y
+  `lib/admin/generarSlots.ts` inserta con `upsert(..., { onConflict:
+  "cancha_id,fecha,hora_inicio", ignoreDuplicates: true })`: un Slot ya
+  existente nunca se pisa. Horizonte: 14 días (lo que ve el Futbolero), se
+  genera al crear/reanudar la regla y lo extiende un cron diario
+  (`/api/cron/generar-slots`). Así no hizo falta ninguna migración.
+- **Bloques que no entran completos no se generan** (18-22h en bloques de
+  90 → 18:00 y 19:30). Horarios de hoy que ya empezaron tampoco.
+- **Eliminar una regla** borra solo sus Slots futuros `disponible` sin
+  historial de reservas; el resto queda como horario suelto.
+- **Eliminar un Slot** solo si nunca tuvo reservas (`reservas.slot_id` es
+  `on delete restrict` y además es historial de pagos); si no, bloquear.
+  Bloquear/desbloquear filtra el UPDATE por el estado de origen.
+- **Calificaciones: solo puntaje** (1-5, una por reserva, después del día
+  del partido en hora CR). Los comentarios de texto esperan la decisión de
+  moderación de Requerimientos v2.
+- **Teléfono del perfil** se guarda normalizado a 8 dígitos CR.
+- **Pendientes de decisión del usuario:** login real, canal/proveedor de
+  notificaciones, comentarios con moderación, borrar/archivar canchas,
+  preferencias de notificación.

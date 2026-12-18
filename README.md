@@ -49,9 +49,13 @@ Futbolero (SPEC.md secciones 3 y 5). Incluye:
 - Expiración automática de reservas sin validar dentro de la ventana de
   retención (default 30 min, configurable) vía Vercel Cron.
 
-**No implementado todavía** (ver DECISIONS.md): generador automático de
-Slots desde reglas de horario recurrentes, OAuth social, dashboard de
-insights, calificaciones, notificaciones push/email, exportes CSV/PDF.
+Agregado después del slice inicial (ver DECISIONS.md): reglas de horario
+recurrentes con generación automática de Slots (cron diario
+`/api/cron/generar-slots`), bloquear/eliminar horarios, calificar cancha,
+perfil editable, dashboard de insights, exportes CSV, cobro grupal.
+
+**No implementado todavía**: login real (el actual no verifica el email),
+OAuth social, notificaciones push/email, comentarios en calificaciones.
 
 ## Verificación manual de este slice
 
