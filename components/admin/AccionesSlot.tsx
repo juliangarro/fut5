@@ -38,7 +38,7 @@ export function AccionesSlot({ canchaId, slotId, estado, precio }: { canchaId: s
         <Input
           aria-label="Precio nuevo"
           type="number"
-          min={1}
+          min={500}
           step={500}
           value={nuevoPrecio}
           onChange={(e) => setNuevoPrecio(e.target.value)}

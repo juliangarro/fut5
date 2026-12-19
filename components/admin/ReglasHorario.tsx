@@ -99,7 +99,7 @@ export function ReglasHorario({ canchaId, reglas }: { canchaId: string; reglas: 
           </div>
           <div className="flex flex-col gap-1.5">
             <Label htmlFor="regla_precio">Precio (₡)</Label>
-            <Input id="regla_precio" type="number" name="precio" min={1} step={500} required />
+            <Input id="regla_precio" type="number" name="precio" min={500} step={500} required />
           </div>
         </div>
         {state && "error" in state && <Aviso tono="error">{state.error}</Aviso>}
