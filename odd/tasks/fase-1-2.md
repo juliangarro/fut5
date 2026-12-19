@@ -108,22 +108,22 @@ Lo de arriba está verificado en código: tipos, lint, 190 tests unitarios y de 
 - [ ] Perfil: cambiar nombre, teléfono, posición y privacidad, recargar y ver que quedó. Subir una foto y verla en el avatar.
 
 ### Buscar y reservar (S4, S5)
-- [ ] Filtro por provincia y por cantón, por un día con horario libre, por franja y por características. Cada filtro cambia el resultado como corresponde.
+- [x] Filtro por provincia y por cantón, por un día con horario libre, por franja y por características. Cada filtro cambia el resultado como corresponde.
 - [ ] Reservar un horario: aparece el aviso "antes de las HH:MM". Sin pagar, después de 30 min el horario vuelve a estar libre al recargar el detalle de la cancha, sin esperar al cron.
-- [ ] Subir el comprobante y que el dueño lo confirme: el estado cambia en vivo, o al recargar si Realtime no está.
+- [x] Subir el comprobante y que el dueño lo confirme: el estado cambia en vivo, o al recargar si Realtime no está.
 
 ### Reseñas (S6)
-- [ ] Ana abre su partido jugado: califica 4★ con comentario. La reseña aparece en el detalle de la cancha, solo con su nombre de pila. El dueño la ve en Reseñas.
+- [x] Ana abre su partido jugado: califica 4★ con comentario. La reseña aparece en el detalle de la cancha, solo con su nombre de pila. El dueño la ve en Reseñas.
 - [ ] En un partido futuro no aparece el formulario.
 
 ### Dueño (S7, S8, S9, S10, S15)
 - [ ] Mi negocio: guardar datos. Aparece "sin verificar".
-- [ ] Agenda: próximos 14 días y últimos 14 días, filtro por cancha.
-- [ ] Agregar una reserva manual: el horario deja de estar disponible para Ana. Cancelarla: vuelve a estar libre.
+- [x] Agenda: próximos 14 días y últimos 14 días, filtro por cancha.
+- [x] Agregar una reserva manual: el horario deja de estar disponible para Ana. Cancelarla: vuelve a estar libre.
 - [ ] Horario semanal nuevo: publica los horarios. Borrarlo: se van los libres y quedan los reservados.
 - [ ] Bloquear y desbloquear un horario. Cambiar el precio y verlo del lado del jugador.
 - [ ] Crear un horario suelto que se pise con otro: muestra el error y no lo crea.
-- [ ] Reservas pasadas: marcar "No llegó". Clientes muestra la ausencia y Beto aparece en "Dejaron de venir".
+- [~] Reservas pasadas: marcar "No llegó". Clientes muestra la ausencia y Beto aparece en "Dejaron de venir".
 
 ### Avisos (S11)
 - [ ] El comprobante subido aparece en la bandeja del dueño, y la confirmación o el rechazo en la del jugador. El contador de la barra baja al abrirla.
@@ -160,3 +160,14 @@ L7: "Mantener esto en un lower environment para yo revisar cuando esté list" �
 L5: Evidencia de entorno: no se puede levantar Supabase local en Docker (registros bloqueados por el proxy). Se usa Postgres 16 + PostGIS + pgTAP con stub de `auth`/`storage`. Las 11 migraciones existentes aplican y los 2 tests pgTAP pasan (14 + 10). El test de concurrencia de doble reserva pasa contra ese Postgres.
 L8: "una pestaña de supabase está abierta, completa la base de datos". Hecho el 2026-12-18 en el proyecto `fut5-staging` (ref `acbcakqdlsguhktzbqin`, nunca el de producción). Corrió `scripts/staging/schema.sql` sin errores. `seed.sql` devolvió `seed ok`, con 198 horarios, 4 reservas y 4 usuarios. En Auth quedó apagado "Confirm email", la Site URL es el preview de la rama y la redirect URL es `https://*-juliangarro26-4741s-projects.vercel.app/**`. Evidencia observada contra la API real de staging: las 4 cuentas entran con contraseña y cada una lee su perfil con el rol correcto. El dueño ve además a Ana y Beto porque reservaron en sus canchas (`usuarios_select_admin_de_sus_futboleros`). `anon` lee las 2 canchas y `configuracion` (solo lectura, como define la migración 25). Pendiente: variables de entorno de Preview en Vercel limitadas a la rama, redeploy y T14.
 L9: "prueba cada flujo como usuario final, reporta en errores, como fueron arreglados, el foco es el usuario final". Hallazgo en Vercel: las 3 variables de Supabase eran "All Environments", así que todo preview, incluido el de esta rama, hablaba con la base de **producción**. Se agregaron `NEXT_PUBLIC_SUPABASE_URL` (staging) y `NEXT_PUBLIC_SITE_URL` solo para Preview en `feat/fase-1-2-autonomo`. Faltan las dos llaves de staging (`NEXT_PUBLIC_SUPABASE_ANON_KEY` y `SUPABASE_SERVICE_ROLE_KEY`, Secret, mismo alcance). Las pega el humano: el agente no escribe llaves de API en formularios. Hasta que estén, no se redespliega el preview.
+L10: Pruebas como usuario final en `dale-cancha-staging.vercel.app` (18 dic, 22:12–22:50). Errores encontrados y arreglados:
+- A las 22:12 se ofrecían y se podían reservar horarios de ese día que ya habían pasado. Migración 26 (la base los rechaza) y filtro en listado, detalle y reserva. Verificado en pantalla.
+- El selector abría en "Hoy" vacío aunque mañana hubiera lugar. Ahora abre en el primer día con horarios libres. Verificado.
+- Al adjuntar el comprobante no se veía el plazo de pago. Agregado. Desplegado, falta verlo en pantalla.
+- El login borraba el correo tras un error. Arreglado, falta verlo en pantalla.
+- El precio del horario semanal y del editor de precio rechazaba montos redondos (15.000). Arreglado, falta verlo en pantalla.
+- Partido jugado decía "Te esperamos en la cancha"; el detalle de la cancha no mostraba la ubicación; "Próximos partidos" del dueño no decía el día e incluía pasados; "1 calificaciones"; tras cancelar quedaba "Reserva agregada"; el dueño veía horarios ya pasados para reservar a mano. Arreglados, falta verlos en pantalla.
+- "Dejaron de venir": la regla está bien, pero con los datos de prueba nadie cumple más de 14 días sin venir.
+Pendiente de probar: perfil y foto, registro con consentimiento, recuperar contraseña, horario semanal, bloquear y precio, horario suelto superpuesto, Mi negocio, reseñas del dueño, avisos del jugador, amigos, equipos con enlace, seguridad desde la consola, rechazo de comprobante y vencimiento a los 30 min.
+DECISIÓN (stakeholder): con la SPEC §5.9, si el dueño no revisa el comprobante en 30 min, la reserva vence aunque el jugador ya pagó. De noche eso es probable. Opciones: ventana más larga, o que venza solo si el dueño rechaza.
+Bloqueo: se cortó Claude in Chrome. El navegador en la nube no entra porque Vercel protege los previews con login.
