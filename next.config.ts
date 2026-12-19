@@ -1,7 +1,19 @@
 import type { NextConfig } from "next";
 import path from "node:path";
+import { elegirLlave } from "./lib/supabase/llaves";
+
+// La llave anon de staging vive en Vercel como NEXT_staging_SUPABASE_ANON_KEY,
+// que Next no expone al navegador por no empezar con NEXT_PUBLIC_. Acá se elige
+// la llave del mismo proyecto que NEXT_PUBLIC_SUPABASE_URL y se publica con el
+// nombre que usa el código. `env` de next.config tiene prioridad sobre las
+// variables NEXT_PUBLIC_ (node_modules/next/dist/build/define-env.js).
+const anonKey = elegirLlave(process.env.NEXT_PUBLIC_SUPABASE_URL, [
+  process.env.NEXT_staging_SUPABASE_ANON_KEY,
+  process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY,
+]);
 
 const nextConfig: NextConfig = {
+  ...(anonKey ? { env: { NEXT_PUBLIC_SUPABASE_ANON_KEY: anonKey } } : {}),
   // Downloads/ (el padre de este proyecto) está lleno de archivos ajenos;
   // fijar la raíz evita que Turbopack intente inferirla subiendo directorios.
   turbopack: {

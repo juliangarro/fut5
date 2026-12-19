@@ -3,6 +3,14 @@
 Ver SPEC.md 10.7. Registro breve de decisiones no cubiertas explícitamente por
 SPEC.md, para que el siguiente agente no tenga que re-descubrir el contexto.
 
+## 2026-12-18 — Llaves de staging en Vercel
+
+**Qué:** las llaves del proyecto `fut5-staging` viven en Vercel como `NEXT_staging_SUPABASE_ANON_KEY` y `SUPABASE_STAGING_SERVICE_ROLE_KEY` (nombres fijados por el humano). `lib/supabase/llaves.ts` elige, entre la llave de staging y la estándar, la que pertenece al mismo proyecto que `NEXT_PUBLIC_SUPABASE_URL` (el `ref` del JWT). `next.config.ts` publica la anon elegida como `NEXT_PUBLIC_SUPABASE_ANON_KEY`, y `service-role.ts` usa la service role elegida.
+
+**Por qué:** `NEXT_staging_…` no empieza con `NEXT_PUBLIC_`, así que Next no la manda al navegador. Además, esas variables quedaron con alcance que incluye Production. Elegir por proyecto hace que producción nunca use una llave de staging aunque la tenga en su entorno. Antes de este cambio, las 3 variables estándar eran "All Environments" y todo preview hablaba con la base de producción.
+
+**Pendiente:** con llaves del formato nuevo (`sb_publishable_…`), que no traen `ref`, se usa siempre la estándar.
+
 ## 2026-12-18 — Revisión de seguridad independiente: migraciones 24 y 25
 
 Un revisor que no escribió el código (subagente de solo lectura) auditó las migraciones 12–23 contra un Postgres local. Hallazgos corregidos, con regresión en `supabase/tests/permisos_funciones_test.sql` y `revision_seguridad_test.sql`:
