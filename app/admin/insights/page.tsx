@@ -107,7 +107,7 @@ export default async function InsightsPage({
         <StatCard
           label="Rating promedio"
           value={datos.ratingPromedio !== null ? datos.ratingPromedio.toFixed(1) : "—"}
-          detalle={datos.totalCalificaciones > 0 ? `${datos.totalCalificaciones} calificaciones` : undefined}
+          detalle={datos.totalCalificaciones > 0 ? `${datos.totalCalificaciones} ${datos.totalCalificaciones === 1 ? "calificación" : "calificaciones"}` : undefined}
         />
       </div>
 

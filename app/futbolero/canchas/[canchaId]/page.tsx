@@ -25,7 +25,7 @@ export default async function CanchaDetailPage({
 
   const { data: cancha } = await supabase
     .from("canchas")
-    .select("id, nombre, descripcion, politica_cancelacion, rating_promedio, amenidades, fotos")
+    .select("id, nombre, descripcion, politica_cancelacion, rating_promedio, amenidades, fotos, provincia, canton")
     .eq("id", canchaId)
     .single();
 
@@ -74,6 +74,9 @@ export default async function CanchaDetailPage({
             )}
             {cancha.descripcion && <span className="text-neutral-800">· {cancha.descripcion}</span>}
           </div>
+          {(cancha.canton || cancha.provincia) && (
+            <p className="text-[15px] text-muted-foreground">{[cancha.canton, cancha.provincia].filter(Boolean).join(", ")}</p>
+          )}
           {cancha.politica_cancelacion && (
             <details className="mt-1">
               <summary className="cursor-pointer text-[16px] font-semibold text-terracota-700">

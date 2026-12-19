@@ -19,9 +19,9 @@ const RANGOS = { proximos: { desde: 0, hasta: 14, texto: "Próximos 14 días" },
 export default async function AgendaPage({
   searchParams,
 }: {
-  searchParams: Promise<{ rango?: string; cancha?: string; creada?: string }>;
+  searchParams: Promise<{ rango?: string; cancha?: string; creada?: string; cancelada?: string }>;
 }) {
-  const { rango: rangoParam, cancha, creada } = await searchParams;
+  const { rango: rangoParam, cancha, creada, cancelada } = await searchParams;
   const rango = rangoParam === "pasados" ? "pasados" : "proximos";
   const supabase = await createClient();
   await vencerReservasAlVuelo(supabase);
@@ -50,6 +50,7 @@ export default async function AgendaPage({
       </div>
 
       {creada === "1" && <Aviso tono="exito">Reserva agregada. El horario ya no está disponible en la app.</Aviso>}
+      {cancelada === "1" && <Aviso tono="exito">Reserva cancelada. El horario vuelve a estar libre en la app.</Aviso>}
 
       <nav className="flex flex-wrap gap-2 text-[15px]" aria-label="Filtros de agenda">
         {(Object.keys(RANGOS) as (keyof typeof RANGOS)[]).map((r) => (

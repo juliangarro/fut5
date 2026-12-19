@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/shared/EmptyState";
 import { FotoCancha } from "@/components/shared/FotoCancha";
 import { StatCard } from "@/components/shared/StatCard";
-import { formatearColones, formatearFechaLarga, formatearHora } from "@/lib/formato";
+import { formatearColones, formatearDiaCorto, formatearFechaLarga, formatearHora } from "@/lib/formato";
 import { hoyCR } from "@/lib/fecha";
 
 export default async function AdminDashboard() {
@@ -118,7 +118,7 @@ export default async function AdminDashboard() {
         <StatCard
           label="Rating"
           value={datos.rating !== null ? datos.rating.toFixed(1) : "—"}
-          detalle={datos.totalCalificaciones > 0 ? `${datos.totalCalificaciones} calificaciones` : undefined}
+          detalle={datos.totalCalificaciones > 0 ? `${datos.totalCalificaciones} ${datos.totalCalificaciones === 1 ? "calificación" : "calificaciones"}` : undefined}
         />
       </div>
 
@@ -186,7 +186,10 @@ export default async function AdminDashboard() {
               <ul className="flex flex-col gap-3">
                 {datos.proximosPartidos.map((partido) => (
                   <li key={partido.reservaId} className="flex items-center gap-3">
-                    <p className="w-13 shrink-0 text-[15px] font-bold">{formatearHora(partido.horaInicio)}</p>
+                    <div className="flex w-16 shrink-0 flex-col">
+                      <p className="text-xs text-muted-foreground">{formatearDiaCorto(partido.fecha, hoyCR())}</p>
+                      <p className="text-[15px] font-bold">{formatearHora(partido.horaInicio)}</p>
+                    </div>
                     <div className="flex flex-col gap-0.5">
                       <p className="text-[15px] font-semibold">{partido.futboleroNombre}</p>
                       <p className="text-sm text-muted-foreground">

@@ -2,7 +2,7 @@ import "server-only";
 import { idsDeFutboleros, nombreCliente } from "@/lib/clienteReserva";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "@/lib/types/database";
-import { hoyCR, sumarDiasCR } from "@/lib/fecha";
+import { hoyCR, sumarDiasCR, yaEmpezoCR } from "@/lib/fecha";
 import { calcularInsights } from "@/lib/insights";
 import { contarPendientes } from "@/lib/admin/contarPendientes";
 
@@ -134,7 +134,7 @@ export async function datosPanel(
   const proximosPartidos: ProximoPartido[] = (reservasConfirmadas ?? [])
     .flatMap((reserva) => {
       const slot = slotFuturoPorId.get(reserva.slot_id);
-      if (!slot) return [];
+      if (!slot || yaEmpezoCR(slot.fecha, slot.hora_inicio)) return [];
       return [
         {
           reservaId: reserva.id,

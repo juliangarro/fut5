@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
-import { hoyCR, sumarDiasCR } from "@/lib/fecha";
+import { hoyCR, sumarDiasCR, yaEmpezoCR } from "@/lib/fecha";
 import { CrearSlotForm } from "@/components/CrearSlotForm";
 import { ReglasHorario } from "@/components/admin/ReglasHorario";
 import { AccionesSlot } from "@/components/admin/AccionesSlot";
@@ -51,7 +51,7 @@ export default async function NuevoSlotPage({
     .order("created_at");
 
   const hoy = hoyCR();
-  const { data: slots } = await supabase
+  const { data: slotsDesdeHoy } = await supabase
     .from("slots")
     .select("id, fecha, hora_inicio, hora_fin, precio, estado")
     .eq("cancha_id", canchaId)
@@ -59,6 +59,7 @@ export default async function NuevoSlotPage({
     .lte("fecha", sumarDiasCR(hoy, 14))
     .order("fecha")
     .order("hora_inicio");
+  const slots = (slotsDesdeHoy ?? []).filter((s) => !yaEmpezoCR(s.fecha, s.hora_inicio));
 
   return (
     <div className="flex max-w-lg flex-col gap-5 px-[22px] pt-[52px] pb-8">

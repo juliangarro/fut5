@@ -15,6 +15,7 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
 import { formatearColones, formatearFechaLarga, formatearHoraDeTimestamp, formatearRangoHoras } from "@/lib/formato";
+import { yaEmpezoCR } from "@/lib/fecha";
 import type { EstadoAporte, EstadoReserva, ModoCobro } from "@/lib/types/database";
 
 type ReservaVista = {
@@ -40,7 +41,7 @@ function pasoActual(estado: EstadoReserva) {
 
 // Copy honesto por estado (Fase 8): nunca prometer un tiempo de respuesta
 // que no controlamos ("en menos de 30 min"), sí mostrar el vencimiento real.
-function queSigue(reserva: ReservaVista): string {
+function queSigue(reserva: ReservaVista, yaSeJugo: boolean): string {
   switch (reserva.estado) {
     case "creada":
       return reserva.expira_at
@@ -51,7 +52,7 @@ function queSigue(reserva: ReservaVista): string {
         ? `La cancha lo revisa. Vence a las ${formatearHoraDeTimestamp(reserva.expira_at)} si nadie responde.`
         : "La cancha lo revisa.";
     case "confirmada":
-      return "Te esperamos en la cancha.";
+      return yaSeJugo ? "Partido jugado." : "Te esperamos en la cancha.";
     case "rechazada":
       return reserva.motivo_rechazo ? `Motivo: ${reserva.motivo_rechazo}` : "El comprobante fue rechazado.";
     case "expirada":
@@ -162,7 +163,7 @@ export function ReservaEstado({
           </div>
           <div className="flex flex-col gap-1">
             <p className={cn("text-[22px] font-bold", tono.cabeceraTexto)}>{ETIQUETA_ESTADO_RESERVA[reserva.estado]}</p>
-            <p className={cn("text-[15px]", tono.cabeceraTexto)}>{queSigue(reserva)}</p>
+            <p className={cn("text-[15px]", tono.cabeceraTexto)}>{queSigue(reserva, yaEmpezoCR(slot.fecha, slot.hora_fin))}</p>
           </div>
         </div>
 

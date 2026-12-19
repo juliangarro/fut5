@@ -1,6 +1,6 @@
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
-import { hoyCR, sumarDiasCR } from "@/lib/fecha";
+import { hoyCR, sumarDiasCR, yaEmpezoCR } from "@/lib/fecha";
 import { Card } from "@/components/ui/card";
 import { BotonVolver } from "@/components/shared/BotonVolver";
 import { FormReservaManual } from "./FormReservaManual";
@@ -16,7 +16,7 @@ export default async function NuevaReservaManualPage() {
   const hoy = hoyCR();
   const { data: canchas } = await supabase.from("canchas").select("id, nombre").eq("admin_id", user.id).order("nombre");
   const ids = (canchas ?? []).map((c) => c.id);
-  const { data: slots } = ids.length
+  const { data: slotsDesdeHoy } = ids.length
     ? await supabase
         .from("slots")
         .select("id, cancha_id, fecha, hora_inicio, hora_fin, precio")
@@ -27,6 +27,7 @@ export default async function NuevaReservaManualPage() {
         .order("fecha")
         .order("hora_inicio")
     : { data: [] };
+  const slots = (slotsDesdeHoy ?? []).filter((s) => !yaEmpezoCR(s.fecha, s.hora_inicio));
 
   return (
     <div className="flex max-w-lg flex-col gap-5 px-5 pt-[52px] pb-6 lg:px-0 lg:pt-0">
