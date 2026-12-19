@@ -233,7 +233,6 @@ export function ReservaEstado({
 
         {comprobanteUrl && (
           <Card className="flex-row items-center gap-3.5 px-4 py-3.5">
-            <p className="kicker sr-only">Tu comprobante</p>
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src={comprobanteUrl}

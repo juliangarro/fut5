@@ -6,7 +6,7 @@ import { HojaInferior } from "@/components/shared/HojaInferior";
 import { FondoDetalleCancha } from "@/components/shared/FondoDetalleCancha";
 import { Aviso } from "@/components/shared/Aviso";
 import { SubirComprobante } from "./SubirComprobante";
-import { formatearColones } from "@/lib/formato";
+import { formatearColones, formatearHoraDeTimestamp } from "@/lib/formato";
 
 // Solo lectura — nunca crea la Reserva acá (ver actions.ts del resumen de
 // pago). Si no existe todavía, es porque no se pasó por esa pantalla.
@@ -28,7 +28,7 @@ export default async function SubirComprobantePage({
 
   const { data: reserva } = await supabase
     .from("reservas")
-    .select("id, estado")
+    .select("id, estado, expira_at")
     .eq("slot_id", slotId)
     .eq("futbolero_id", user.id)
     .in("estado", ["creada", "pendiente_validacion"])
@@ -91,6 +91,11 @@ export default async function SubirComprobantePage({
             </>
           )}
 
+          {reserva.expira_at && (
+            <Aviso tono="atencion">
+              Adjuntá el comprobante antes de las {formatearHoraDeTimestamp(reserva.expira_at)}, o el horario se libera.
+            </Aviso>
+          )}
           <SubirComprobante reservaId={reserva.id} />
 
           <Aviso tono="info">
