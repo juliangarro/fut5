@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { primerDiaConLugar } from "@/lib/primerDiaConLugar";
 import Link from "next/link";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { Button } from "@/components/ui/button";
@@ -72,7 +73,7 @@ export function SlotPicker({
     return Array.from({ length: DIAS_A_MOSTRAR }, (_, i) => sumarDiasCR(hoyISO, i));
   }, [hoyISO]);
 
-  const [diaActivo, setDiaActivo] = useState(dias[0]);
+  const [diaActivo, setDiaActivo] = useState(() => primerDiaConLugar(dias, slots));
   const [slotSeleccionado, setSlotSeleccionado] = useState<SlotParaElegir | null>(null);
 
   const slotsPorDiaYFranja = useMemo(() => {
