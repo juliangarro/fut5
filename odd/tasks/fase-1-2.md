@@ -102,8 +102,8 @@ Lo de arriba está verificado en código: tipos, lint, 190 tests unitarios y de 
 
 ### Cuentas (S1, S2, S3)
 - [ ] Registro nuevo sin marcar la casilla: lo bloquea. Marcándola: entra, y en la base queda la fila en `consentimientos`.
-- [ ] Login con contraseña incorrecta: error genérico. Con la correcta: entra al panel del rol.
-- [ ] `?next=//evil.com` en el login: termina en el panel, no en otro sitio.
+- [x] Login con contraseña incorrecta: error genérico. Con la correcta: entra al panel del rol. (Arreglado: el correo se borraba tras el error.)
+- [x] `?next=//evil.com` en el login: termina en el panel, no en otro sitio.
 - [ ] "Olvidé mi contraseña" con un correo del equipo de Supabase: llega el enlace y permite fijar una contraseña nueva.
 - [ ] Perfil: cambiar nombre, teléfono, posición y privacidad, recargar y ver que quedó. Subir una foto y verla en el avatar.
 

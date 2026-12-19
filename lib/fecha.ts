@@ -21,3 +21,12 @@ export function sumarDiasCR(fechaISO: string, n: number): string {
   fecha.setUTCDate(fecha.getUTCDate() + n);
   return new Intl.DateTimeFormat("en-CA", { timeZone: ZONA_CR }).format(fecha);
 }
+
+/**
+ * true si el horario ya empezó. `fecha` (YYYY-MM-DD) y `horaInicio`
+ * (HH:MM o HH:MM:SS) están en hora de Costa Rica, que es UTC-6 todo el año.
+ */
+export function yaEmpezoCR(fecha: string, horaInicio: string, ahora: Date = new Date()): boolean {
+  const hhmm = horaInicio.slice(0, 5);
+  return Date.parse(`${fecha}T${hhmm}:00-06:00`) <= ahora.getTime();
+}

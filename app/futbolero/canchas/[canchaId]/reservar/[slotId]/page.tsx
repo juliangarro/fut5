@@ -8,7 +8,7 @@ import { Aviso } from "@/components/shared/Aviso";
 import { BotonCopiar } from "./BotonCopiar";
 import { confirmarPago } from "./actions";
 import { formatearColones, formatearDiaCorto, formatearRangoHoras } from "@/lib/formato";
-import { hoyCR } from "@/lib/fecha";
+import { hoyCR, yaEmpezoCR } from "@/lib/fecha";
 
 export default async function ResumenPagoPage({
   params,
@@ -48,7 +48,7 @@ export default async function ResumenPagoPage({
     .in("estado", ["creada", "pendiente_validacion"])
     .maybeSingle();
 
-  const slotTomado = slot.estado !== "disponible" && !reservaPropia;
+  const slotTomado = (slot.estado !== "disponible" || yaEmpezoCR(slot.fecha, slot.hora_inicio)) && !reservaPropia;
   const confirmarPagoConParams = confirmarPago.bind(null, canchaId, slotId);
 
   const fotoUrl = cancha.fotos?.[0]

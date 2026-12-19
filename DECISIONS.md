@@ -3,6 +3,12 @@
 Ver SPEC.md 10.7. Registro breve de decisiones no cubiertas explícitamente por
 SPEC.md, para que el siguiente agente no tenga que re-descubrir el contexto.
 
+## 2026-12-18 — No se reserva un horario que ya empezó
+
+**Qué:** la migración 26 rechaza en la base que un futbolero reserve un horario cuyo inicio ya pasó (errcode 23514). El listado, el detalle de la cancha y la página de reserva tampoco los ofrecen (`yaEmpezoCR` en `lib/fecha.ts`). El dueño sí puede registrar un partido ya jugado como reserva manual, y el seed y los tests cargan historial sin sesión.
+
+**Por qué:** en la prueba funcional en staging, a las 22:12 se ofrecían los horarios de 19:00 a 21:00 de ese día y se podían reservar. La reserva nacía vencida.
+
 ## 2026-12-18 — Llaves de staging en Vercel
 
 **Qué:** las llaves del proyecto `fut5-staging` viven en Vercel como `NEXT_staging_SUPABASE_ANON_KEY` y `SUPABASE_STAGING_SERVICE_ROLE_KEY` (nombres fijados por el humano). `lib/supabase/llaves.ts` elige, entre la llave de staging y la estándar, la que pertenece al mismo proyecto que `NEXT_PUBLIC_SUPABASE_URL` (el `ref` del JWT). `next.config.ts` publica la anon elegida como `NEXT_PUBLIC_SUPABASE_ANON_KEY`, y `service-role.ts` usa la service role elegida.

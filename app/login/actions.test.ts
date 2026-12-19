@@ -30,7 +30,7 @@ beforeEach(() => {
 describe("login", () => {
   test("sin contraseña no intenta entrar", async () => {
     const res = await login(undefined, form({ email: "a@b.cr" }));
-    expect(res).toEqual({ error: "Correo y contraseña son requeridos." });
+    expect(res).toMatchObject({ error: "Correo y contraseña son requeridos." });
   });
 
   test("contraseña incorrecta -> error genérico, sin redirección", async () => {
@@ -38,7 +38,7 @@ describe("login", () => {
     mockCreateClient.mockReturnValue(clienteConAuth({ signInWithPassword }));
     const res = await login(undefined, form({ email: "A@B.cr ", password: "x" }));
     expect(signInWithPassword).toHaveBeenCalledWith({ email: "a@b.cr", password: "x" });
-    expect(res).toEqual({ error: "Correo o contraseña incorrectos." });
+    expect(res).toEqual({ error: "Correo o contraseña incorrectos.", email: expect.any(String) });
     expect(redirect).not.toHaveBeenCalled();
   });
 

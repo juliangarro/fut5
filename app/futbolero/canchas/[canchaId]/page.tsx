@@ -6,7 +6,7 @@ import { GaleriaFotos } from "@/components/shared/GaleriaFotos";
 import { AmenidadesGrid } from "@/components/shared/AmenidadesGrid";
 import { Aviso } from "@/components/shared/Aviso";
 import { parsearAmenidades } from "@/lib/amenidades";
-import { hoyCR, sumarDiasCR } from "@/lib/fecha";
+import { hoyCR, sumarDiasCR, yaEmpezoCR } from "@/lib/fecha";
 import { calcularFranjaMasPedida } from "@/lib/franjas";
 import { vencerReservasAlVuelo } from "@/lib/vencerAlVuelo";
 import { ListaResenas } from "@/components/shared/ListaResenas";
@@ -42,7 +42,7 @@ export default async function CanchaDetailPage({
   // Trae todos los estados (no solo disponible) para que el SlotPicker
   // pueda mostrar "Ocupado"/"No disponible" en vez de simplemente omitirlos,
   // y para que D13 (franja más pedida) pueda medir ocupación real.
-  const { data: slots } = await supabase
+  const { data: slotsDesdeHoy } = await supabase
     .from("slots")
     .select("id, fecha, hora_inicio, hora_fin, precio, estado")
     .eq("cancha_id", canchaId)
@@ -50,6 +50,8 @@ export default async function CanchaDetailPage({
     .lte("fecha", en14Dias)
     .order("fecha")
     .order("hora_inicio");
+  // Los horarios de hoy que ya empezaron no se ofrecen (la base igual los rechaza).
+  const slots = (slotsDesdeHoy ?? []).filter((s) => !yaEmpezoCR(s.fecha, s.hora_inicio));
 
   const franjaMasPedida = calcularFranjaMasPedida(slots ?? []);
   const { data: resenas } = await supabase.rpc("resenas_de_cancha", { p_cancha_id: canchaId, p_limite: 10 });

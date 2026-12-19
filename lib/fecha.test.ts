@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, test, vi } from "vitest";
-import { hoyCR, sumarDiasCR } from "./fecha";
+import { hoyCR, sumarDiasCR, yaEmpezoCR } from "./fecha";
 
 afterEach(() => {
   vi.useRealTimers();
@@ -44,5 +44,26 @@ describe("sumarDiasCR", () => {
 
   test("con n=0 devuelve la misma fecha", () => {
     expect(sumarDiasCR("2026-09-18", 0)).toBe("2026-09-18");
+  });
+});
+
+describe("yaEmpezoCR", () => {
+  // 18 dic 2026, 22:12 en Costa Rica = 19 dic 04:12 UTC.
+  const ahora = new Date("2026-12-19T04:12:00Z");
+
+  test("un horario de esta noche que ya pasó", () => {
+    expect(yaEmpezoCR("2026-12-18", "21:00:00", ahora)).toBe(true);
+  });
+
+  test("un horario más tarde hoy todavía no empezó", () => {
+    expect(yaEmpezoCR("2026-12-18", "23:00", ahora)).toBe(false);
+  });
+
+  test("mañana temprano no empezó aunque en UTC ya sea 19", () => {
+    expect(yaEmpezoCR("2026-12-19", "06:00", ahora)).toBe(false);
+  });
+
+  test("justo a la hora de inicio cuenta como empezado", () => {
+    expect(yaEmpezoCR("2026-12-18", "22:12", ahora)).toBe(true);
   });
 });

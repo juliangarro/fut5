@@ -1,7 +1,7 @@
 import { createClient } from "@/lib/supabase/server";
 import { ListaCanchas } from "./ListaCanchas";
 import { parsearAmenidades } from "@/lib/amenidades";
-import { hoyCR, sumarDiasCR } from "@/lib/fecha";
+import { hoyCR, sumarDiasCR, yaEmpezoCR } from "@/lib/fecha";
 import { Aviso } from "@/components/shared/Aviso";
 import { vencerReservasAlVuelo } from "@/lib/vencerAlVuelo";
 
@@ -45,6 +45,7 @@ export default async function CanchasPage() {
   const precioMinimoPorCancha = new Map<string, number>();
   const disponiblesPorCancha = new Map<string, { fecha: string; hora_inicio: string }[]>();
   for (const slot of slotsDisponibles ?? []) {
+    if (yaEmpezoCR(slot.fecha, slot.hora_inicio)) continue;
     const lista = disponiblesPorCancha.get(slot.cancha_id) ?? [];
     lista.push({ fecha: slot.fecha, hora_inicio: slot.hora_inicio });
     disponiblesPorCancha.set(slot.cancha_id, lista);

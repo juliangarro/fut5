@@ -33,7 +33,7 @@ export function LoginForm() {
           <Label htmlFor="email" className="text-[14px]">
             Correo
           </Label>
-          <Input id="email" type="email" name="email" required autoComplete="email" />
+          <Input id="email" type="email" name="email" required autoComplete="email" defaultValue={state?.email} />
         </div>
         <div className="flex flex-col gap-1.5">
           <Label htmlFor="password" className="text-[14px]">

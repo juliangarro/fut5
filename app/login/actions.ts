@@ -9,7 +9,9 @@ import { destinoSeguro } from "@/lib/destinoSeguro";
 // flujo temporal `entrar`, que dejaba entrar a cualquier cuenta sabiendo
 // solo el correo (ver DECISIONS.md, 2026-09-15).
 
-export async function login(_prevState: { error: string } | undefined, formData: FormData) {
+// Devuelve el correo junto al error: React 19 limpia el formulario al
+// terminar la acción y así el campo vuelve con lo que la persona escribió.
+export async function login(_prevState: { error: string; email?: string } | undefined, formData: FormData) {
   const email = String(formData.get("email") ?? "")
     .trim()
     .toLowerCase();
@@ -17,7 +19,7 @@ export async function login(_prevState: { error: string } | undefined, formData:
   const next = String(formData.get("next") ?? "");
 
   if (!email || !password) {
-    return { error: "Correo y contraseña son requeridos." };
+    return { error: "Correo y contraseña son requeridos.", email };
   }
 
   const supabase = await createClient();
@@ -25,9 +27,9 @@ export async function login(_prevState: { error: string } | undefined, formData:
 
   if (error) {
     if (error.code === "email_not_confirmed") {
-      return { error: "Todavía no confirmaste tu correo. Revisá tu bandeja de entrada." };
+      return { error: "Todavía no confirmaste tu correo. Revisá tu bandeja de entrada.", email };
     }
-    return { error: "Correo o contraseña incorrectos." };
+    return { error: "Correo o contraseña incorrectos.", email };
   }
 
   const { data: perfil } = await supabase.from("usuarios").select("rol").eq("id", data.user.id).single();
