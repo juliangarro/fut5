@@ -184,7 +184,7 @@ function ItemExpandido({ item, hoy }: { item: ItemCola; hoy: string }) {
           <Textarea
             id="motivo-rechazo"
             value={motivo}
-            onChange={(e) => setMotivo(e.target.value)}
+            onChange={(e) => { setMotivo(e.target.value); setError(null); }}
             placeholder="Ej. el monto no coincide con el precio del horario"
             rows={3}
           />
@@ -244,7 +244,8 @@ export function ColaValidacion({ items, hoy }: { items: ItemCola[]; hoy: string 
 
   if (items.length === 0) {
     return (
-      <div className="px-[22px] pt-[52px]">
+      <div className="flex flex-col gap-5 px-[22px] pt-[52px]">
+        <h1 className="text-[32px] font-bold">Comprobantes por validar</h1>
         <EmptyState
           icono={CircleCheckBig}
           titulo="No hay comprobantes pendientes"

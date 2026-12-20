@@ -122,7 +122,7 @@ function FilaAporte({ item, hoy }: { item: ItemAporte; hoy: string }) {
           <Textarea
             id={`motivo-rechazo-${item.aporteId}`}
             value={motivo}
-            onChange={(e) => setMotivo(e.target.value)}
+            onChange={(e) => { setMotivo(e.target.value); setError(null); }}
             placeholder="Ej. el monto no coincide"
             rows={3}
           />
