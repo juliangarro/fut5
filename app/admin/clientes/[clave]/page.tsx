@@ -1,3 +1,4 @@
+import { formatearTelefono } from "@/lib/telefono";
 import { notFound, redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { tasaAusencia } from "@/lib/admin/clientes";
@@ -48,7 +49,7 @@ export default async function FichaClientePage({ params }: { params: Promise<{ c
         <BotonVolver href="/admin/clientes" aria-label="Volver a clientes" />
         <div>
           <h1 className="text-2xl font-bold">{cliente.nombre}</h1>
-          {cliente.telefono && <p className="text-[15px] text-neutral-700">{cliente.telefono}</p>}
+          {cliente.telefono && <p className="text-[15px] text-neutral-700">{formatearTelefono(cliente.telefono)}</p>}
         </div>
       </div>
 

@@ -205,7 +205,7 @@ function UploaderAporte({ token, aporteId }: { token: string; aporteId: string }
             Cambiar
           </Button>
         )}
-        <Button type="button" className="flex-1" size="lg" disabled={!archivo || estado === "subiendo"} onClick={enviar}>
+        <Button type="button" className="w-full" size="lg" disabled={!archivo || estado === "subiendo"} onClick={enviar}>
           {estado === "subiendo" ? "Enviando…" : "Ya pagué, adjuntar comprobante"}
         </Button>
       </div>
