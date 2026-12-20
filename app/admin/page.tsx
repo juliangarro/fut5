@@ -77,16 +77,7 @@ export default async function AdminDashboard() {
                 {datos.pendientes.total} comprobante{datos.pendientes.total > 1 ? "s" : ""} por validar
               </p>
               <p className="text-base text-terracota-900">
-                {datos.pendientes.expiraMasProxima && new Date(datos.pendientes.expiraMasProxima) > new Date()
-                  ? `El más viejo vence a las ${formatearHora(
-                      new Intl.DateTimeFormat("es-CR", {
-                        timeZone: "America/Costa_Rica",
-                        hour: "2-digit",
-                        minute: "2-digit",
-                        hourCycle: "h23",
-                      }).format(new Date(datos.pendientes.expiraMasProxima))
-                    )}. Si no respondés a tiempo, la reserva vence y el horario se libera.`
-                  : "Hay comprobantes vencidos esperando respuesta."}
+                Cada horario queda apartado hasta que confirmes o rechaces el comprobante.
               </p>
             </>
           ) : (

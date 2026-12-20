@@ -111,7 +111,7 @@ Para evitar que un agente expanda scope sin que se le pida, lo siguiente está *
 6. El `AdminCancha` recibe notificación, abre el `Comprobante`, y decide manualmente: confirmar o rechazar.
 7. Si confirma → `Reserva.estado = confirmada`, se notifica al `Futbolero`.
 8. Si rechaza → `Reserva.estado = rechazada` con motivo, se libera el `Slot`, se notifica al `Futbolero`.
-9. Si no hay decisión del admin dentro de la ventana de retención (configurable, default 30 minutos desde la subida del comprobante) → el sistema expira la `Reserva` automáticamente (`estado = expirada`) y libera el `Slot`.
+9. Con el comprobante subido, la `Reserva` no vence: queda en `pendiente_validacion` con el `Slot` apartado hasta que el admin la confirme o la rechace. Solo el rechazo libera el `Slot`. (Decisión de Julián, 20 dic 2026; antes vencía a los 30 minutos sin decisión. Ver DECISIONS.md.) Lo que sí vence es la `Reserva` en `creada` que no sube el comprobante a tiempo (plazo para pagar, 30 minutos por defecto).
 
 ### 5.2 Máquina de estados de `Reserva`
 
@@ -120,7 +120,7 @@ creada (slot elegido, sin comprobante)
    → pendiente_validacion (comprobante subido)
         → confirmada (admin aprueba)
         → rechazada (admin rechaza, con motivo)
-        → expirada (timeout sin decisión del admin)
+   → expirada (no subió el comprobante a tiempo)
    → cancelada (futbolero cancela antes de subir comprobante, o cancelada según política tras confirmación)
 ```
 
@@ -340,5 +340,5 @@ Estos principios son transversales — aplican a cualquier feature, cualquier fa
 
 1. Validar con 3-5 canchas reales si el flujo manual de comprobantes es aceptable.
 2. Definir modelo de monetización (comisión por reserva, suscripción a `AdminCancha`, o ambos) — no cambia la arquitectura pero sí el modelo de datos de facturación, no cubierto en este documento.
-3. Confirmar la ventana de retención del `Slot` (default propuesto: 30 min) con el negocio.
+3. ~~Confirmar la ventana de retención del `Slot` (default propuesto: 30 min) con el negocio.~~ Resuelto el 20 dic 2026: el comprobante subido no vence (SPEC 5.1 punto 9).
 4. Empezar por el flujo de reserva + validación de pago (Secciones 3 y 5) como primer slice vertical, ya que es el corazón del producto.

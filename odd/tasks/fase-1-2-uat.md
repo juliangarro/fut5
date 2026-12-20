@@ -6,7 +6,7 @@ Ambiente: preview de `feat/fase-1-2-autonomo` en Vercel (acceso por enlace tempo
 Cuentas: dueno, ana, beto, caro `@staging.test` (seed). Viewports: móvil 390×844 y escritorio 1440×900.
 Marcado: `[x]` solo con evidencia en pantalla (o estado de la base cuando se indica `[db]`). `[!]` bug encontrado → se arregla con test en la rama, se redespliega y se repite el bloque. `[-]` no probable en este ambiente, con motivo.
 
-Regla fija (DECISIÓN abierta, no se cambia): comprobante sin revisar vence a los 30 min (SPEC §5.9).
+Comprobante sin revisar: decidido el 20 dic (opción B), ya no vence; solo el rechazo libera el horario (migración 28, SPEC 5.1 punto 9).
 
 ## A. Visitante sin sesión
 - [x] A1 `/` inicio: textos, botones Entrar y Crear cuenta llevan a su página. Móvil y escritorio.
@@ -95,7 +95,7 @@ Permisos
 - CI: .github/workflows/capturas-visuales.yml genera las capturas base con Supabase local al subir cambios a e2e-visual/.
 
 ## Pendiente de decisión o fuera de alcance de la nube
-- Vencimiento de 30 min de comprobantes sin revisar (SPEC §5.9): decisión abierta, sin cambios.
+- Comprobante sin revisar: resuelto el 20 dic, ya no vence (migración 28 aplicada a staging).
 - Push en iPhone e instalar como app: no probable desde la nube.
 - Correo de recuperación: staging no tiene SMTP; se verificó solo el mensaje neutro.
 - Subidas de archivo: probadas una vez (comprobante y foto); no se repiten por indicación de Julián.

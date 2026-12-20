@@ -50,7 +50,7 @@ export function componerAviso(
       return {
         tipo: "comprobante_subido",
         titulo: "Comprobante por validar",
-        cuerpo: `${d.cancha}, ${d.cuando}. Revisalo antes de que venza.`,
+        cuerpo: `${d.cancha}, ${d.cuando}. El horario queda apartado hasta que lo confirmes o lo rechaces.`,
         url: "/admin/validaciones",
       };
     case "confirmada":

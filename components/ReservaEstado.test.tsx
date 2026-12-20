@@ -72,6 +72,18 @@ beforeEach(() => {
 });
 
 describe("ReservaEstado", () => {
+  test("con el comprobante en revisión no muestra vencimiento (decisión 20 dic)", () => {
+    renderReservaEstado({
+      reservaInicial: reservaBase({
+        estado: "pendiente_validacion",
+        comprobante_subido_at: "2026-09-19T20:00:00Z",
+        expira_at: "2026-09-19T20:30:00Z",
+      }),
+    });
+    expect(screen.getByText("La cancha lo revisa. Tu horario queda apartado mientras tanto.")).toBeInTheDocument();
+    expect(screen.queryByText(/Vence/)).not.toBeInTheDocument();
+  });
+
   test("toma los datos nuevos del servidor después de un refresh (link de cobro grupal)", () => {
     const props = {
       comprobanteUrl: null,

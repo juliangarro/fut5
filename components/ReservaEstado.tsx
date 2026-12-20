@@ -51,9 +51,9 @@ function queSigue(reserva: ReservaVista, yaSeJugo: boolean): string {
         ? `Transferí y adjuntá el comprobante antes de las ${formatearHoraDeTimestamp(reserva.expira_at)}, o el horario se libera.`
         : "Transferí y adjuntá el comprobante.";
     case "pendiente_validacion":
-      return reserva.expira_at
-        ? `La cancha lo revisa. Vence a las ${formatearHoraDeTimestamp(reserva.expira_at)} si nadie responde.`
-        : "La cancha lo revisa.";
+      // Decisión de Julián (20 dic): el comprobante no vence; el horario
+      // queda apartado hasta que la cancha confirme o rechace.
+      return "La cancha lo revisa. Tu horario queda apartado mientras tanto.";
     case "confirmada":
       return yaSeJugo ? "Partido jugado." : "Te esperamos en la cancha.";
     case "rechazada":
@@ -263,9 +263,6 @@ export function ReservaEstado({
               <p className="text-[15px]">
                 Enviado a las{" "}
                 {reserva.comprobante_subido_at ? formatearHoraDeTimestamp(reserva.comprobante_subido_at) : "—"}
-                {reserva.expira_at &&
-                  reserva.estado === "pendiente_validacion" &&
-                  `. Vence a las ${formatearHoraDeTimestamp(reserva.expira_at)} si nadie responde.`}
               </p>
             </div>
           </Card>
