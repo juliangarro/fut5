@@ -8,6 +8,7 @@ import { Marca } from "@/components/shared/Marca";
 import { Avatar } from "@/components/shared/Avatar";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+import { contar } from "@/lib/formato/plural";
 
 const ITEMS = [
   { href: "/admin", label: "Panel", icono: LayoutGrid },
@@ -57,7 +58,7 @@ export function SidebarAdmin({
               </span>
               {item.href === "/admin/validaciones" && pendientes > 0 && (
                 <span
-                  aria-label={`${pendientes} pendientes`}
+                  aria-label={contar(pendientes, "pendiente")}
                   className={cn(
                     "flex h-[22px] min-w-[22px] items-center justify-center rounded-full px-1.5 text-[13px] font-bold",
                     activo ? "bg-background text-terracota-800" : "bg-primary text-primary-foreground"

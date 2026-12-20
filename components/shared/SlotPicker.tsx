@@ -96,8 +96,8 @@ export function SlotPicker({
   return (
     <div className={cn("flex flex-col gap-5", slotSeleccionado && "pb-[110px]")}>
       <Tabs value={diaActivo} onValueChange={(v) => setDiaActivo(v as string)}>
-        <div className="overflow-x-auto">
-          <TabsList variant="line" className="w-max gap-2">
+        <div className="sin-barra overflow-x-auto">
+          <TabsList variant="line" className="w-max gap-2 group-data-horizontal/tabs:h-auto">
             {dias.map((iso) => {
               const { corto, numero } = formatearDia(iso, hoyISO);
               return (

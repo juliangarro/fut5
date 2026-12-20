@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { createClient } from "@/lib/supabase/server";
-import { faltan } from "@/lib/equipos";
+import { resumenAsistencia } from "@/lib/equipos";
 import { Card } from "@/components/ui/card";
 import { FilaJugador } from "@/components/futbolero/FilaJugador";
 import { RespuestaAsistencia } from "@/components/futbolero/RespuestaAsistencia";
@@ -45,10 +45,7 @@ export async function PartidoDeReserva({ supabase, reservaId, userId, activa }: 
     <Card className="mx-5 mb-6 gap-3 px-5 py-4">
       <div>
         <h2 className="text-[17px] font-bold">{equipo?.nombre ?? "Equipo"}</h2>
-        <p className="text-[15px] text-neutral-800">
-          Van {van} de {partido.cupo}
-          {faltan(partido.cupo, van) > 0 ? ` · faltan ${faltan(partido.cupo, van)}` : " · ¡completos!"}
-        </p>
+        <p className="text-[15px] text-neutral-800">{resumenAsistencia(partido.cupo, van, !activa)}</p>
       </div>
       {activa && <RespuestaAsistencia partidoId={partido.id} actual={mia} rutas={[`/futbolero/reservas/${reservaId}`]} />}
       <ul className="divide-y divide-border">

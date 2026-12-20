@@ -35,7 +35,9 @@ const PASOS_TIMELINE = ["Reservado", "Comprobante", "Confirmado"] as const;
 function pasoActual(estado: EstadoReserva) {
   if (estado === "creada") return 0;
   if (estado === "pendiente_validacion") return 1;
-  if (estado === "confirmada") return 2;
+  // Confirmada: los tres pasos quedan hechos (antes el tercero seguía como
+  // "pendiente" con su número aunque la reserva ya estaba confirmada).
+  if (estado === "confirmada") return PASOS_TIMELINE.length;
   return -1; // rechazada/expirada/cancelada: la línea de tiempo no aplica
 }
 

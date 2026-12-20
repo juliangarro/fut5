@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Search, Calendar, User, LayoutGrid, ClipboardCheck, Ellipsis, Bell } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { contar } from "@/lib/formato/plural";
 
 const ICONOS = {
   search: Search,
@@ -60,7 +61,7 @@ export function BarraInferior({
               <Icono className="size-6" />
               {typeof item.contador === "number" && item.contador > 0 && (
                 <span
-                  aria-label={`${item.contador} pendientes`}
+                  aria-label={contar(item.contador, "pendiente")}
                   className="absolute -top-1.5 -right-2 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-primary px-1 text-[11px] font-bold text-primary-foreground"
                 >
                   {item.contador}

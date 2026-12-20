@@ -1,3 +1,4 @@
+import { BotonEnviar } from "@/components/shared/BotonEnviar";
 import { notFound, redirect } from "next/navigation";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
@@ -101,9 +102,9 @@ export default async function ResumenPagoPage({
             </Aviso>
 
             <form action={confirmarPagoConParams}>
-              <Button type="submit" size="lg" className="w-full">
+              <BotonEnviar className="w-full" enviando="Apartando tu horario…">
                 Ya pagué, adjuntar comprobante
-              </Button>
+              </BotonEnviar>
             </form>
           </div>
         )}

@@ -126,6 +126,8 @@
 }
 
 @utility washed { filter: saturate(0.6) contrast(0.85) brightness(1.1) opacity(0.94); }
+/* Filas de chips que se deslizan con el dedo: sin la barra gris del navegador de escritorio. */
+@utility sin-barra { scrollbar-width: none; &::-webkit-scrollbar { display: none; } }
 @utility kicker { font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--color-neutral-700); }
 
 @layer base {

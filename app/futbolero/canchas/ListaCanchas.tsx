@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { Search, ChevronDown } from "lucide-react";
+import { Search } from "lucide-react";
 import { CanchaCard } from "@/components/shared/CanchaCard";
 import { EmptyState } from "@/components/shared/EmptyState";
 import { Avatar } from "@/components/shared/Avatar";
@@ -122,7 +122,7 @@ export function ListaCanchas({
       </div>
 
       <div className="flex flex-col gap-2">
-        <div className="flex gap-2 overflow-x-auto px-5 pb-1" role="group" aria-label="Día con horario libre">
+        <div className="sin-barra flex gap-2 overflow-x-auto px-5 pb-1" role="group" aria-label="Día con horario libre">
           <ChipFiltro activo={fecha === null} onClick={() => setFecha(null)}>
             Cualquier día
           </ChipFiltro>
@@ -132,7 +132,7 @@ export function ListaCanchas({
             </ChipFiltro>
           ))}
         </div>
-        <div className="flex gap-2 overflow-x-auto px-5 pb-1" role="group" aria-label="Franja y características">
+        <div className="sin-barra flex gap-2 overflow-x-auto px-5 pb-1" role="group" aria-label="Franja y características">
           {(Object.keys(ETIQUETA_FRANJA) as Franja[]).map((f) => (
             <ChipFiltro key={f} activo={franja === f} onClick={() => setFranja(franja === f ? null : f)}>
               {ETIQUETA_FRANJA[f]}
@@ -153,7 +153,6 @@ export function ListaCanchas({
         <Select value={orden} onValueChange={(v) => setOrden(v as "rating" | "precio")}>
           <SelectTrigger className="h-auto gap-1 border-none bg-transparent p-0 text-[16px] font-bold text-terracota-700 hover:bg-transparent">
             <SelectValue>{(v: string) => (v === "precio" ? "Menor precio" : "Mejor calificadas")}</SelectValue>
-            <ChevronDown className="size-4" />
           </SelectTrigger>
           <SelectContent>
             <SelectItem value="rating">Mejor calificadas</SelectItem>
