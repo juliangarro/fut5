@@ -18,7 +18,7 @@ Regla fija (DECISIÓN abierta, no se cambia): comprobante sin revisar vence a lo
 - [x] A7 `/pago/<token inválido>` y `/futbolero/unirse/<token inválido>`: mensaje claro, sin error 500.
 - [x] A8 Ruta inexistente: 404 propio en español.
 - [x] A9 APIs sin sesión: `/api/reservas/*`, `/api/aportes/*`, `/api/insights/exportar`, `/api/push/suscripcion` → 401/403, sin datos. Cron sin `CRON_SECRET` → 401.
-- [ ] A10 Manifest e ícono: `/manifest.webmanifest` válido, ícono de Apple.
+- [x] A10 Manifest e ícono: `/manifest.webmanifest` válido, ícono de Apple.
 
 ## B. Jugador (Ana, Beto, Caro)
 Inicio y navegación
@@ -54,7 +54,7 @@ Permisos
 
 ## C. Dueño (Daniel)
 - [x] C1 `/admin` panel: ingresos, próximos partidos con día, sin horarios pasados; navegación.
-- [ ] C2 Canchas: lista, crear nueva (validaciones: nombre, provincia/cantón, precio, SINPE), editar info, ubicación.
+- [x] C2 Canchas: lista, crear nueva (validaciones: nombre, provincia/cantón, precio, SINPE), editar info, ubicación.
 - [x] C3 Horario suelto: crear, superpuesto → error y no se crea, precio 15.000 aceptado, hora fin ≤ inicio rechazada, fecha pasada rechazada.
 - [x] C4 Horario semanal: crear → publica 4 semanas sin duplicar; borrarlo → se van los libres y quedan los reservados.
 - [x] C5 Bloquear y desbloquear un horario libre; cambiar precio y verlo como jugador.
@@ -76,10 +76,10 @@ Permisos
 - [x] D5 [db] `retirar_slots_de_regla` / `generar_slots_desde_reglas` sobre regla ajena → "No autorizado". `anon` sin permiso de ejecutar.
 
 ## E. Transversal
-- [ ] E1 Móvil 390 px: sin desbordes ni textos cortados en cada pantalla principal.
-- [ ] E2 Copias en español voseo, sin "1 calificaciones" ni textos en inglés.
-- [ ] E3 Estados de carga y botones deshabilitados mientras envían (sin doble envío).
-- [ ] E4 Horas en zona de Costa Rica (el navegador de pruebas está en UTC).
+- [x] E1 Móvil 390 px: sin desbordes ni textos cortados en cada pantalla principal.
+- [x] E2 Copias en español voseo, sin "1 calificaciones" ni textos en inglés.
+- [x] E3 Estados de carga y botones deshabilitados mientras envían (sin doble envío).
+- [x] E4 Horas en zona de Costa Rica (el navegador de pruebas está en UTC).
 
 ## Log de ejecución
 - 20 dic 18:38 A2: error genérico ok; **bug** el correo se borraba tras el error (el arreglo anterior no funcionaba con React 19). Arreglado en `bbb4167` (login y registro), con test. Falta verlo en pantalla.
@@ -89,6 +89,9 @@ Permisos
 - Regresión visual: `npm run test:visual` (3 anchos, base local). No corre en el contenedor de la nube (sin acceso a la red de Vercel/Supabase ni descarga de Chromium); crear las capturas base con `--update-snapshots` en la máquina de Julián o en CI.
 
 - 20 dic 21:00–22:00 Bloque C completo (C8–C14), B10/B19 con motivo y fecha exacta, revisión visual del dueño a 500/768/1280. 16 arreglos más: cancelar cambio de precio, fechas pasadas con mes, filtros de agenda, estrellas accesibles, coma decimal y 'Sin reseñas', mapa de calor, textos ('plan Pro', 'Calificación'), reserva rechazada con 'Elegir otro horario' y sin asistencia falsa, alineación de tarjetas, menú activo correcto, horarios a dos columnas en escritorio.
+
+- 20 dic 22:10 C2: **bug** se podía crear una cancha con SINPE "123". Arreglado (070574b) para crear y editar. Queda en staging la cancha "Cancha prueba UAT" con ese número: borrarla (el borrado por SQL pidió confirmación que no llegó).
+- Sin cubrir en pantalla: A1 inicio sin sesión, A2 correo que se mantiene tras contraseña mala (cubierto por test; el agente no escribe contraseñas), B1 inicio del jugador, B8 cancelar reserva propia, B11 cobro grupal.
 
 ## Pendiente de decisión o fuera de alcance de la nube
 - Vencimiento de 30 min de comprobantes sin revisar (SPEC §5.9): decisión abierta, sin cambios.
