@@ -1,10 +1,17 @@
 # Capturas base de la regresión visual (npm run test:visual).
-# Se corre a mano desde la pestaña Actions sobre una rama: levanta la base
+# Corre al tocar e2e-visual/ o a mano desde Actions: levanta la base
 # LOCAL de Supabase (nunca producción), genera o actualiza las capturas de
 # e2e-visual/ y las sube a la misma rama en un commit.
 name: Capturas visuales
 
 on:
+  # Corre solo al subir cambios a las pruebas visuales (y así crea las
+  # capturas base la primera vez); el commit del bot no lo vuelve a disparar.
+  push:
+    paths:
+      - "e2e-visual/**.ts"
+      - "playwright.visual.config.ts"
+      - ".github/workflows/capturas-visuales.yml"
   workflow_dispatch:
     inputs:
       actualizar:
@@ -32,9 +39,9 @@ jobs:
       - run: supabase start
       - run: npx playwright install --with-deps chromium
       - name: Comparar o regenerar capturas
-        run: npm run test:visual -- ${{ inputs.actualizar && '--update-snapshots' || '' }}
+        run: npm run test:visual -- ${{ inputs.actualizar != false && '--update-snapshots' || '' }}
       - name: Subir capturas nuevas a la rama
-        if: ${{ inputs.actualizar }}
+        if: ${{ inputs.actualizar != false }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
