@@ -53,7 +53,7 @@ export async function recuperarPassword(
 
   const supabase = await createClient();
   await supabase.auth.resetPasswordForEmail(email, {
-    redirectTo: `${origen}/auth/callback?next=/auth/set-password`,
+    redirectTo: `${origen}/auth/callback?next=${encodeURIComponent("/auth/set-password?modo=recuperar")}`,
   });
 
   // Misma respuesta exista o no la cuenta: no revelar qué correos están registrados.

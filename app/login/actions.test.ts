@@ -65,7 +65,7 @@ describe("recuperarPassword", () => {
     const res = await recuperarPassword(undefined, form({ email: "nadie@b.cr" }));
     expect(res).toEqual({ enviado: true });
     expect(resetPasswordForEmail).toHaveBeenCalledWith("nadie@b.cr", {
-      redirectTo: "https://app.test/auth/callback?next=/auth/set-password",
+      redirectTo: "https://app.test/auth/callback?next=%2Fauth%2Fset-password%3Fmodo%3Drecuperar",
     });
   });
 });

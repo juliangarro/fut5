@@ -7,3 +7,9 @@ export function destinoSeguro(next: string, rol: string | null | undefined): str
   if (next.startsWith("/") && !next.startsWith("//") && !next.startsWith("/\\")) return next;
   return rol === "admin_cancha" ? "/admin" : "/futbolero";
 }
+
+/** Solo rutas internas ("/algo"); cualquier otra cosa cae en `porDefecto`. */
+export function rutaInterna(next: string | null, porDefecto: string): string {
+  if (next && next.startsWith("/") && !next.startsWith("//") && !next.startsWith("/\\")) return next;
+  return porDefecto;
+}
