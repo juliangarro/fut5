@@ -33,7 +33,7 @@ Reserva y pago (S5, SINPE)
 - [x] B7 Vencimiento: reserva `creada` sin comprobante pasa su `expira_at` → al recargar el horario vuelve a estar libre y la reserva figura vencida. [db para adelantar el reloj]
 - [ ] B8 Cancelar reserva propia (si la UI lo permite) y efectos en el horario.
 - [x] B9 `/futbolero/reservas`: próximas/pasadas, estados con texto correcto ("Partido jugado" en pasadas), detalle.
-- [ ] B10 Reserva confirmada y rechazada (motivo visible) vistas por el jugador, en vivo o al recargar.
+- [x] B10 Reserva confirmada y rechazada (motivo visible) vistas por el jugador, en vivo o al recargar.
 - [ ] B11 Cobro grupal / enlace de pago si está activo: generar, abrir `/pago/<token>` como visitante, aportar.
 Reseñas (S6)
 - [x] B12 Partido jugado: 1–5 estrellas, comentario largo, caracteres especiales; aparece en la cancha con nombre de pila. Partido futuro: sin formulario. No deja reseñar dos veces.
@@ -47,7 +47,7 @@ Equipos (S13, S14)
 - [x] B17 Enlace de invitación: copiar, WhatsApp (wa.me con texto), abrir como otro jugador, unirse, ya miembro, renovar enlace invalida el viejo.
 - [x] B18 Asociar reserva futura a un equipo; integrantes marcan Voy / No voy; contador "Van X de 10 · faltan Y".
 Avisos (S11)
-- [ ] B19 `/futbolero/avisos`: comprobante confirmado/rechazado llega; contador de la barra baja al abrir; estado vacío.
+- [x] B19 `/futbolero/avisos`: comprobante confirmado/rechazado llega; contador de la barra baja al abrir; estado vacío.
 - [-] B20 Push real en iPhone: no probable desde la nube.
 Permisos
 - [x] B21 Jugador abre `/admin/*` → no entra. Abre reserva/equipo ajeno por URL → sin datos.
@@ -60,13 +60,13 @@ Permisos
 - [x] C5 Bloquear y desbloquear un horario libre; cambiar precio y verlo como jugador.
 - [x] C6 Validaciones `/admin/validaciones` y por cancha: ver comprobante, confirmar, rechazar con motivo; el jugador lo ve.
 - [x] C7 Reservas `/admin/reservas`: agenda próximos/últimos 14 días, filtro por cancha, reserva manual (cliente externo) y cancelarla, aviso correcto tras cancelar.
-- [ ] C8 Asistencia: "No llegó" en pasadas; Clientes muestra ausencia; ficha de cliente; "Dejaron de venir".
-- [ ] C9 Mi negocio `/admin/perfil`: guardar, "sin verificar".
-- [ ] C10 Reseñas `/admin/resenas`: ve las de sus canchas.
-- [ ] C11 Insights y exportar CSV.
-- [ ] C12 Avisos del dueño: comprobante subido aparece; contador.
-- [ ] C13 `/admin/mas`: cada enlace, cerrar sesión.
-- [ ] C14 Permisos: dueño abre `/futbolero/*` y canchas de otro dueño por URL → sin datos.
+- [x] C8 Asistencia: "No llegó" en pasadas; Clientes muestra ausencia; ficha de cliente; "Dejaron de venir".
+- [x] C9 Mi negocio `/admin/perfil`: guardar, "sin verificar".
+- [x] C10 Reseñas `/admin/resenas`: ve las de sus canchas.
+- [x] C11 Insights y exportar CSV.
+- [x] C12 Avisos del dueño: comprobante subido aparece; contador.
+- [x] C13 `/admin/mas`: cada enlace, cerrar sesión.
+- [x] C14 Permisos: dueño abre `/futbolero/*` y canchas de otro dueño por URL → sin datos.
 
 ## D. Seguridad (sesión de Caro contra la API de staging)
 - [x] D1 [db, rol authenticated con el JWT de Caro] insertar reserva `confirmada` → RLS lo bloquea.
@@ -87,6 +87,8 @@ Permisos
 - 20 dic 19:30–21:00 Bloques A, B (Ana y Caro), C1/C3–C7 y D con evidencia en pantalla. ~28 bugs encontrados y arreglados en la rama (formularios que borraban lo escrito con React 19, chips y días cortados, barras de scroll, "1 pendientes", doble envío de "Ya pagué", paso final de la reserva, "faltan" en partidos jugados, avisos guardados como "mañana", acciones destructivas sin confirmación, textos con género, volver al lugar equivocado, botones aplastados, teléfono crudo, errores que no se borran, "★ 0.0", cambio de precio sin cancelar).
 - 20 dic 21:00 Migración 27 (endurecer según el asesor de Supabase) aplicada a staging antes de que la seguridad pasara a su propio hilo.
 - Regresión visual: `npm run test:visual` (3 anchos, base local). No corre en el contenedor de la nube (sin acceso a la red de Vercel/Supabase ni descarga de Chromium); crear las capturas base con `--update-snapshots` en la máquina de Julián o en CI.
+
+- 20 dic 21:00–22:00 Bloque C completo (C8–C14), B10/B19 con motivo y fecha exacta, revisión visual del dueño a 500/768/1280. 16 arreglos más: cancelar cambio de precio, fechas pasadas con mes, filtros de agenda, estrellas accesibles, coma decimal y 'Sin reseñas', mapa de calor, textos ('plan Pro', 'Calificación'), reserva rechazada con 'Elegir otro horario' y sin asistencia falsa, alineación de tarjetas, menú activo correcto, horarios a dos columnas en escritorio.
 
 ## Pendiente de decisión o fuera de alcance de la nube
 - Vencimiento de 30 min de comprobantes sin revisar (SPEC §5.9): decisión abierta, sin cambios.
