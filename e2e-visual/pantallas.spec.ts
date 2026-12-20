@@ -1,3 +1,4 @@
+// Capturas a 3 anchos (teléfono, tableta, escritorio): npm run test:visual.
 import { expect, test, type Page } from "@playwright/test";
 import { loginComo } from "../e2e/helpers/auth";
 import { limpiar, sembrarReservaPendiente } from "../e2e/helpers/db";
