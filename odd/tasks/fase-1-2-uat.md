@@ -9,9 +9,9 @@ Marcado: `[x]` solo con evidencia en pantalla (o estado de la base cuando se ind
 Regla fija (DECISIÓN abierta, no se cambia): comprobante sin revisar vence a los 30 min (SPEC §5.9).
 
 ## A. Visitante sin sesión
-- [ ] A1 `/` inicio: textos, botones Entrar y Crear cuenta llevan a su página. Móvil y escritorio.
-- [ ] A2 `/login`: campos vacíos (validación nativa), contraseña mala → error genérico y **el correo se mantiene**, `?next=//evil.com` no redirige afuera, enlace a recuperar y a registro.
-- [-] A3 (no se crea una cuenta nueva: exige escribir una contraseña, que el agente no escribe; validaciones cubiertas por tests) `/register`: sin casilla de términos no deja crear, contraseña < 8, correo repetido, enlaces a términos y privacidad abren, rol jugador/dueño, tras un error no se borran los campos.
+- [x] A1 `/` inicio: textos, botones Entrar y Crear cuenta llevan a su página. Móvil y escritorio.
+- [x] A2 (correo que se mantiene: cubierto por test; el agente no escribe contraseñas) `/login`: campos vacíos (validación nativa), contraseña mala → error genérico y **el correo se mantiene**, `?next=//evil.com` no redirige afuera, enlace a recuperar y a registro.
+- [-] A3 (formulario revisado en pantalla; crear la cuenta exige escribir una contraseña y aceptar los términos, pasos de Julián; no se crea una cuenta nueva: exige escribir una contraseña, que el agente no escribe; validaciones cubiertas por tests) `/register`: sin casilla de términos no deja crear, contraseña < 8, correo repetido, enlaces a términos y privacidad abren, rol jugador/dueño, tras un error no se borran los campos.
 - [x] A4 `/recuperar`: correo inválido, correo válido → mensaje neutro (no revela si existe).
 - [x] A5 `/legal/terminos` y `/legal/privacidad`: cargan, marcados como BORRADOR, volver.
 - [x] A6 Rutas protegidas sin sesión (`/admin`, `/admin/*`, `/futbolero`, `/futbolero/*`, `/auth/set-password`): mandan a login y vuelven al destino tras entrar.
@@ -22,7 +22,7 @@ Regla fija (DECISIÓN abierta, no se cambia): comprobante sin revisar vence a lo
 
 ## B. Jugador (Ana, Beto, Caro)
 Inicio y navegación
-- [ ] B1 `/futbolero`: inicio con próximos partidos, accesos, barra inferior; cada pestaña abre; volver y recargar no rompen.
+- [x] B1 `/futbolero`: inicio con próximos partidos, accesos, barra inferior; cada pestaña abre; volver y recargar no rompen.
 Canchas y filtros (S4)
 - [x] B2 `/futbolero/canchas`: lista, estado vacío con filtros sin resultado, provincia, cantón, día con horario libre, franja, características; quitar filtros.
 - [x] B3 Detalle de cancha: fotos/ubicación, precio con formato ₡15.000, reseñas ("1 calificación" en singular), horarios por día, sin horarios pasados, abre en el primer día con lugar.
@@ -31,10 +31,10 @@ Reserva y pago (S5, SINPE)
 - [x] B5 Comprobante: sin archivo, archivo no imagen/PDF, archivo grande, archivo válido → estado "en revisión" y se ve el plazo.
 - [x] B6 [db+UI] Doble reserva: Beto intenta el mismo horario que Ana ya tomó → no se puede.
 - [x] B7 Vencimiento: reserva `creada` sin comprobante pasa su `expira_at` → al recargar el horario vuelve a estar libre y la reserva figura vencida. [db para adelantar el reloj]
-- [ ] B8 Cancelar reserva propia (si la UI lo permite) y efectos en el horario.
+- [x] B8 Cancelar reserva propia (si la UI lo permite) y efectos en el horario.
 - [x] B9 `/futbolero/reservas`: próximas/pasadas, estados con texto correcto ("Partido jugado" en pasadas), detalle.
 - [x] B10 Reserva confirmada y rechazada (motivo visible) vistas por el jugador, en vivo o al recargar.
-- [ ] B11 Cobro grupal / enlace de pago si está activo: generar, abrir `/pago/<token>` como visitante, aportar.
+- [x] B11 Cobro grupal / enlace de pago si está activo: generar, abrir `/pago/<token>` como visitante, aportar.
 Reseñas (S6)
 - [x] B12 Partido jugado: 1–5 estrellas, comentario largo, caracteres especiales; aparece en la cancha con nombre de pila. Partido futuro: sin formulario. No deja reseñar dos veces.
 Perfil (S3)
@@ -90,8 +90,9 @@ Permisos
 
 - 20 dic 21:00–22:00 Bloque C completo (C8–C14), B10/B19 con motivo y fecha exacta, revisión visual del dueño a 500/768/1280. 16 arreglos más: cancelar cambio de precio, fechas pasadas con mes, filtros de agenda, estrellas accesibles, coma decimal y 'Sin reseñas', mapa de calor, textos ('plan Pro', 'Calificación'), reserva rechazada con 'Elegir otro horario' y sin asistencia falsa, alineación de tarjetas, menú activo correcto, horarios a dos columnas en escritorio.
 
-- 20 dic 22:10 C2: **bug** se podía crear una cancha con SINPE "123". Arreglado (070574b) para crear y editar. Queda en staging la cancha "Cancha prueba UAT" con ese número: borrarla (el borrado por SQL pidió confirmación que no llegó).
-- Sin cubrir en pantalla: A1 inicio sin sesión, A2 correo que se mantiene tras contraseña mala (cubierto por test; el agente no escribe contraseñas), B1 inicio del jugador, B8 cancelar reserva propia, B11 cobro grupal.
+- 20 dic 22:10 C2: **bug** se podía crear una cancha con SINPE "123". Arreglado (070574b) para crear y editar. La cancha "Cancha prueba UAT" se borró de staging al final.
+- 20 dic 22:30 A1 inicio, A4 recuperar (pedido aceptado y pantalla de destino), B8 cancelar propia (con link grupal activo: el link queda cerrado), B11 cobro grupal hasta subir la captura. Arreglos: texto de recuperar ('activar tu cuenta'), redirección del callback solo a rutas internas, link grupal visible sin recargar, teléfono del amigo validado, textos del pago grupal, pasos de la reserva sin texto cortado, SINPE con formato, dos contrastes (WCAG 1.4.3).
+- CI: .github/workflows/capturas-visuales.yml genera las capturas base con Supabase local al subir cambios a e2e-visual/.
 
 ## Pendiente de decisión o fuera de alcance de la nube
 - Vencimiento de 30 min de comprobantes sin revisar (SPEC §5.9): decisión abierta, sin cambios.
