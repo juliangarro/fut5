@@ -197,7 +197,7 @@ export function ReservaEstado({
                       className={cn(
                         "flex size-6 shrink-0 items-center justify-center rounded-full text-[12px] font-bold",
                         completado
-                          ? "bg-brand text-background"
+                          ? "bg-primary text-primary-foreground"
                           : reserva.estado === "creada"
                             ? "bg-neutral-400 text-neutral-900"
                             : "bg-terracota-300 text-terracota-900"

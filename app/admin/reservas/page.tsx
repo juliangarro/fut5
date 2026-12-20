@@ -11,6 +11,7 @@ import { Aviso } from "@/components/shared/Aviso";
 import { BotonCancelarManual } from "./BotonCancelarManual";
 import { BotonAsistencia } from "./BotonAsistencia";
 import { CalendarDays } from "lucide-react";
+import { buttonVariants } from "@/components/ui/button";
 
 const RANGOS = { proximos: { desde: 0, hasta: 14, texto: "Próximos 14 días" }, pasados: { desde: -14, hasta: -1, texto: "Últimos 14 días" } } as const;
 
@@ -44,7 +45,7 @@ export default async function AgendaPage({
     <div className="flex flex-col gap-5 px-5 pt-[52px] pb-6 lg:px-0 lg:pt-0">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-2xl font-bold lg:text-[32px]">Reservas</h1>
-        <Link href="/admin/reservas/nueva" className="rounded-full bg-brand px-4 py-2 text-[15px] font-bold text-white">
+        <Link href="/admin/reservas/nueva" className={buttonVariants({ size: "sm" })}>
           Agregar reserva
         </Link>
       </div>
