@@ -11,6 +11,8 @@ const dinamico = (page: Page) => [
   page.getByText(/e2e-/),
   page.locator("time"),
   page.getByText(/Vence/),
+  // Botón de Next.js en modo dev: puede mostrar avisos que no son del diseño.
+  page.locator("nextjs-portal"),
 ];
 
 async function captura(page: Page, nombre: string) {
