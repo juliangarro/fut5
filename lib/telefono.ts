@@ -5,3 +5,16 @@ export function formatearTelefono(tel: string | null | undefined): string {
   const digitos = tel.replace(/\D/g, "").replace(/^506(?=\d{8}$)/, "");
   return /^\d{8}$/.test(digitos) ? `${digitos.slice(0, 4)} ${digitos.slice(4)}` : tel;
 }
+
+/**
+ * Número SINPE Móvil válido: un celular de Costa Rica de 8 dígitos que
+ * empieza con 6, 7 u 8, con o sin +506, espacios o guiones. Devuelve los 8
+ * dígitos limpios o null. Sin esto una cancha podía quedar creada con "123"
+ * y los jugadores no tendrían a dónde pagar.
+ */
+export function normalizarSinpe(texto: string): string | null {
+  const digitos = texto.replace(/\D/g, "").replace(/^506(?=\d{8}$)/, "");
+  return /^[678]\d{7}$/.test(digitos) ? digitos : null;
+}
+
+export const ERROR_SINPE = "El número SINPE Móvil debe ser un celular de 8 dígitos (por ejemplo 8888 8888).";
