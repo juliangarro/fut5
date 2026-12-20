@@ -89,7 +89,7 @@ export default async function EquipoPage({ params }: { params: Promise<{ equipoI
         <ul className="divide-y divide-border overflow-hidden rounded-card bg-card">
           {(miembros ?? []).map((m) => (
             <FilaJugador key={m.user_id} id={m.user_id} nombre={m.nombre} fotoUrl={foto(m.foto_path)}>
-              {m.rol === "capitan" && <span className="text-[14px] text-neutral-700">Capitán</span>}
+              {m.rol === "capitan" && <span className="text-[14px] text-neutral-700">Organiza</span>}
               {m.rol !== "capitan" && m.user_id === user.id && <BotonQuitarMiembro equipoId={equipoId} userId={m.user_id} texto="Salir" />}
               {m.rol !== "capitan" && esCapitan && <BotonQuitarMiembro equipoId={equipoId} userId={m.user_id} texto="Quitar" />}
             </FilaJugador>

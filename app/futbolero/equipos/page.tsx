@@ -27,7 +27,7 @@ export default async function EquiposPage() {
       </div>
 
       {(equipos ?? []).length === 0 ? (
-        <EmptyState icono={Shield} titulo="Todavía no estás en ningún equipo" descripcion="Creá uno o pedile a tu capitán el enlace para unirte." />
+        <EmptyState icono={Shield} titulo="Todavía no estás en ningún equipo" descripcion="Creá uno o pedile el enlace a quien organiza para unirte." />
       ) : (
         <ul className="divide-y divide-border overflow-hidden rounded-card bg-card">
           {(equipos ?? []).map((e) => (
@@ -36,7 +36,7 @@ export default async function EquiposPage() {
                 <Avatar nombre={e.nombre} fotoUrl={img(e.imagen_path)} className="size-11" />
                 <div className="min-w-0">
                   <p className="truncate font-bold">{e.nombre}</p>
-                  <p className="truncate text-[14px] text-neutral-700">{e.capitan_id === user.id ? "Sos el capitán" : (e.descripcion ?? "")}</p>
+                  <p className="truncate text-[14px] text-neutral-700">{e.capitan_id === user.id ? "Vos organizás este equipo" : (e.descripcion ?? "")}</p>
                 </div>
               </Link>
             </li>
