@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Search, Calendar, User, LayoutGrid, ClipboardCheck, Ellipsis, Bell } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { contar } from "@/lib/formato/plural";
+import { contar } from "@/lib/plural";
 
 const ICONOS = {
   search: Search,

@@ -10,6 +10,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
 import { Aviso } from "@/components/shared/Aviso";
+import { enviarSinReiniciar } from "@/lib/forms/enviarSinReiniciar";
 
 type Regla = {
   id: string;
@@ -65,7 +66,7 @@ export function ReglasHorario({ canchaId, reglas }: { canchaId: string; reglas: 
         </ul>
       )}
 
-      <form action={formAction} className="flex flex-col gap-4">
+      <form action={formAction} onSubmit={enviarSinReiniciar(formAction)} className="flex flex-col gap-4">
         <fieldset className="flex flex-col gap-2">
           <legend className="mb-1 text-[15px] font-semibold">Días</legend>
           <div className="flex flex-wrap gap-2">

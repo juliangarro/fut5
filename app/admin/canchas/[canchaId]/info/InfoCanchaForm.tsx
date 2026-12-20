@@ -10,6 +10,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Button } from "@/components/ui/button";
 import { Aviso } from "@/components/shared/Aviso";
 import { CamposLocalidad } from "@/components/admin/CamposLocalidad";
+import { enviarSinReiniciar } from "@/lib/forms/enviarSinReiniciar";
 
 export function InfoCanchaForm({
   canchaId,
@@ -30,7 +31,7 @@ export function InfoCanchaForm({
   const [state, formAction, pending] = useActionState(accion, undefined);
 
   return (
-    <form action={formAction} className="flex flex-col gap-4">
+    <form action={formAction} onSubmit={enviarSinReiniciar(formAction)} className="flex flex-col gap-4">
       <div className="flex flex-col gap-1.5">
         <Label htmlFor="nombre">Nombre</Label>
         <Input id="nombre" name="nombre" required defaultValue={cancha.nombre} />

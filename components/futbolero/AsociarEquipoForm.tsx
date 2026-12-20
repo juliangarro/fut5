@@ -6,11 +6,12 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Aviso } from "@/components/shared/Aviso";
+import { enviarSinReiniciar } from "@/lib/forms/enviarSinReiniciar";
 
 export function AsociarEquipoForm({ reservaId, equipos }: { reservaId: string; equipos: { id: string; nombre: string }[] }) {
   const [state, formAction, pending] = useActionState(crearPartido.bind(null, reservaId), undefined);
   return (
-    <form action={formAction} className="flex flex-col gap-3">
+    <form action={formAction} onSubmit={enviarSinReiniciar(formAction)} className="flex flex-col gap-3">
       <div className="grid grid-cols-[1fr_auto] gap-3">
         <div className="flex flex-col gap-1.5">
           <Label htmlFor="equipo_id">Equipo</Label>

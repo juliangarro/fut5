@@ -10,6 +10,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
+import { enviarSinReiniciar } from "@/lib/forms/enviarSinReiniciar";
 
 export default function NuevaCanchaPage() {
   const [state, formAction, pending] = useActionState(crearCancha, undefined);
@@ -21,7 +22,7 @@ export default function NuevaCanchaPage() {
         <h1 className="text-[28px] font-bold">Nueva cancha</h1>
       </div>
       <Card className="gap-4 px-5 py-5">
-        <form action={formAction} className="flex flex-col gap-4">
+        <form action={formAction} onSubmit={enviarSinReiniciar(formAction)} className="flex flex-col gap-4">
           <div className="flex flex-col gap-1.5">
             <Label htmlFor="nombre">Nombre</Label>
             <Input id="nombre" type="text" name="nombre" required />

@@ -1,8 +1,7 @@
 import "server-only";
 import { createServiceRoleClient } from "@/lib/supabase/service-role";
 import { notificar } from "@/lib/notificaciones";
-import { formatearDiaCorto, formatearRangoHoras } from "@/lib/formato";
-import { hoyCR } from "@/lib/fecha";
+import { formatearFechaLarga, formatearRangoHoras } from "@/lib/formato";
 
 export type EventoReserva = "comprobante_subido" | "confirmada" | "rechazada";
 
@@ -25,7 +24,10 @@ export async function avisarCambioReserva(reservaId: string, evento: EventoReser
     const { data: cancha } = await supabase.from("canchas").select("nombre, admin_id").eq("id", slot.cancha_id).single();
     if (!cancha) return;
 
-    const cuando = `${formatearDiaCorto(slot.fecha, hoyCR())} ${formatearRangoHoras(slot.hora_inicio, slot.hora_fin)}`;
+    // Fecha absoluta: el aviso queda guardado y se lee días después, cuando
+    // "mañana" ya no es cierto (en staging, un aviso del viernes decía
+    // "mañana" el domingo).
+    const cuando = cuandoDelAviso(slot.fecha, slot.hora_inicio, slot.hora_fin);
     const aviso = componerAviso(evento, { reservaId, cancha: cancha.nombre, cuando, motivo: reserva.motivo_rechazo });
     const destinatario = evento === "comprobante_subido" ? cancha.admin_id : reserva.futbolero_id;
     if (!destinatario) return;
@@ -33,6 +35,10 @@ export async function avisarCambioReserva(reservaId: string, evento: EventoReser
   } catch (e) {
     console.error("[avisarCambioReserva]", evento, reservaId, e);
   }
+}
+
+export function cuandoDelAviso(fecha: string, horaInicio: string, horaFin: string): string {
+  return `${formatearFechaLarga(fecha)}, ${formatearRangoHoras(horaInicio, horaFin)}`;
 }
 
 export function componerAviso(

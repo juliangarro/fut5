@@ -8,7 +8,7 @@ import { Marca } from "@/components/shared/Marca";
 import { Avatar } from "@/components/shared/Avatar";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
-import { contar } from "@/lib/formato/plural";
+import { contar } from "@/lib/plural";
 
 const ITEMS = [
   { href: "/admin", label: "Panel", icono: LayoutGrid },

@@ -7,6 +7,7 @@ import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
 import { BotonVolver } from "@/components/shared/BotonVolver";
 import { Aviso } from "@/components/shared/Aviso";
+import { enviarSinReiniciar } from "@/lib/forms/enviarSinReiniciar";
 
 export default function RecuperarPage() {
   const [state, formAction, pending] = useActionState(recuperarPassword, undefined);
@@ -24,7 +25,7 @@ export default function RecuperarPage() {
       {state && "enviado" in state ? (
         <Aviso tono="exito">Si hay una cuenta con ese correo, ya te llegó el enlace.</Aviso>
       ) : (
-        <form action={formAction} className="flex flex-col gap-5">
+        <form action={formAction} onSubmit={enviarSinReiniciar(formAction)} className="flex flex-col gap-5">
           <div className="flex flex-col gap-1.5">
             <Label htmlFor="email" className="text-[14px]">
               Correo

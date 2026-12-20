@@ -7,11 +7,12 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
 import { Aviso } from "@/components/shared/Aviso";
+import { enviarSinReiniciar } from "@/lib/forms/enviarSinReiniciar";
 
 export function NegocioForm({ inicial }: { inicial: DatosNegocio | null }) {
   const [state, formAction, pending] = useActionState(guardarNegocio, undefined);
   return (
-    <form action={formAction} className="flex flex-col gap-4">
+    <form action={formAction} onSubmit={enviarSinReiniciar(formAction)} className="flex flex-col gap-4">
       <div className="flex flex-col gap-1.5">
         <Label htmlFor="nombre_negocio">Nombre del negocio</Label>
         <Input id="nombre_negocio" name="nombre_negocio" required maxLength={100} defaultValue={inicial?.nombre_negocio ?? ""} />

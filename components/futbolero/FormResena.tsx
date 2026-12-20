@@ -7,6 +7,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Aviso } from "@/components/shared/Aviso";
+import { enviarSinReiniciar } from "@/lib/forms/enviarSinReiniciar";
 
 export function FormResena({
   reservaId,
@@ -32,7 +33,7 @@ export function FormResena({
   return (
     <Card className="mx-5 mb-6 gap-3 px-5 py-4">
       <h2 className="text-[17px] font-bold">¿Qué tal la cancha?</h2>
-      <form action={formAction} className="flex flex-col gap-3">
+      <form action={formAction} onSubmit={enviarSinReiniciar(formAction)} className="flex flex-col gap-3">
         <input type="hidden" name="puntaje" value={puntaje} />
         <RatingStars puntaje={puntaje} tamaño="lg" onChange={setPuntaje} />
         <Textarea name="comentario" rows={3} maxLength={500} placeholder="Comentario (opcional)" aria-label="Comentario" />

@@ -7,6 +7,7 @@ import { Aviso } from "@/components/shared/Aviso";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
+import { enviarSinReiniciar } from "@/lib/forms/enviarSinReiniciar";
 
 export default function SetPasswordPage() {
   const [state, formAction, pending] = useActionState(establecerPassword, undefined);
@@ -20,7 +21,7 @@ export default function SetPasswordPage() {
           Para terminar de activar tu cuenta, elegí una contraseña.
         </p>
       </div>
-      <form action={formAction} className="flex flex-col gap-4">
+      <form action={formAction} onSubmit={enviarSinReiniciar(formAction)} className="flex flex-col gap-4">
         <div className="flex flex-col gap-1.5">
           <Label htmlFor="password">Contraseña</Label>
           <Input id="password" type="password" name="password" required minLength={8} autoComplete="new-password" />

@@ -7,6 +7,7 @@ import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
 import { Aviso } from "@/components/shared/Aviso";
 import { formatearColones, formatearDiaCorto, formatearRangoHoras } from "@/lib/formato";
+import { enviarSinReiniciar } from "@/lib/forms/enviarSinReiniciar";
 
 type SlotLibre = { id: string; cancha_id: string; fecha: string; hora_inicio: string; hora_fin: string; precio: number };
 
@@ -28,7 +29,7 @@ export function FormReservaManual({
   const slot = delaCancha.find((s) => s.id === slotId);
 
   return (
-    <form action={formAction} className="flex flex-col gap-4">
+    <form action={formAction} onSubmit={enviarSinReiniciar(formAction)} className="flex flex-col gap-4">
       {canchas.length > 1 && (
         <div className="flex flex-col gap-1.5">
           <Label htmlFor="cancha">Cancha</Label>
