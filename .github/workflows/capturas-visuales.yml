@@ -39,9 +39,9 @@ jobs:
       - run: supabase start
       - run: npx playwright install --with-deps chromium
       - name: Comparar o regenerar capturas
-        run: npm run test:visual -- ${{ inputs.actualizar != false && '--update-snapshots' || '' }}
+        run: npm run test:visual -- ${{ (github.event_name == 'push' || inputs.actualizar) && '--update-snapshots' || '' }}
       - name: Subir capturas nuevas a la rama
-        if: ${{ inputs.actualizar != false }}
+        if: ${{ github.event_name == 'push' || inputs.actualizar }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
