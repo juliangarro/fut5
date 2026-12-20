@@ -116,7 +116,7 @@ export default async function AdminDashboard() {
         <StatCard label="Ingresos hoy" value={formatearColones(datos.ingresosHoy)} detalle="confirmados" />
         <StatCard label="Ocupación (7 días)" value={`${datos.ocupacionSemana.toFixed(0)}%`} />
         <StatCard
-          label="Rating"
+          label="Calificación"
           value={datos.rating !== null ? formatearPuntaje(datos.rating) : "—"}
           detalle={datos.totalCalificaciones > 0 ? `${datos.totalCalificaciones} ${datos.totalCalificaciones === 1 ? "calificación" : "calificaciones"}` : undefined}
         />
