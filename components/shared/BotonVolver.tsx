@@ -18,7 +18,7 @@ export function BotonVolver({
       href={href}
       aria-label={ariaLabel}
       className={cn(
-        "flex size-11 items-center justify-center rounded-full",
+        "flex size-11 shrink-0 items-center justify-center rounded-full",
         sobreFoto ? "bg-background shadow-sm" : "bg-card",
         className
       )}

@@ -19,7 +19,7 @@ export function BotonVolverAtras({ href, "aria-label": ariaLabel }: { href: stri
           router.back();
         }
       }}
-      className="flex size-11 items-center justify-center rounded-full bg-card"
+      className="flex size-11 shrink-0 items-center justify-center rounded-full bg-card"
     >
       <ChevronLeft className="size-5" />
     </Link>
