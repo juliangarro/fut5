@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { createClient } from "@/lib/supabase/server";
+import { rutaInterna } from "@/lib/destinoSeguro";
 
 // Supabase redirige acá con `?code=...` después de que el usuario resuelve un
 // link de invitación, magic link o recuperación de contraseña (el link del
@@ -13,7 +14,9 @@ import { createClient } from "@/lib/supabase/server";
 export async function GET(request: NextRequest) {
   const { searchParams, origin } = new URL(request.url);
   const code = searchParams.get("code");
-  const next = searchParams.get("next") ?? "/auth/set-password";
+  // Solo rutas internas: con "next=@otro-sitio.com" la redirección de abajo
+  // terminaría en otro dominio (https://este-sitio@otro-sitio.com).
+  const next = rutaInterna(searchParams.get("next"), "/auth/set-password");
 
   if (code) {
     const supabase = await createClient();

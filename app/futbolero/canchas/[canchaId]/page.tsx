@@ -1,4 +1,5 @@
 import { notFound } from "next/navigation";
+import { formatearPuntaje } from "@/lib/formato";
 import { Star } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 import { SlotPicker } from "@/components/shared/SlotPicker";
@@ -67,7 +68,7 @@ export default async function CanchaDetailPage({
             {cancha.rating_promedio > 0 ? (
               <>
                 <Star className="size-4 shrink-0 fill-brand stroke-brand" />
-                <span className="font-bold">{cancha.rating_promedio.toFixed(1)}</span>
+                <span className="font-bold">{formatearPuntaje(cancha.rating_promedio)}</span>
               </>
             ) : (
               <span className="font-bold">Nueva</span>

@@ -8,6 +8,8 @@ import { Marca } from "@/components/shared/Marca";
 import { Avatar } from "@/components/shared/Avatar";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+import { contar } from "@/lib/plural";
+import { entradaActiva } from "@/lib/navegacion";
 
 const ITEMS = [
   { href: "/admin", label: "Panel", icono: LayoutGrid },
@@ -21,6 +23,7 @@ const ITEMS = [
   { href: "/admin/perfil", label: "Mi negocio", icono: Store },
   { href: "/admin/avisos", label: "Avisos", icono: Bell },
 ];
+const ITEMS_HREFS = ITEMS.map((i) => i.href);
 
 export function SidebarAdmin({
   nombre,
@@ -39,7 +42,7 @@ export function SidebarAdmin({
 
       <nav className="flex flex-col gap-1.5">
         {ITEMS.map((item) => {
-          const activo = item.href === "/admin" ? pathname === "/admin" : pathname.startsWith(item.href);
+          const activo = entradaActiva(ITEMS_HREFS, pathname, "/admin") === item.href;
           const Icono = item.icono;
           return (
             <Link
@@ -57,7 +60,7 @@ export function SidebarAdmin({
               </span>
               {item.href === "/admin/validaciones" && pendientes > 0 && (
                 <span
-                  aria-label={`${pendientes} pendientes`}
+                  aria-label={contar(pendientes, "pendiente")}
                   className={cn(
                     "flex h-[22px] min-w-[22px] items-center justify-center rounded-full px-1.5 text-[13px] font-bold",
                     activo ? "bg-background text-terracota-800" : "bg-primary text-primary-foreground"

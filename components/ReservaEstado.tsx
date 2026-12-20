@@ -11,12 +11,13 @@ import { FotoCancha } from "@/components/shared/FotoCancha";
 import { ETIQUETA_ESTADO_RESERVA, TONO_ESTADO_RESERVA } from "@/components/shared/EstadoReservaBadge";
 import { ConfirmDialog } from "@/components/shared/ConfirmDialog";
 import { CobroGrupal } from "@/components/futbolero/CobroGrupal";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
 import { formatearColones, formatearFechaLarga, formatearHoraDeTimestamp, formatearRangoHoras } from "@/lib/formato";
 import { yaEmpezoCR } from "@/lib/fecha";
 import type { EstadoAporte, EstadoReserva, ModoCobro } from "@/lib/types/database";
+import { formatearTelefono } from "@/lib/telefono";
 
 type ReservaVista = {
   id: string;
@@ -35,7 +36,9 @@ const PASOS_TIMELINE = ["Reservado", "Comprobante", "Confirmado"] as const;
 function pasoActual(estado: EstadoReserva) {
   if (estado === "creada") return 0;
   if (estado === "pendiente_validacion") return 1;
-  if (estado === "confirmada") return 2;
+  // Confirmada: los tres pasos quedan hechos (antes el tercero seguía como
+  // "pendiente" con su número aunque la reserva ya estaba confirmada).
+  if (estado === "confirmada") return PASOS_TIMELINE.length;
   return -1; // rechazada/expirada/cancelada: la línea de tiempo no aplica
 }
 
@@ -48,9 +51,9 @@ function queSigue(reserva: ReservaVista, yaSeJugo: boolean): string {
         ? `Transferí y adjuntá el comprobante antes de las ${formatearHoraDeTimestamp(reserva.expira_at)}, o el horario se libera.`
         : "Transferí y adjuntá el comprobante.";
     case "pendiente_validacion":
-      return reserva.expira_at
-        ? `La cancha lo revisa. Vence a las ${formatearHoraDeTimestamp(reserva.expira_at)} si nadie responde.`
-        : "La cancha lo revisa.";
+      // Decisión de Julián (20 dic): el comprobante no vence; el horario
+      // queda apartado hasta que la cancha confirme o rechace.
+      return "La cancha lo revisa. Tu horario queda apartado mientras tanto.";
     case "confirmada":
       return yaSeJugo ? "Partido jugado." : "Te esperamos en la cancha.";
     case "rechazada":
@@ -76,7 +79,7 @@ export function ReservaEstado({
 }: {
   reservaInicial: ReservaVista;
   comprobanteUrl: string | null;
-  cancha: { nombre: string; numero_sinpe: string; foto: string | null };
+  cancha: { id?: string; nombre: string; numero_sinpe: string; foto: string | null };
   slot: { fecha: string; hora_inicio: string; hora_fin: string };
   onCancelar: (reservaId: string) => Promise<void>;
   aportesIniciales: { id: string; nombre: string; estado: EstadoAporte }[];
@@ -85,6 +88,15 @@ export function ReservaEstado({
 }) {
   const router = useRouter();
   const [reserva, setReserva] = useState(reservaInicial);
+  // Tras un router.refresh() (por ejemplo al generar el link de cobro grupal)
+  // llegan props nuevas: hay que tomarlas, porque Realtime no siempre avisa
+  // y la pantalla se quedaba en el formulario hasta recargar.
+  const firmaInicial = JSON.stringify(reservaInicial);
+  const [firmaPrevia, setFirmaPrevia] = useState(firmaInicial);
+  if (firmaInicial !== firmaPrevia) {
+    setFirmaPrevia(firmaInicial);
+    setReserva(reservaInicial);
+  }
   const [pending, startTransition] = useTransition();
   const [dialogoAbierto, setDialogoAbierto] = useState(false);
 
@@ -167,8 +179,14 @@ export function ReservaEstado({
           </div>
         </div>
 
+        {(reserva.estado === "rechazada" || reserva.estado === "expirada") && cancha.id && (
+          <Link href={`/futbolero/canchas/${cancha.id}`} className={cn(buttonVariants(), "w-full")}>
+            Elegir otro horario
+          </Link>
+        )}
+
         {paso >= 0 && (
-          <ol className="mt-1 flex items-center gap-1.5">
+          <ol className="mt-1 flex items-center gap-1.5 px-5">
             {PASOS_TIMELINE.map((etiqueta, i) => {
               const completado = i < paso;
               const esActual = i === paso;
@@ -179,7 +197,7 @@ export function ReservaEstado({
                       className={cn(
                         "flex size-6 shrink-0 items-center justify-center rounded-full text-[12px] font-bold",
                         completado
-                          ? "bg-brand text-background"
+                          ? "bg-primary text-primary-foreground"
                           : reserva.estado === "creada"
                             ? "bg-neutral-400 text-neutral-900"
                             : "bg-terracota-300 text-terracota-900"
@@ -245,9 +263,6 @@ export function ReservaEstado({
               <p className="text-[15px]">
                 Enviado a las{" "}
                 {reserva.comprobante_subido_at ? formatearHoraDeTimestamp(reserva.comprobante_subido_at) : "—"}
-                {reserva.expira_at &&
-                  reserva.estado === "pendiente_validacion" &&
-                  `. Vence a las ${formatearHoraDeTimestamp(reserva.expira_at)} si nadie responde.`}
               </p>
             </div>
           </Card>
@@ -257,7 +272,7 @@ export function ReservaEstado({
           <Card className="gap-4 px-4 py-4">
             <p className="text-[15px]">
               Transferí <strong>{formatearColones(reserva.monto)}</strong> por SINPE Móvil al número{" "}
-              <strong>{cancha.numero_sinpe}</strong> y subí el comprobante acá.
+              <strong>{formatearTelefono(cancha.numero_sinpe)}</strong> y subí el comprobante acá.
             </p>
             <ComprobanteUploader reservaId={reserva.id} />
           </Card>

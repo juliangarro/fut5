@@ -7,6 +7,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
 import { Aviso } from "@/components/shared/Aviso";
+import { enviarSinReiniciar } from "@/lib/forms/enviarSinReiniciar";
 
 const CLASE_SELECT = "h-11 rounded-fila border border-border bg-background px-3 text-base";
 
@@ -14,7 +15,7 @@ export function PerfilForm({ inicial }: { inicial: DatosPerfil }) {
   const [state, formAction, pending] = useActionState(actualizarPerfil, undefined);
 
   return (
-    <form action={formAction} className="flex flex-col gap-4">
+    <form action={formAction} onSubmit={enviarSinReiniciar(formAction)} className="flex flex-col gap-4">
       <div className="flex flex-col gap-1.5">
         <Label htmlFor="nombre">Nombre</Label>
         <Input id="nombre" name="nombre" defaultValue={inicial.nombre} required maxLength={80} />

@@ -7,11 +7,12 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
 import { Aviso } from "@/components/shared/Aviso";
+import { enviarSinReiniciar } from "@/lib/forms/enviarSinReiniciar";
 
 export function CrearEquipoForm() {
   const [state, formAction, pending] = useActionState(crearEquipo, undefined);
   return (
-    <form action={formAction} className="flex flex-col gap-3">
+    <form action={formAction} onSubmit={enviarSinReiniciar(formAction)} className="flex flex-col gap-3">
       <div className="flex flex-col gap-1.5">
         <Label htmlFor="nombre">Nombre</Label>
         <Input id="nombre" name="nombre" required maxLength={50} />

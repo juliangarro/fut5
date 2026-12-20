@@ -10,3 +10,19 @@ describe("componerAviso", () => {
   test("rechazada incluye el motivo", () => expect(componerAviso("rechazada", d).cuerpo).toContain("Monto incompleto"));
   test("rechazada sin motivo no deja texto colgando", () => expect(componerAviso("rechazada", { ...d, motivo: null }).cuerpo).toBe("Norte, Mañana 18:00 – 19:00."));
 });
+
+describe("cuandoDelAviso", () => {
+  test("usa la fecha absoluta, nunca 'hoy' ni 'mañana'", async () => {
+    const { cuandoDelAviso } = await import("./avisosReserva");
+    expect(cuandoDelAviso("2026-12-19", "08:00:00", "09:00:00")).toMatch(/^sábado 19 de diciembre, 08:00/);
+  });
+});
+
+describe("comprobante subido (decisión 20 dic: no vence)", () => {
+  test("el aviso al dueño no habla de vencimiento", async () => {
+    const { componerAviso } = await import("./avisosReserva");
+    const aviso = componerAviso("comprobante_subido", { reservaId: "r", cancha: "El Sol", cuando: "lunes 21 de diciembre, 18:00–19:00", motivo: null });
+    expect(aviso.cuerpo).not.toMatch(/venc/);
+    expect(aviso.cuerpo).toMatch(/apartado hasta que lo confirmes o lo rechaces/);
+  });
+});

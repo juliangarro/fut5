@@ -96,15 +96,15 @@ export function SlotPicker({
   return (
     <div className={cn("flex flex-col gap-5", slotSeleccionado && "pb-[110px]")}>
       <Tabs value={diaActivo} onValueChange={(v) => setDiaActivo(v as string)}>
-        <div className="overflow-x-auto">
-          <TabsList variant="line" className="w-max gap-2">
+        <div className="sin-barra overflow-x-auto">
+          <TabsList variant="line" className="w-max gap-1.5 pr-5 group-data-horizontal/tabs:h-auto">
             {dias.map((iso) => {
               const { corto, numero } = formatearDia(iso, hoyISO);
               return (
                 <TabsTrigger
                   key={iso}
                   value={iso}
-                  className="flex h-auto w-14 shrink-0 flex-col gap-0.5 rounded-dia bg-card py-2 text-neutral-800 data-active:!bg-primary data-active:!text-primary-foreground data-active:shadow-none data-active:after:opacity-0"
+                  className="flex h-auto w-[52px] shrink-0 flex-col gap-0.5 rounded-dia bg-card py-2 text-neutral-800 data-active:!bg-primary data-active:!text-primary-foreground data-active:shadow-none after:hidden"
                 >
                   <span className="text-xs">{corto}</span>
                   <span className="text-[19px] font-bold">{numero}</span>
@@ -157,13 +157,9 @@ export function SlotPicker({
                           )}
                         >
                           <span className="text-[16px] font-bold">
-                            {etiquetaEstado
-                              ? `${slot.hora_inicio.slice(0, 5)} · ${etiquetaEstado}`
-                              : slot.hora_inicio.slice(0, 5)}
+                            {slot.hora_inicio.slice(0, 5)}
                           </span>
-                          {!etiquetaEstado && (
-                            <span className="text-xs">{formatearColones(slot.precio)}</span>
-                          )}
+                          <span className="text-xs">{etiquetaEstado ?? formatearColones(slot.precio)}</span>
                         </button>
                       );
                     })}

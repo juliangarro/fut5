@@ -52,6 +52,22 @@ describe("formatearDiaCorto", () => {
   test("una fecha más lejana muestra día corto y número", () => {
     expect(formatearDiaCorto("2026-09-25", "2026-09-18")).toBe("vie 25");
   });
+
+  test("una fecha pasada lleva el mes para que se entienda de cuándo es", () => {
+    expect(formatearDiaCorto("2026-11-28", "2026-12-20")).toBe("sáb 28 nov");
+  });
+
+  test("una fecha a más de dos semanas lleva el mes", () => {
+    expect(formatearDiaCorto("2027-01-08", "2026-12-20")).toBe("vie 8 ene 2027");
+  });
+
+  test("cruzando el año dentro de dos semanas lleva el mes pero no el año", () => {
+    expect(formatearDiaCorto("2027-01-01", "2026-12-20")).toBe("vie 1 ene");
+  });
+
+  test("dentro de las próximas dos semanas queda corta", () => {
+    expect(formatearDiaCorto("2026-12-31", "2026-12-20")).toBe("jue 31");
+  });
 });
 
 describe("formatearHora / formatearRangoHoras", () => {
@@ -98,5 +114,21 @@ describe("iniciales", () => {
 
   test("espacios extra no rompen el cálculo", () => {
     expect(iniciales("  Julián   Garro  ")).toBe("JG");
+  });
+});
+
+describe("primeraMayuscula", () => {
+  test("pone en mayúscula solo la primera letra", async () => {
+    const { primeraMayuscula } = await import("./formato");
+    expect(primeraMayuscula("hoy")).toBe("Hoy");
+    expect(primeraMayuscula("sáb 19 dic")).toBe("Sáb 19 dic");
+  });
+});
+
+describe("formatearPuntaje", () => {
+  test("usa coma decimal y un decimal", async () => {
+    const { formatearPuntaje } = await import("./formato");
+    expect(formatearPuntaje(4.5)).toBe("4,5");
+    expect(formatearPuntaje(4)).toBe("4,0");
   });
 });

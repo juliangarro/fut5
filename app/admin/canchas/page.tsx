@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { formatearPuntaje } from "@/lib/formato";
 import { redirect } from "next/navigation";
 import { ImageOff, LandPlot } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
@@ -55,7 +56,7 @@ export default async function CanchasAdminPage() {
                   </div>
                   <div className="min-w-0 flex-1">
                     <p className="truncate font-bold text-[17px]">{cancha.nombre}</p>
-                    <p className="text-sm text-muted-foreground">★ {cancha.rating_promedio.toFixed(1)}</p>
+                    <p className="text-sm text-muted-foreground">{cancha.rating_promedio > 0 ? `★ ${formatearPuntaje(cancha.rating_promedio)}` : "Sin reseñas"}</p>
                   </div>
                   <div className="flex gap-2">
                     <Button

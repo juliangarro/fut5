@@ -16,7 +16,7 @@ export default function NotFound() {
       <div>
         <p className="text-[19px] font-bold text-foreground">No encontramos esta página</p>
         <p className="mt-1 text-[15px] text-muted-foreground">
-          Puede que el link esté vencido o que la reserva ya no exista.
+          Puede que el link esté vencido o que lo que buscás ya no exista.
         </p>
       </div>
       <Button render={<Link href="/" />} nativeButton={false} className="mt-2">

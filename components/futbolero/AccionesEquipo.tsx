@@ -8,6 +8,7 @@ import { comprimirImagen } from "@/lib/comprimirImagen";
 import { enlaceWhatsApp, textoInvitacion } from "@/lib/equipos";
 import { guardarImagenEquipo, quitarMiembro, renovarEnlace } from "@/app/futbolero/equipos/actions";
 import { Button } from "@/components/ui/button";
+import { BotonConConfirmacion } from "@/components/shared/BotonConConfirmacion";
 
 export function InvitarEquipo({ nombre, url, esCapitan, equipoId }: { nombre: string; url: string; esCapitan: boolean; equipoId: string }) {
   const [pending, startTransition] = useTransition();
@@ -74,12 +75,16 @@ export function ImagenEquipo({ equipoId, children }: { equipoId: string; childre
 
 export function BotonQuitarMiembro({ equipoId, userId, texto }: { equipoId: string; userId: string; texto: string }) {
   const [pending, startTransition] = useTransition();
+  const salir = texto === "Salir";
   return (
-    <Button
+    <BotonConConfirmacion
       size="sm"
       variant="ghost"
-      disabled={pending}
-      onClick={() =>
+      cargando={pending}
+      titulo={salir ? "¿Salir del equipo?" : "¿Quitar a esta persona del equipo?"}
+      descripcion={salir ? "Para volver vas a necesitar el enlace de invitación." : "Deja de ver los partidos del equipo. Puede volver con el enlace."}
+      textoConfirmar={salir ? "Salir" : "Quitar"}
+      onConfirmar={() =>
         startTransition(async () => {
           try {
             await quitarMiembro(equipoId, userId);
@@ -90,6 +95,6 @@ export function BotonQuitarMiembro({ equipoId, userId, texto }: { equipoId: stri
       }
     >
       {texto}
-    </Button>
+    </BotonConConfirmacion>
   );
 }

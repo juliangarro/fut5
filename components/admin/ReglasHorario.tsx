@@ -10,6 +10,8 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
 import { Aviso } from "@/components/shared/Aviso";
+import { BotonConConfirmacion } from "@/components/shared/BotonConConfirmacion";
+import { enviarSinReiniciar } from "@/lib/forms/enviarSinReiniciar";
 
 type Regla = {
   id: string;
@@ -42,12 +44,15 @@ export function ReglasHorario({ canchaId, reglas }: { canchaId: string; reglas: 
                 {formatearRangoHoras(r.hora_inicio, r.hora_fin)} · bloques de {r.duracion_bloque_minutos} min ·{" "}
                 {formatearColones(r.precio)}
               </span>
-              <Button
+              <BotonConConfirmacion
                 variant="ghost"
                 size="icon"
                 aria-label="Borrar horario semanal"
-                disabled={borrando}
-                onClick={() =>
+                cargando={borrando}
+                titulo="¿Borrar este horario semanal?"
+                descripcion="Se quitan los horarios libres que generó. Las reservas ya hechas se mantienen."
+                textoConfirmar="Borrar"
+                onConfirmar={() =>
                   startTransition(async () => {
                     try {
                       await eliminarRegla(canchaId, r.id);
@@ -59,13 +64,13 @@ export function ReglasHorario({ canchaId, reglas }: { canchaId: string; reglas: 
                 }
               >
                 <Trash2 className="size-4" />
-              </Button>
+              </BotonConConfirmacion>
             </li>
           ))}
         </ul>
       )}
 
-      <form action={formAction} className="flex flex-col gap-4">
+      <form action={formAction} onSubmit={enviarSinReiniciar(formAction)} className="flex flex-col gap-4">
         <fieldset className="flex flex-col gap-2">
           <legend className="mb-1 text-[15px] font-semibold">Días</legend>
           <div className="flex flex-wrap gap-2">

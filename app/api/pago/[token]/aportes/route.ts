@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { createServiceRoleClient } from "@/lib/supabase/service-role";
+import { normalizarTelefonoCR } from "@/lib/telefono";
 
 // Crea el aporte del amigo (todavía sin comprobante). Pública, sin auth —
 // ver route.ts del padre para el porqué del service role acá.
@@ -9,7 +10,11 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
 
   const body = await request.json().catch(() => null);
   const nombre = typeof body?.nombre === "string" ? body.nombre.trim() : "";
-  const telefono = typeof body?.telefono === "string" && body.telefono.trim() ? body.telefono.trim() : null;
+  const telefonoCrudo = typeof body?.telefono === "string" ? body.telefono.trim() : "";
+  const telefono = telefonoCrudo ? normalizarTelefonoCR(telefonoCrudo) : null;
+  if (telefonoCrudo && !telefono) {
+    return NextResponse.json({ error: "El teléfono debe tener 8 dígitos (o dejalo vacío)." }, { status: 400 });
+  }
 
   if (!nombre || nombre.length > 60) {
     return NextResponse.json({ error: "Escribí tu nombre (máximo 60 caracteres)." }, { status: 400 });

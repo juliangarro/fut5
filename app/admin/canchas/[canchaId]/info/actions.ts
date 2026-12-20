@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { leerLocalidad } from "@/lib/localidad";
 import { AMENIDADES_DISPONIBLES, type AmenidadKey } from "@/lib/amenidades";
+import { ERROR_SINPE, normalizarSinpe } from "@/lib/telefono";
 
 export async function actualizarCancha(
   canchaId: string,
@@ -22,6 +23,8 @@ export async function actualizarCancha(
   if (!nombre || !numeroSinpe) {
     return { error: "Nombre y número SINPE son requeridos." };
   }
+  const sinpe = normalizarSinpe(numeroSinpe);
+  if (!sinpe) return { error: ERROR_SINPE };
 
   const localidad = leerLocalidad(formData);
   if ("error" in localidad) return { error: localidad.error };
@@ -31,7 +34,7 @@ export async function actualizarCancha(
     .from("canchas")
     .update({
       nombre,
-      numero_sinpe: numeroSinpe,
+      numero_sinpe: sinpe,
       descripcion: descripcion || null,
       politica_cancelacion: politicaCancelacion || null,
       provincia: localidad.provincia,

@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { Search, ChevronDown } from "lucide-react";
+import { Search } from "lucide-react";
 import { CanchaCard } from "@/components/shared/CanchaCard";
 import { EmptyState } from "@/components/shared/EmptyState";
 import { Avatar } from "@/components/shared/Avatar";
@@ -10,7 +10,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import type { AmenidadKey } from "@/lib/amenidades";
 import { ETIQUETA_FRANJA, type Franja } from "@/lib/franjas";
 import { PROVINCIAS } from "@/lib/localidad";
-import { formatearDiaCorto } from "@/lib/formato";
+import { formatearDiaCorto, primeraMayuscula } from "@/lib/formato";
 import { cantonesDisponibles, filtrarCanchas, type CanchaFiltrable } from "@/lib/filtrosCanchas";
 
 type Cancha = CanchaFiltrable & { fotoUrl: string | null };
@@ -21,6 +21,11 @@ const CHIPS: { key: AmenidadKey; label: string }[] = [
   { key: "duchas", label: "Duchas" },
   { key: "iluminacion", label: "Iluminación" },
 ];
+
+// "Mañana" era a la vez el día y la franja horaria: dos chips iguales con
+// significados distintos. Los días van con mayúscula ("Hoy", "Mañana") y
+// las franjas dicen "En la ...".
+const CHIP_FRANJA: Record<Franja, string> = { manana: "En la mañana", tarde: "En la tarde", noche: "En la noche" };
 
 const CLASE_SELECT = "h-10 min-w-0 flex-1 rounded-full border border-border bg-background px-3 text-[15px]";
 
@@ -60,12 +65,12 @@ export function ListaCanchas({
 
   return (
     <div className="flex flex-col gap-4">
-      <div className="flex flex-col gap-3.5 rounded-b-header bg-card px-5 pt-[52px] pb-4 md:rounded-none md:bg-transparent md:px-0 md:pt-6 md:pb-0">
+      <div className="flex flex-col gap-3.5 rounded-b-header bg-card px-5 pt-[52px] pb-4 md:rounded-none md:bg-transparent md:pt-6 md:pb-0">
         <div className="flex items-center justify-between md:hidden">
           <span className="text-[19px] font-bold">Dale Cancha</span>
           <Avatar nombre={nombre} />
         </div>
-        <div className="flex h-[50px] items-center gap-2 rounded-full bg-background px-4">
+        <div className="flex h-[50px] items-center gap-2 rounded-full bg-background px-4 md:bg-card">
           <Search className="size-[18px] shrink-0 text-neutral-600" />
           <label htmlFor="buscar-canchas" className="sr-only">
             Buscar
@@ -122,20 +127,20 @@ export function ListaCanchas({
       </div>
 
       <div className="flex flex-col gap-2">
-        <div className="flex gap-2 overflow-x-auto px-5 pb-1" role="group" aria-label="Día con horario libre">
+        <div className="sin-barra flex gap-2 overflow-x-auto px-5 pb-1" role="group" aria-label="Día con horario libre">
           <ChipFiltro activo={fecha === null} onClick={() => setFecha(null)}>
             Cualquier día
           </ChipFiltro>
           {dias.map((d) => (
             <ChipFiltro key={d} activo={fecha === d} onClick={() => setFecha(fecha === d ? null : d)}>
-              {formatearDiaCorto(d, hoyISO)}
+              {primeraMayuscula(formatearDiaCorto(d, hoyISO))}
             </ChipFiltro>
           ))}
         </div>
-        <div className="flex gap-2 overflow-x-auto px-5 pb-1" role="group" aria-label="Franja y características">
+        <div className="sin-barra flex gap-2 overflow-x-auto px-5 pb-1" role="group" aria-label="Franja y características">
           {(Object.keys(ETIQUETA_FRANJA) as Franja[]).map((f) => (
             <ChipFiltro key={f} activo={franja === f} onClick={() => setFranja(franja === f ? null : f)}>
-              {ETIQUETA_FRANJA[f]}
+              {CHIP_FRANJA[f]}
             </ChipFiltro>
           ))}
           {CHIPS.map((a) => (
@@ -153,7 +158,6 @@ export function ListaCanchas({
         <Select value={orden} onValueChange={(v) => setOrden(v as "rating" | "precio")}>
           <SelectTrigger className="h-auto gap-1 border-none bg-transparent p-0 text-[16px] font-bold text-terracota-700 hover:bg-transparent">
             <SelectValue>{(v: string) => (v === "precio" ? "Menor precio" : "Mejor calificadas")}</SelectValue>
-            <ChevronDown className="size-4" />
           </SelectTrigger>
           <SelectContent>
             <SelectItem value="rating">Mejor calificadas</SelectItem>

@@ -96,7 +96,7 @@ function FormularioIniciar({ reservaId, montoTotal }: { reservaId: string; monto
       {error && <Aviso tono="error">{error}</Aviso>}
       <div className="flex gap-2">
         <Button type="button" variant="ghost" onClick={() => setAbierto(false)} disabled={cargando}>
-          Cancelar
+          Ahora no
         </Button>
         <Button type="button" className="flex-1" onClick={iniciar} disabled={cargando}>
           {cargando ? "Generando…" : "Generar link"}
@@ -240,7 +240,7 @@ export function CobroGrupal({
 
       {aportes.length > 0 && (
         <div className="flex flex-col gap-2">
-          <p className="text-[14px] font-bold">Quiénes han pagado ({aportes.length})</p>
+          <p className="text-[14px] font-bold">Quiénes se sumaron ({aportes.length})</p>
           <ul className="flex flex-col gap-2">
             {aportes.map((aporte) => (
               <li

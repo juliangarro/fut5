@@ -72,6 +72,56 @@ beforeEach(() => {
 });
 
 describe("ReservaEstado", () => {
+  test("con el comprobante en revisión no muestra vencimiento (decisión 20 dic)", () => {
+    renderReservaEstado({
+      reservaInicial: reservaBase({
+        estado: "pendiente_validacion",
+        comprobante_subido_at: "2026-09-19T20:00:00Z",
+        expira_at: "2026-09-19T20:30:00Z",
+      }),
+    });
+    expect(screen.getByText("La cancha lo revisa. Tu horario queda apartado mientras tanto.")).toBeInTheDocument();
+    expect(screen.queryByText(/Vence/)).not.toBeInTheDocument();
+  });
+
+  test("toma los datos nuevos del servidor después de un refresh (link de cobro grupal)", () => {
+    const props = {
+      comprobanteUrl: null,
+      cancha: { nombre: "Cancha Test", numero_sinpe: "88888888", foto: null },
+      slot: { fecha: "2099-09-20", hora_inicio: "18:00:00", hora_fin: "19:00:00" },
+      onCancelar: vi.fn(),
+      aportesIniciales: [],
+      origenSitio: "https://example.com",
+      cobroGrupalHabilitado: true,
+    };
+    const { rerender } = render(<ReservaEstado reservaInicial={reservaBase()} {...props} />);
+    expect(screen.queryByText(/example.com\/pago\/tok-1/)).not.toBeInTheDocument();
+    rerender(
+      <ReservaEstado
+        reservaInicial={reservaBase({ modo_cobro: "grupal", token_cobro: "tok-1", cantidad_aportes: 3 })}
+        {...props}
+      />
+    );
+    expect(screen.getByText(/example.com\/pago\/tok-1/)).toBeInTheDocument();
+  });
+
+  test("una reserva rechazada ofrece elegir otro horario en la misma cancha", () => {
+    renderReservaEstado({
+      reservaInicial: reservaBase({ estado: "rechazada", motivo_rechazo: "El monto no se ve" }),
+      cancha: { id: "cancha-1", nombre: "Cancha Test", numero_sinpe: "88888888", foto: null },
+    });
+    expect(screen.getByText("Motivo: El monto no se ve")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Elegir otro horario" })).toHaveAttribute("href", "/futbolero/canchas/cancha-1");
+  });
+
+  test("una reserva confirmada no muestra 'Elegir otro horario'", () => {
+    renderReservaEstado({
+      reservaInicial: reservaBase({ estado: "confirmada" }),
+      cancha: { id: "cancha-1", nombre: "Cancha Test", numero_sinpe: "88888888", foto: null },
+    });
+    expect(screen.queryByRole("link", { name: "Elegir otro horario" })).not.toBeInTheDocument();
+  });
+
   test("cancelación exitosa cierra el diálogo de confirmación", async () => {
     const user = userEvent.setup();
     const onCancelar = vi.fn().mockResolvedValue(undefined);

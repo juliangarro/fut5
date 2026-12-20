@@ -11,6 +11,14 @@ SPEC.md, para que el siguiente agente no tenga que re-descubrir el contexto.
 
 **Pendiente:** el mapa no une las llamadas `.from()`/`.rpc()` de TypeScript con las tablas y funciones SQL, no ve RLS ni los tests pgTAP, y atribuye mal algunos `insert` de seed. Para "qué toca la tabla X" sigue haciendo falta `rg`. Está anotado en `CLAUDE.md`.
 
+## 2026-12-20 — El comprobante subido ya no vence
+
+**Qué:** la migración 28 deja de fijar `expira_at` al subir el comprobante y `expirar_reservas_vencidas()` solo vence reservas `creada` (sin comprobante). Una reserva en `pendiente_validacion` queda con el horario apartado hasta que el dueño la confirme o la rechace; el rechazo libera el horario. Las pendientes que ya existían quedaron sin vencimiento. La app dejó de mostrar "Vence a las…" al jugador y al dueño. `configuracion.ventana_retencion_minutos` ya no se usa.
+
+**Por qué:** decisión de Julián (opción B, "solo si lo rechaza"). Con los 30 minutos, un dueño que tardaba en revisar perdía reservas ya pagadas. Reemplaza la nota de la migración 13 sobre los 30 min "de verdad".
+
+**A vigilar:** si el dueño nunca responde, el horario queda apartado aunque pase la hora del partido. La cola de validaciones y el panel lo muestran como pendiente.
+
 ## 2026-12-18 — No se reserva un horario que ya empezó
 
 **Qué:** la migración 26 rechaza en la base que un futbolero reserve un horario cuyo inicio ya pasó (errcode 23514). El listado, el detalle de la cancha y la página de reserva tampoco los ofrecen (`yaEmpezoCR` en `lib/fecha.ts`). El dueño sí puede registrar un partido ya jugado como reserva manual, y el seed y los tests cargan historial sin sesión.

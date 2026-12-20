@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useActionState } from "react";
 import { registrar } from "./actions";
+import { enviarSinReiniciar } from "@/lib/forms/enviarSinReiniciar";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
@@ -34,7 +35,7 @@ export function RegisterForm() {
 
       <h1 className="text-[30px] font-bold tracking-[-0.02em]">Creá tu cuenta</h1>
 
-      <form action={formAction} className="flex flex-col gap-5">
+      <form action={formAction} onSubmit={enviarSinReiniciar(formAction)} className="flex flex-col gap-5">
         <div className="flex flex-col gap-1.5">
           <Label htmlFor="nombre" className="text-[14px]">
             Nombre

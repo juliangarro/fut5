@@ -4,6 +4,8 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Search, Calendar, User, LayoutGrid, ClipboardCheck, Ellipsis, Bell } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { contar } from "@/lib/plural";
+import { entradaActiva } from "@/lib/navegacion";
 
 const ICONOS = {
   search: Search,
@@ -44,7 +46,10 @@ export function BarraInferior({
       className="fixed inset-x-0 bottom-0 z-30 flex items-stretch border-t border-border bg-card pt-2.5 pb-[max(26px,env(safe-area-inset-bottom))]"
     >
       {items.map((item) => {
-        const activo = item.href === pathname;
+        const hrefs = items.map((i) => i.href);
+        const raiz = hrefs[0];
+        const mas = hrefs.find((h) => h.endsWith("/mas"));
+        const activo = entradaActiva(hrefs, pathname, raiz, mas) === item.href;
         const Icono = ICONOS[item.icono];
         return (
           <Link
@@ -60,7 +65,7 @@ export function BarraInferior({
               <Icono className="size-6" />
               {typeof item.contador === "number" && item.contador > 0 && (
                 <span
-                  aria-label={`${item.contador} pendientes`}
+                  aria-label={contar(item.contador, "pendiente")}
                   className="absolute -top-1.5 -right-2 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-primary px-1 text-[11px] font-bold text-primary-foreground"
                 >
                   {item.contador}

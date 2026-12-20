@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/shared/EmptyState";
 import { FotoCancha } from "@/components/shared/FotoCancha";
 import { StatCard } from "@/components/shared/StatCard";
-import { formatearColones, formatearDiaCorto, formatearFechaLarga, formatearHora } from "@/lib/formato";
+import { formatearColones, formatearDiaCorto, formatearFechaLarga, formatearHora, formatearPuntaje } from "@/lib/formato";
 import { hoyCR } from "@/lib/fecha";
 
 export default async function AdminDashboard() {
@@ -77,16 +77,7 @@ export default async function AdminDashboard() {
                 {datos.pendientes.total} comprobante{datos.pendientes.total > 1 ? "s" : ""} por validar
               </p>
               <p className="text-base text-terracota-900">
-                {datos.pendientes.expiraMasProxima && new Date(datos.pendientes.expiraMasProxima) > new Date()
-                  ? `El más viejo vence a las ${formatearHora(
-                      new Intl.DateTimeFormat("es-CR", {
-                        timeZone: "America/Costa_Rica",
-                        hour: "2-digit",
-                        minute: "2-digit",
-                        hourCycle: "h23",
-                      }).format(new Date(datos.pendientes.expiraMasProxima))
-                    )}. Si no respondés a tiempo, la reserva vence y el horario se libera.`
-                  : "Hay comprobantes vencidos esperando respuesta."}
+                Cada horario queda apartado hasta que confirmes o rechaces el comprobante.
               </p>
             </>
           ) : (
@@ -116,8 +107,8 @@ export default async function AdminDashboard() {
         <StatCard label="Ingresos hoy" value={formatearColones(datos.ingresosHoy)} detalle="confirmados" />
         <StatCard label="Ocupación (7 días)" value={`${datos.ocupacionSemana.toFixed(0)}%`} />
         <StatCard
-          label="Rating"
-          value={datos.rating !== null ? datos.rating.toFixed(1) : "—"}
+          label="Calificación"
+          value={datos.rating !== null ? formatearPuntaje(datos.rating) : "—"}
           detalle={datos.totalCalificaciones > 0 ? `${datos.totalCalificaciones} ${datos.totalCalificaciones === 1 ? "calificación" : "calificaciones"}` : undefined}
         />
       </div>
@@ -148,10 +139,10 @@ export default async function AdminDashboard() {
                 return (
                   <li key={cancha.id} className="flex flex-wrap items-center gap-3 rounded-fila bg-background px-4 py-3.5">
                     <FotoCancha url={fotoUrl} alt={cancha.nombre} className="h-14 w-[72px] shrink-0 rounded-thumb" />
-                    <div className="flex flex-1 flex-col gap-0.5">
+                    <div className="flex min-w-[10rem] flex-1 flex-col gap-0.5">
                       <p className="text-[17px] font-bold">{cancha.nombre}</p>
                       <p className="text-sm text-muted-foreground">
-                        ★ {cancha.rating_promedio.toFixed(1)} · {horarios} horario{horarios === 1 ? "" : "s"} esta semana
+                        {cancha.rating_promedio > 0 ? `★ ${formatearPuntaje(cancha.rating_promedio)}` : "Sin reseñas"} · {horarios} horario{horarios === 1 ? "" : "s"} esta semana
                       </p>
                     </div>
                     <div className="flex gap-2">

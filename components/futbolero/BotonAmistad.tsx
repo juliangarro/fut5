@@ -4,6 +4,7 @@ import { useTransition } from "react";
 import { toast } from "sonner";
 import { aceptarSolicitud, borrarAmistad, enviarSolicitud } from "@/app/futbolero/amigos/actions";
 import { Button } from "@/components/ui/button";
+import { BotonConConfirmacion } from "@/components/shared/BotonConConfirmacion";
 
 type Props =
   | { accion: "enviar"; jugadorId: string }
@@ -24,6 +25,21 @@ export function BotonAmistad(props: Props) {
       }
     });
   const principal = props.accion === "enviar" || props.accion === "aceptar";
+  if (props.accion === "quitar") {
+    return (
+      <BotonConConfirmacion
+        size="sm"
+        variant="outline"
+        cargando={pending}
+        titulo="¿Quitar de tus amigos?"
+        descripcion="Para volver a ser amigos hay que mandar otra solicitud."
+        textoConfirmar="Quitar"
+        onConfirmar={ejecutar}
+      >
+        {TEXTO.quitar}
+      </BotonConConfirmacion>
+    );
+  }
   return (
     <Button size="sm" variant={principal ? "default" : "outline"} onClick={ejecutar} disabled={pending}>
       {TEXTO[props.accion]}

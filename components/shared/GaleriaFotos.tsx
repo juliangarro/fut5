@@ -25,7 +25,9 @@ export function GaleriaFotos({ urls, alt }: { urls: string[]; alt: string }) {
       </div>
 
       {urls.length === 0 ? (
-        <CanchaIlustracion className="h-[196px] w-full" />
+        <div className="h-[196px] w-full bg-sage">
+          <CanchaIlustracion className="size-full" />
+        </div>
       ) : (
         <>
           <div

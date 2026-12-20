@@ -3,7 +3,7 @@ import { Lock } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 import { etiquetaPosicion } from "@/lib/perfil";
 import { Avatar } from "@/components/shared/Avatar";
-import { BotonVolver } from "@/components/shared/BotonVolver";
+import { BotonVolverAtras } from "@/components/shared/BotonVolverAtras";
 import { BotonAmistad } from "@/components/futbolero/BotonAmistad";
 
 // Perfil de otro jugador, respetando su privacidad (jugador #2c).
@@ -26,7 +26,7 @@ export default async function PerfilJugadorPage({ params }: { params: Promise<{ 
 
   return (
     <div className="flex flex-col gap-6 px-5 pt-[52px] pb-6">
-      <BotonVolver href="/futbolero/amigos" aria-label="Volver a amigos" />
+      <BotonVolverAtras href="/futbolero/amigos" aria-label="Volver" />
       <div className="flex flex-col items-center gap-3">
         <Avatar nombre={jugador.nombre} fotoUrl={fotoUrl} className="size-24 text-3xl" />
         <h1 className="text-2xl font-bold">{jugador.nombre}</h1>

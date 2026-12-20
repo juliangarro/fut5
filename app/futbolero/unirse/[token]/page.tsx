@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { Avatar } from "@/components/shared/Avatar";
@@ -29,6 +30,9 @@ export default async function UnirsePage({ params }: { params: Promise<{ token: 
         {equipo.miembros} {equipo.miembros === 1 ? "integrante" : "integrantes"}
       </p>
       <BotonUnirse token={token} />
+      <Link href="/futbolero" className="text-[15px] font-semibold text-terracota-700">
+        Ahora no
+      </Link>
     </div>
   );
 }

@@ -1,5 +1,6 @@
 "use client";
 
+import { formatearTelefono } from "@/lib/telefono";
 import { useEffect, useMemo, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
@@ -115,7 +116,7 @@ function ItemExpandido({ item, hoy }: { item: ItemCola; hoy: string }) {
             <Badge variant="neutral">{item.canchaNombre}</Badge>
           </div>
           <p className="text-[15px] text-muted-foreground">
-            {item.futboleroTelefono ? `${item.futboleroTelefono} · ` : ""}
+            {item.futboleroTelefono ? `${formatearTelefono(item.futboleroTelefono)} · ` : ""}
             {formatearDiaCorto(item.fecha, hoy)} {formatearRangoHoras(item.horaInicio, item.horaFin)}
           </p>
           <div className="flex items-center gap-3">
@@ -139,7 +140,7 @@ function ItemExpandido({ item, hoy }: { item: ItemCola; hoy: string }) {
             size="lg"
             disabled={pending}
             onClick={confirmar}
-            className="flex-1"
+            className="w-full sm:flex-1"
           >
             Confirmar reserva
           </Button>
@@ -149,7 +150,7 @@ function ItemExpandido({ item, hoy }: { item: ItemCola; hoy: string }) {
             size="lg"
             disabled={pending}
             onClick={() => setDialogoRechazo(true)}
-            className="flex-1 border-terracota-400 text-terracota-800"
+            className="w-full border-terracota-400 sm:flex-1 text-terracota-800"
           >
             Rechazar con motivo
           </Button>
@@ -183,7 +184,7 @@ function ItemExpandido({ item, hoy }: { item: ItemCola; hoy: string }) {
           <Textarea
             id="motivo-rechazo"
             value={motivo}
-            onChange={(e) => setMotivo(e.target.value)}
+            onChange={(e) => { setMotivo(e.target.value); setError(null); }}
             placeholder="Ej. el monto no coincide con el precio del horario"
             rows={3}
           />
@@ -243,7 +244,8 @@ export function ColaValidacion({ items, hoy }: { items: ItemCola[]; hoy: string 
 
   if (items.length === 0) {
     return (
-      <div className="px-[22px] pt-[52px]">
+      <div className="flex flex-col gap-5 px-[22px] pt-[52px]">
+        <h1 className="text-[32px] font-bold">Comprobantes por validar</h1>
         <EmptyState
           icono={CircleCheckBig}
           titulo="No hay comprobantes pendientes"

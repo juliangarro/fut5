@@ -1,3 +1,4 @@
+import { BotonEnviar } from "@/components/shared/BotonEnviar";
 import { notFound, redirect } from "next/navigation";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
@@ -9,6 +10,7 @@ import { BotonCopiar } from "./BotonCopiar";
 import { confirmarPago } from "./actions";
 import { formatearColones, formatearDiaCorto, formatearRangoHoras } from "@/lib/formato";
 import { hoyCR, yaEmpezoCR } from "@/lib/fecha";
+import { formatearTelefono } from "@/lib/telefono";
 
 export default async function ResumenPagoPage({
   params,
@@ -85,7 +87,7 @@ export default async function ResumenPagoPage({
             <div className="flex flex-col gap-2 rounded-card bg-terracota-100 px-[18px] py-4">
               <p className="kicker text-terracota-800">Número SINPE</p>
               <div className="flex items-center justify-between gap-3">
-                <span className="text-[26px] font-bold text-terracota-900">{cancha.numero_sinpe}</span>
+                <span className="text-[26px] font-bold text-terracota-900">{formatearTelefono(cancha.numero_sinpe)}</span>
                 <BotonCopiar texto={cancha.numero_sinpe} />
               </div>
             </div>
@@ -101,9 +103,9 @@ export default async function ResumenPagoPage({
             </Aviso>
 
             <form action={confirmarPagoConParams}>
-              <Button type="submit" size="lg" className="w-full">
+              <BotonEnviar className="w-full" enviando="Apartando tu horario…">
                 Ya pagué, adjuntar comprobante
-              </Button>
+              </BotonEnviar>
             </form>
           </div>
         )}

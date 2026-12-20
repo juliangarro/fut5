@@ -94,7 +94,7 @@ function FilaAporte({ item, hoy }: { item: ItemAporte; hoy: string }) {
         </div>
 
         <div className="flex flex-col gap-2.5 sm:flex-row">
-          <Button type="button" variant="success" disabled={pending} onClick={confirmar} className="flex-1">
+          <Button type="button" variant="success" disabled={pending} onClick={confirmar} className="w-full sm:flex-1">
             Confirmar aporte
           </Button>
           <Button
@@ -102,7 +102,7 @@ function FilaAporte({ item, hoy }: { item: ItemAporte; hoy: string }) {
             variant="outline"
             disabled={pending}
             onClick={() => setDialogoRechazo(true)}
-            className="flex-1 border-terracota-400 text-terracota-800"
+            className="w-full border-terracota-400 text-terracota-800 sm:flex-1"
           >
             Rechazar
           </Button>
@@ -122,7 +122,7 @@ function FilaAporte({ item, hoy }: { item: ItemAporte; hoy: string }) {
           <Textarea
             id={`motivo-rechazo-${item.aporteId}`}
             value={motivo}
-            onChange={(e) => setMotivo(e.target.value)}
+            onChange={(e) => { setMotivo(e.target.value); setError(null); }}
             placeholder="Ej. el monto no coincide"
             rows={3}
           />

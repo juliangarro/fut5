@@ -19,3 +19,14 @@ export function enlaceWhatsApp(texto: string): string {
 export function textoInvitacion(nombreEquipo: string, url: string): string {
   return `¡Unite a ${nombreEquipo} en Dale Cancha! ${url}`;
 }
+
+/**
+ * Resumen de asistencia de un partido. Antes de jugarse: "Van 3 de 10 ·
+ * faltan 7". Ya jugado no tiene sentido "faltan": se muestra cuántos
+ * confirmaron ir.
+ */
+export function resumenAsistencia(cupo: number, van: number, yaSeJugo: boolean): string {
+  if (yaSeJugo) return `Confirmaron ${van} de ${cupo}`;
+  const f = faltan(cupo, van);
+  return `Van ${van} de ${cupo}${f > 0 ? ` · faltan ${f}` : " · ¡completos!"}`;
+}
