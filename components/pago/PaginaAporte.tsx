@@ -53,7 +53,7 @@ function Cargando() {
 
 function LinkNoEncontrado() {
   return (
-    <div className="px-5 pt-16">
+    <div className="mx-auto max-w-md px-5 pt-16">
       <Aviso tono="error">
         Este link ya no está disponible. Pedile al organizador que te comparta uno nuevo.
       </Aviso>
