@@ -22,7 +22,7 @@ export function FormResena({
   if (existente || (state && "exito" in state)) {
     const p = existente?.puntaje ?? puntaje;
     return (
-      <Card className="mx-5 mb-6 gap-2 px-5 py-4">
+      <Card className="mx-[22px] mb-6 gap-2 px-4 py-4">
         <h2 className="text-[17px] font-bold">Tu reseña</h2>
         <RatingStars puntaje={p} />
         {existente?.comentario && <p className="text-[15px] text-neutral-800">{existente.comentario}</p>}
@@ -31,7 +31,7 @@ export function FormResena({
   }
 
   return (
-    <Card className="mx-5 mb-6 gap-3 px-5 py-4">
+    <Card className="mx-[22px] mb-6 gap-3 px-4 py-4">
       <h2 className="text-[17px] font-bold">¿Qué tal la cancha?</h2>
       <form action={formAction} onSubmit={enviarSinReiniciar(formAction)} className="flex flex-col gap-3">
         <input type="hidden" name="puntaje" value={puntaje} />

@@ -33,7 +33,7 @@ export async function PartidoDeReserva({
     if (!activa) return null;
     const { data: equipos } = await supabase.from("equipos").select("id, nombre").order("nombre");
     return (
-      <Card className="mx-5 mb-6 gap-3 px-5 py-4">
+      <Card className="mx-[22px] mb-6 gap-3 px-4 py-4">
         <h2 className="text-[17px] font-bold">¿Juegan con un equipo?</h2>
         {(equipos ?? []).length === 0 ? (
           <p className="text-[15px] text-neutral-800">
@@ -59,7 +59,7 @@ export async function PartidoDeReserva({
   const etiqueta = (va: boolean | null) => (va === true ? "Va" : va === false ? "No va" : "Sin responder");
 
   return (
-    <Card className="mx-5 mb-6 gap-3 px-5 py-4">
+    <Card className="mx-[22px] mb-6 gap-3 px-4 py-4">
       <div>
         <h2 className="text-[17px] font-bold">{equipo?.nombre ?? "Equipo"}</h2>
         <p className="text-[15px] text-neutral-800">{resumenAsistencia(partido.cupo, van, jugado)}</p>
