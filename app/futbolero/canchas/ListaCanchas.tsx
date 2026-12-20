@@ -10,7 +10,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import type { AmenidadKey } from "@/lib/amenidades";
 import { ETIQUETA_FRANJA, type Franja } from "@/lib/franjas";
 import { PROVINCIAS } from "@/lib/localidad";
-import { formatearDiaCorto } from "@/lib/formato";
+import { formatearDiaCorto, primeraMayuscula } from "@/lib/formato";
 import { cantonesDisponibles, filtrarCanchas, type CanchaFiltrable } from "@/lib/filtrosCanchas";
 
 type Cancha = CanchaFiltrable & { fotoUrl: string | null };
@@ -26,7 +26,6 @@ const CHIPS: { key: AmenidadKey; label: string }[] = [
 // significados distintos. Los días van con mayúscula ("Hoy", "Mañana") y
 // las franjas dicen "En la ...".
 const CHIP_FRANJA: Record<Franja, string> = { manana: "En la mañana", tarde: "En la tarde", noche: "En la noche" };
-const primeraMayuscula = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
 
 const CLASE_SELECT = "h-10 min-w-0 flex-1 rounded-full border border-border bg-background px-3 text-[15px]";
 

@@ -112,3 +112,11 @@ describe("iniciales", () => {
     expect(iniciales("  Julián   Garro  ")).toBe("JG");
   });
 });
+
+describe("primeraMayuscula", () => {
+  test("pone en mayúscula solo la primera letra", async () => {
+    const { primeraMayuscula } = await import("./formato");
+    expect(primeraMayuscula("hoy")).toBe("Hoy");
+    expect(primeraMayuscula("sáb 19 dic")).toBe("Sáb 19 dic");
+  });
+});

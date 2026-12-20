@@ -111,3 +111,8 @@ function sumarUnDiaISO(fechaISO: string): string {
   fecha.setUTCDate(fecha.getUTCDate() + 1);
   return new Intl.DateTimeFormat("en-CA", { timeZone: ZONA_CR }).format(fecha);
 }
+
+/** "hoy" → "Hoy", para títulos de sección hechos con formatearDiaCorto. */
+export function primeraMayuscula(texto: string): string {
+  return texto.charAt(0).toUpperCase() + texto.slice(1);
+}

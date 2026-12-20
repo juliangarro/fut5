@@ -4,7 +4,7 @@ import { createClient } from "@/lib/supabase/server";
 import { vencerReservasAlVuelo } from "@/lib/vencerAlVuelo";
 import { agruparPorFecha, cargarAgenda } from "@/lib/admin/agenda";
 import { hoyCR, sumarDiasCR } from "@/lib/fecha";
-import { formatearColones, formatearDiaCorto, formatearRangoHoras } from "@/lib/formato";
+import { formatearColones, formatearDiaCorto, formatearRangoHoras, primeraMayuscula } from "@/lib/formato";
 import { EstadoReservaBadge } from "@/components/shared/EstadoReservaBadge";
 import { EmptyState } from "@/components/shared/EmptyState";
 import { Aviso } from "@/components/shared/Aviso";
@@ -52,31 +52,39 @@ export default async function AgendaPage({
       {creada === "1" && <Aviso tono="exito">Reserva agregada. El horario ya no está disponible en la app.</Aviso>}
       {cancelada === "1" && <Aviso tono="exito">Reserva cancelada. El horario vuelve a estar libre en la app.</Aviso>}
 
-      <nav className="flex flex-wrap gap-2 text-[15px]" aria-label="Filtros de agenda">
-        {(Object.keys(RANGOS) as (keyof typeof RANGOS)[]).map((r) => (
-          <Link
-            key={r}
-            href={enlace(r, cancha)}
-            className={`rounded-full border px-3 py-1.5 ${r === rango ? "border-brand bg-terracota-100 font-bold" : "border-border"}`}
-          >
-            {RANGOS[r].texto}
-          </Link>
-        ))}
+      <nav className="flex flex-col gap-2 text-[15px]" aria-label="Filtros de agenda">
+        <div className="flex flex-wrap gap-2">
+          {(Object.keys(RANGOS) as (keyof typeof RANGOS)[]).map((r) => (
+            <Link
+              key={r}
+              href={enlace(r, cancha)}
+              aria-current={r === rango ? "page" : undefined}
+              className={`rounded-full border px-3 py-1.5 ${r === rango ? "border-brand bg-terracota-100 font-bold" : "border-border"}`}
+            >
+              {RANGOS[r].texto}
+            </Link>
+          ))}
+        </div>
         {(canchas ?? []).length > 1 && (
-          <>
-            <Link href={enlace(rango)} className={`rounded-full border px-3 py-1.5 ${!cancha ? "border-brand font-bold" : "border-border"}`}>
-              Todas
+          <div className="flex flex-wrap gap-2">
+            <Link
+              href={enlace(rango)}
+              aria-current={!cancha ? "page" : undefined}
+              className={`rounded-full border px-3 py-1.5 ${!cancha ? "border-brand bg-terracota-100 font-bold" : "border-border"}`}
+            >
+              Todas las canchas
             </Link>
             {(canchas ?? []).map((c) => (
               <Link
                 key={c.id}
                 href={enlace(rango, c.id)}
-                className={`rounded-full border px-3 py-1.5 ${cancha === c.id ? "border-brand font-bold" : "border-border"}`}
+                aria-current={cancha === c.id ? "page" : undefined}
+                className={`rounded-full border px-3 py-1.5 ${cancha === c.id ? "border-brand bg-terracota-100 font-bold" : "border-border"}`}
               >
                 {c.nombre}
               </Link>
             ))}
-          </>
+          </div>
         )}
       </nav>
 
@@ -85,7 +93,7 @@ export default async function AgendaPage({
       ) : (
         grupos.map((g) => (
           <section key={g.fecha} className="flex flex-col gap-2">
-            <h2 className="text-[17px] font-bold">{formatearDiaCorto(g.fecha, hoy)}</h2>
+            <h2 className="text-[17px] font-bold">{primeraMayuscula(formatearDiaCorto(g.fecha, hoy))}</h2>
             <ul className="flex flex-col divide-y divide-border overflow-hidden rounded-card bg-card">
               {g.filas.map((f) => (
                 <li key={f.reservaId} className="flex flex-wrap items-center justify-between gap-2 px-4 py-3">
