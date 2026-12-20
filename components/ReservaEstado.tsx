@@ -17,6 +17,7 @@ import { cn } from "@/lib/utils";
 import { formatearColones, formatearFechaLarga, formatearHoraDeTimestamp, formatearRangoHoras } from "@/lib/formato";
 import { yaEmpezoCR } from "@/lib/fecha";
 import type { EstadoAporte, EstadoReserva, ModoCobro } from "@/lib/types/database";
+import { formatearTelefono } from "@/lib/telefono";
 
 type ReservaVista = {
   id: string;
@@ -87,6 +88,15 @@ export function ReservaEstado({
 }) {
   const router = useRouter();
   const [reserva, setReserva] = useState(reservaInicial);
+  // Tras un router.refresh() (por ejemplo al generar el link de cobro grupal)
+  // llegan props nuevas: hay que tomarlas, porque Realtime no siempre avisa
+  // y la pantalla se quedaba en el formulario hasta recargar.
+  const firmaInicial = JSON.stringify(reservaInicial);
+  const [firmaPrevia, setFirmaPrevia] = useState(firmaInicial);
+  if (firmaInicial !== firmaPrevia) {
+    setFirmaPrevia(firmaInicial);
+    setReserva(reservaInicial);
+  }
   const [pending, startTransition] = useTransition();
   const [dialogoAbierto, setDialogoAbierto] = useState(false);
 
@@ -176,7 +186,7 @@ export function ReservaEstado({
         )}
 
         {paso >= 0 && (
-          <ol className="mt-1 flex items-center gap-1.5">
+          <ol className="mt-1 flex items-center gap-1.5 px-5">
             {PASOS_TIMELINE.map((etiqueta, i) => {
               const completado = i < paso;
               const esActual = i === paso;
@@ -265,7 +275,7 @@ export function ReservaEstado({
           <Card className="gap-4 px-4 py-4">
             <p className="text-[15px]">
               Transferí <strong>{formatearColones(reserva.monto)}</strong> por SINPE Móvil al número{" "}
-              <strong>{cancha.numero_sinpe}</strong> y subí el comprobante acá.
+              <strong>{formatearTelefono(cancha.numero_sinpe)}</strong> y subí el comprobante acá.
             </p>
             <ComprobanteUploader reservaId={reserva.id} />
           </Card>

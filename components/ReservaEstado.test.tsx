@@ -72,6 +72,27 @@ beforeEach(() => {
 });
 
 describe("ReservaEstado", () => {
+  test("toma los datos nuevos del servidor después de un refresh (link de cobro grupal)", () => {
+    const props = {
+      comprobanteUrl: null,
+      cancha: { nombre: "Cancha Test", numero_sinpe: "88888888", foto: null },
+      slot: { fecha: "2099-09-20", hora_inicio: "18:00:00", hora_fin: "19:00:00" },
+      onCancelar: vi.fn(),
+      aportesIniciales: [],
+      origenSitio: "https://example.com",
+      cobroGrupalHabilitado: true,
+    };
+    const { rerender } = render(<ReservaEstado reservaInicial={reservaBase()} {...props} />);
+    expect(screen.queryByText(/example.com\/pago\/tok-1/)).not.toBeInTheDocument();
+    rerender(
+      <ReservaEstado
+        reservaInicial={reservaBase({ modo_cobro: "grupal", token_cobro: "tok-1", cantidad_aportes: 3 })}
+        {...props}
+      />
+    );
+    expect(screen.getByText(/example.com\/pago\/tok-1/)).toBeInTheDocument();
+  });
+
   test("una reserva rechazada ofrece elegir otro horario en la misma cancha", () => {
     renderReservaEstado({
       reservaInicial: reservaBase({ estado: "rechazada", motivo_rechazo: "El monto no se ve" }),

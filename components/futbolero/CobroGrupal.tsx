@@ -96,7 +96,7 @@ function FormularioIniciar({ reservaId, montoTotal }: { reservaId: string; monto
       {error && <Aviso tono="error">{error}</Aviso>}
       <div className="flex gap-2">
         <Button type="button" variant="ghost" onClick={() => setAbierto(false)} disabled={cargando}>
-          Cancelar
+          Ahora no
         </Button>
         <Button type="button" className="flex-1" onClick={iniciar} disabled={cargando}>
           {cargando ? "Generando…" : "Generar link"}

@@ -7,6 +7,7 @@ import { FondoDetalleCancha } from "@/components/shared/FondoDetalleCancha";
 import { Aviso } from "@/components/shared/Aviso";
 import { SubirComprobante } from "./SubirComprobante";
 import { formatearColones, formatearHoraDeTimestamp } from "@/lib/formato";
+import { formatearTelefono } from "@/lib/telefono";
 
 // Solo lectura — nunca crea la Reserva acá (ver actions.ts del resumen de
 // pago). Si no existe todavía, es porque no se pasó por esa pantalla.
@@ -82,7 +83,7 @@ export default async function SubirComprobantePage({
             <>
               <div className="flex flex-col gap-2 rounded-card bg-terracota-100 px-[18px] py-4">
                 <p className="kicker text-terracota-800">Número SINPE</p>
-                <span className="text-[26px] font-bold text-terracota-900">{cancha.numero_sinpe}</span>
+                <span className="text-[26px] font-bold text-terracota-900">{formatearTelefono(cancha.numero_sinpe)}</span>
               </div>
               <div className="flex items-center justify-between">
                 <span className="text-[16px]">Monto a transferir</span>
