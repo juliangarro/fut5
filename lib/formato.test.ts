@@ -52,6 +52,18 @@ describe("formatearDiaCorto", () => {
   test("una fecha más lejana muestra día corto y número", () => {
     expect(formatearDiaCorto("2026-09-25", "2026-09-18")).toBe("vie 25");
   });
+
+  test("una fecha pasada lleva el mes para que se entienda de cuándo es", () => {
+    expect(formatearDiaCorto("2026-11-28", "2026-12-20")).toBe("sáb 28 nov");
+  });
+
+  test("una fecha a más de dos semanas lleva el mes", () => {
+    expect(formatearDiaCorto("2027-01-08", "2026-12-20")).toBe("vie 8 ene 2027");
+  });
+
+  test("dentro de las próximas dos semanas queda corta", () => {
+    expect(formatearDiaCorto("2026-12-31", "2026-12-20")).toBe("jue 31");
+  });
 });
 
 describe("formatearHora / formatearRangoHoras", () => {

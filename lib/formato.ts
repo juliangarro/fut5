@@ -47,14 +47,24 @@ export function formatearDiaCorto(fechaISO: string, hoyISO: string): string {
   if (fechaISO === manianaISO) return "mañana";
 
   const d = new Date(`${fechaISO}T12:00:00`);
+  // Fechas pasadas o a más de 13 días: sin el mes, "sáb 28" no dice de
+  // cuándo es (historial de clientes, "Cliente desde"). Otro año: con año.
+  const dias = Math.round((Date.parse(`${fechaISO}T12:00:00Z`) - Date.parse(`${hoyISO}T12:00:00Z`)) / 86_400_000);
+  const conMes = dias < 0 || dias > 13;
+  const conAnio = fechaISO.slice(0, 4) !== hoyISO.slice(0, 4);
   const partes = new Intl.DateTimeFormat("es-CR", {
     timeZone: ZONA_CR,
     weekday: "short",
     day: "numeric",
+    month: "short",
+    year: "numeric",
   }).formatToParts(d);
-  const dia = (partes.find((p) => p.type === "weekday")?.value ?? "").replace(".", "");
-  const numero = partes.find((p) => p.type === "day")?.value ?? "";
-  return `${dia} ${numero}`;
+  const valor = (tipo: Intl.DateTimeFormatPartTypes) =>
+    (partes.find((p) => p.type === tipo)?.value ?? "").replace(".", "");
+  let texto = `${valor("weekday")} ${valor("day")}`;
+  if (conMes || conAnio) texto += ` ${valor("month")}`;
+  if (conAnio) texto += ` ${valor("year")}`;
+  return texto;
 }
 
 /** "18:00" a partir de "18:00:00" o "18:00". */
