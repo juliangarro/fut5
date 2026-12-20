@@ -36,7 +36,8 @@ jobs:
       - uses: supabase/setup-cli@v1
         with:
           version: latest
-      - run: supabase start
+      # A veces un puerto del runner queda ocupado al primer intento.
+      - run: supabase start || (supabase stop --no-backup && sleep 5 && supabase start)
       - run: npx playwright install --with-deps chromium
       - name: Comparar o regenerar capturas
         run: npm run test:visual -- ${{ (github.event_name == 'push' || inputs.actualizar) && '--update-snapshots' || '' }}
