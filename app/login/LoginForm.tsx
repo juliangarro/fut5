@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useActionState } from "react";
 import { useSearchParams } from "next/navigation";
 import { login } from "./actions";
+import { enviarSinReiniciar } from "@/lib/forms/enviarSinReiniciar";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
@@ -27,7 +28,7 @@ export function LoginForm() {
 
       {errorUrl === "link_invalido" && <Aviso tono="atencion">Ese enlace ya no es válido o expiró.</Aviso>}
 
-      <form action={formAction} className="flex flex-col gap-5">
+      <form action={formAction} onSubmit={enviarSinReiniciar(formAction)} className="flex flex-col gap-5">
         <input type="hidden" name="next" value={next} />
         <div className="flex flex-col gap-1.5">
           <Label htmlFor="email" className="text-[14px]">
