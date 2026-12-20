@@ -4,8 +4,9 @@ import { destinoSeguro } from "./destinoSeguro";
 describe("destinoSeguro", () => {
   test("respeta rutas internas", () => {
     expect(destinoSeguro("/futbolero/reservas", "futbolero")).toBe("/futbolero/reservas");
+    expect(destinoSeguro("/futbolero/canchas?dia=2#x", "futbolero")).toBe("/futbolero/canchas?dia=2#x");
   });
-  test.each(["//evil.com", "/\\evil.com", "https://evil.com", ""])("rechaza %s y usa el panel del rol", (next) => {
+  test.each(["//evil.com", "/\\evil.com", "https://evil.com", "", "/\t/evil.com", "/\n/evil.com", "/\r//evil.com"])("rechaza %s y usa el panel del rol", (next) => {
     expect(destinoSeguro(next, "admin_cancha")).toBe("/admin");
     expect(destinoSeguro(next, "futbolero")).toBe("/futbolero");
   });
