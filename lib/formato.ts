@@ -116,3 +116,8 @@ function sumarUnDiaISO(fechaISO: string): string {
 export function primeraMayuscula(texto: string): string {
   return texto.charAt(0).toUpperCase() + texto.slice(1);
 }
+
+/** Puntaje promedio con coma decimal, como se escribe en Costa Rica: 4.5 → "4,5". */
+export function formatearPuntaje(puntaje: number): string {
+  return puntaje.toFixed(1).replace(".", ",");
+}

@@ -120,3 +120,11 @@ describe("primeraMayuscula", () => {
     expect(primeraMayuscula("sáb 19 dic")).toBe("Sáb 19 dic");
   });
 });
+
+describe("formatearPuntaje", () => {
+  test("usa coma decimal y un decimal", async () => {
+    const { formatearPuntaje } = await import("./formato");
+    expect(formatearPuntaje(4.5)).toBe("4,5");
+    expect(formatearPuntaje(4)).toBe("4,0");
+  });
+});

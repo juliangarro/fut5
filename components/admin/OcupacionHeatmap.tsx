@@ -77,7 +77,7 @@ export function OcupacionHeatmap({
       <div className="overflow-x-auto">
         <div
           className="grid w-full gap-[5px]"
-          style={{ gridTemplateColumns: `auto repeat(${horas.length}, 1fr)` }}
+          style={{ gridTemplateColumns: `auto repeat(${horas.length}, minmax(0, 1fr))` }}
         >
           <div />
           {horas.map((h) => (
@@ -96,7 +96,7 @@ export function OcupacionHeatmap({
                     key={h}
                     title={`${DIAS_CORTOS[i]} ${h}:00 — ${cantidad} reserva${cantidad === 1 ? "" : "s"}`}
                     aria-label={`${diaLargo(diaJs)} ${h}:00: ${cantidad} reserva${cantidad === 1 ? "" : "s"}`}
-                    className={cn("h-[30px] rounded-celda", PASOS[paso], paso === 0 && "ring-1 ring-border")}
+                    className={cn("h-[30px] rounded-celda", PASOS[paso], paso === 0 && "ring-1 ring-inset ring-border")}
                   />
                 );
               })}

@@ -10,7 +10,7 @@ import { IngresosTrend } from "@/components/admin/IngresosTrend";
 import { Aviso } from "@/components/shared/Aviso";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { formatearColones } from "@/lib/formato";
+import { formatearColones, formatearPuntaje } from "@/lib/formato";
 import { cn } from "@/lib/utils";
 
 const ETIQUETAS_PERIODO: Record<PeriodoKey, string> = {
@@ -106,7 +106,7 @@ export default async function InsightsPage({
         />
         <StatCard
           label="Rating promedio"
-          value={datos.ratingPromedio !== null ? datos.ratingPromedio.toFixed(1) : "—"}
+          value={datos.ratingPromedio !== null ? formatearPuntaje(datos.ratingPromedio) : "—"}
           detalle={datos.totalCalificaciones > 0 ? `${datos.totalCalificaciones} ${datos.totalCalificaciones === 1 ? "calificación" : "calificaciones"}` : undefined}
         />
       </div>
@@ -157,7 +157,7 @@ export default async function InsightsPage({
           <p className="text-sm text-muted-foreground">
             Horario más rentable, comparación anónima con el promedio de la plataforma, alertas
             proactivas (comprobantes demorados, caídas de ocupación) y predicción simple de demanda —
-            disponible en el tier Pro.
+            disponible en el plan Pro.
           </p>
         </Card>
       )}

@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/shared/EmptyState";
 import { FotoCancha } from "@/components/shared/FotoCancha";
 import { StatCard } from "@/components/shared/StatCard";
-import { formatearColones, formatearDiaCorto, formatearFechaLarga, formatearHora } from "@/lib/formato";
+import { formatearColones, formatearDiaCorto, formatearFechaLarga, formatearHora, formatearPuntaje } from "@/lib/formato";
 import { hoyCR } from "@/lib/fecha";
 
 export default async function AdminDashboard() {
@@ -117,7 +117,7 @@ export default async function AdminDashboard() {
         <StatCard label="Ocupación (7 días)" value={`${datos.ocupacionSemana.toFixed(0)}%`} />
         <StatCard
           label="Rating"
-          value={datos.rating !== null ? datos.rating.toFixed(1) : "—"}
+          value={datos.rating !== null ? formatearPuntaje(datos.rating) : "—"}
           detalle={datos.totalCalificaciones > 0 ? `${datos.totalCalificaciones} ${datos.totalCalificaciones === 1 ? "calificación" : "calificaciones"}` : undefined}
         />
       </div>
@@ -151,7 +151,7 @@ export default async function AdminDashboard() {
                     <div className="flex min-w-[10rem] flex-1 flex-col gap-0.5">
                       <p className="text-[17px] font-bold">{cancha.nombre}</p>
                       <p className="text-sm text-muted-foreground">
-                        {cancha.rating_promedio > 0 ? `★ ${cancha.rating_promedio.toFixed(1)}` : "Sin reseñas"} · {horarios} horario{horarios === 1 ? "" : "s"} esta semana
+                        {cancha.rating_promedio > 0 ? `★ ${formatearPuntaje(cancha.rating_promedio)}` : "Sin reseñas"} · {horarios} horario{horarios === 1 ? "" : "s"} esta semana
                       </p>
                     </div>
                     <div className="flex gap-2">

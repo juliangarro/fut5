@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { Star } from "lucide-react";
 import { FotoCancha } from "@/components/shared/FotoCancha";
-import { formatearColones } from "@/lib/formato";
+import { formatearColones, formatearPuntaje } from "@/lib/formato";
 
 export function CanchaCard({
   id,
@@ -30,7 +30,7 @@ export function CanchaCard({
           {ratingPromedio > 0 ? (
             <>
               <Star className="size-3 shrink-0 fill-brand stroke-brand" />
-              <span>{ratingPromedio.toFixed(1)}</span>
+              <span>{formatearPuntaje(ratingPromedio)}</span>
             </>
           ) : (
             <span>Nueva</span>
