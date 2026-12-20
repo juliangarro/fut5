@@ -229,8 +229,8 @@ export function PaginaAporte({ token }: { token: string }) {
   if (resumen === "error") return <LinkNoEncontrado />;
   if (resumen.reserva.estado !== "creada") {
     return (
-      <div className="px-5 pt-16">
-        <Aviso tono="info">Esta reserva ya se resolvió — no hace falta pagar por acá.</Aviso>
+      <div className="mx-auto max-w-md px-5 pt-16">
+        <Aviso tono="info">{mensajeReservaCerrada(resumen.reserva.estado)}</Aviso>
       </div>
     );
   }
@@ -299,4 +299,12 @@ export function PaginaAporte({ token }: { token: string }) {
       </Aviso>
     </div>
   );
+}
+
+// Qué decirle a quien abre el link cuando ya no hay nada que pagar.
+export function mensajeReservaCerrada(estado: string): string {
+  if (estado === "cancelada") return "Este partido se canceló, así que no hace falta pagar.";
+  if (estado === "expirada" || estado === "rechazada") return "Esta reserva ya no está activa, así que no hace falta pagar.";
+  if (estado === "pendiente_validacion") return "Quien organiza ya mandó el pago completo, así que no hace falta pagar por acá.";
+  return "Esta reserva ya está pagada, así que no hace falta pagar por acá.";
 }

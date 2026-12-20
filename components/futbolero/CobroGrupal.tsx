@@ -240,7 +240,7 @@ export function CobroGrupal({
 
       {aportes.length > 0 && (
         <div className="flex flex-col gap-2">
-          <p className="text-[14px] font-bold">Quiénes han pagado ({aportes.length})</p>
+          <p className="text-[14px] font-bold">Quiénes se sumaron ({aportes.length})</p>
           <ul className="flex flex-col gap-2">
             {aportes.map((aporte) => (
               <li
