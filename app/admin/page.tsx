@@ -148,10 +148,10 @@ export default async function AdminDashboard() {
                 return (
                   <li key={cancha.id} className="flex flex-wrap items-center gap-3 rounded-fila bg-background px-4 py-3.5">
                     <FotoCancha url={fotoUrl} alt={cancha.nombre} className="h-14 w-[72px] shrink-0 rounded-thumb" />
-                    <div className="flex flex-1 flex-col gap-0.5">
+                    <div className="flex min-w-[10rem] flex-1 flex-col gap-0.5">
                       <p className="text-[17px] font-bold">{cancha.nombre}</p>
                       <p className="text-sm text-muted-foreground">
-                        ★ {cancha.rating_promedio.toFixed(1)} · {horarios} horario{horarios === 1 ? "" : "s"} esta semana
+                        {cancha.rating_promedio > 0 ? `★ ${cancha.rating_promedio.toFixed(1)}` : "Sin reseñas"} · {horarios} horario{horarios === 1 ? "" : "s"} esta semana
                       </p>
                     </div>
                     <div className="flex gap-2">

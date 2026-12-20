@@ -42,10 +42,26 @@ export function AccionesSlot({ canchaId, slotId, estado, precio }: { canchaId: s
           step={500}
           value={nuevoPrecio}
           onChange={(e) => setNuevoPrecio(e.target.value)}
+          onKeyDown={(e) => {
+            if (e.key === "Escape") setEditando(false);
+          }}
+          autoFocus
           className="h-9 w-28"
         />
         <Button type="submit" size="sm" disabled={pending}>
           Guardar
+        </Button>
+        <Button
+          type="button"
+          variant="ghost"
+          size="sm"
+          disabled={pending}
+          onClick={() => {
+            setNuevoPrecio(String(precio));
+            setEditando(false);
+          }}
+        >
+          Cancelar
         </Button>
       </form>
     );

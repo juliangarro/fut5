@@ -96,15 +96,17 @@ export default async function NuevoSlotPage({
         )}
         {(slots ?? []).map((slot) => (
           <li key={slot.id}>
-            <Card className="flex-row flex-wrap items-center justify-between gap-2 px-4 py-3">
-              <span className="text-[15px]">
-                {formatearDiaCorto(slot.fecha, hoy)} · {formatearRangoHoras(slot.hora_inicio, slot.hora_fin)} ·{" "}
-                {formatearColones(slot.precio)}
-              </span>
-              <div className="flex items-center gap-2">
-                <AccionesSlot canchaId={canchaId} slotId={slot.id} estado={slot.estado} precio={slot.precio} />
-                <Badge variant={slot.estado === "disponible" ? "outline" : "secondary"}>{slot.estado}</Badge>
+            <Card className="gap-2 px-4 py-3">
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-[15px]">
+                  {formatearDiaCorto(slot.fecha, hoy)} · {formatearRangoHoras(slot.hora_inicio, slot.hora_fin)} ·{" "}
+                  {formatearColones(slot.precio)}
+                </span>
+                <Badge className="shrink-0" variant={slot.estado === "disponible" ? "outline" : "secondary"}>
+                  {slot.estado}
+                </Badge>
               </div>
+              <AccionesSlot canchaId={canchaId} slotId={slot.id} estado={slot.estado} precio={slot.precio} />
             </Card>
           </li>
         ))}
