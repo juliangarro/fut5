@@ -11,55 +11,55 @@ Regla fija (DECISIÓN abierta, no se cambia): comprobante sin revisar vence a lo
 ## A. Visitante sin sesión
 - [ ] A1 `/` inicio: textos, botones Entrar y Crear cuenta llevan a su página. Móvil y escritorio.
 - [ ] A2 `/login`: campos vacíos (validación nativa), contraseña mala → error genérico y **el correo se mantiene**, `?next=//evil.com` no redirige afuera, enlace a recuperar y a registro.
-- [ ] A3 `/register`: sin casilla de términos no deja crear, contraseña < 8, correo repetido, enlaces a términos y privacidad abren, rol jugador/dueño, tras un error no se borran los campos.
-- [ ] A4 `/recuperar`: correo inválido, correo válido → mensaje neutro (no revela si existe).
-- [ ] A5 `/legal/terminos` y `/legal/privacidad`: cargan, marcados como BORRADOR, volver.
-- [ ] A6 Rutas protegidas sin sesión (`/admin`, `/admin/*`, `/futbolero`, `/futbolero/*`, `/auth/set-password`): mandan a login y vuelven al destino tras entrar.
-- [ ] A7 `/pago/<token inválido>` y `/futbolero/unirse/<token inválido>`: mensaje claro, sin error 500.
-- [ ] A8 Ruta inexistente: 404 propio en español.
-- [ ] A9 APIs sin sesión: `/api/reservas/*`, `/api/aportes/*`, `/api/insights/exportar`, `/api/push/suscripcion` → 401/403, sin datos. Cron sin `CRON_SECRET` → 401.
+- [-] A3 (no se crea una cuenta nueva: exige escribir una contraseña, que el agente no escribe; validaciones cubiertas por tests) `/register`: sin casilla de términos no deja crear, contraseña < 8, correo repetido, enlaces a términos y privacidad abren, rol jugador/dueño, tras un error no se borran los campos.
+- [x] A4 `/recuperar`: correo inválido, correo válido → mensaje neutro (no revela si existe).
+- [x] A5 `/legal/terminos` y `/legal/privacidad`: cargan, marcados como BORRADOR, volver.
+- [x] A6 Rutas protegidas sin sesión (`/admin`, `/admin/*`, `/futbolero`, `/futbolero/*`, `/auth/set-password`): mandan a login y vuelven al destino tras entrar.
+- [x] A7 `/pago/<token inválido>` y `/futbolero/unirse/<token inválido>`: mensaje claro, sin error 500.
+- [x] A8 Ruta inexistente: 404 propio en español.
+- [x] A9 APIs sin sesión: `/api/reservas/*`, `/api/aportes/*`, `/api/insights/exportar`, `/api/push/suscripcion` → 401/403, sin datos. Cron sin `CRON_SECRET` → 401.
 - [ ] A10 Manifest e ícono: `/manifest.webmanifest` válido, ícono de Apple.
 
 ## B. Jugador (Ana, Beto, Caro)
 Inicio y navegación
 - [ ] B1 `/futbolero`: inicio con próximos partidos, accesos, barra inferior; cada pestaña abre; volver y recargar no rompen.
 Canchas y filtros (S4)
-- [ ] B2 `/futbolero/canchas`: lista, estado vacío con filtros sin resultado, provincia, cantón, día con horario libre, franja, características; quitar filtros.
-- [ ] B3 Detalle de cancha: fotos/ubicación, precio con formato ₡15.000, reseñas ("1 calificación" en singular), horarios por día, sin horarios pasados, abre en el primer día con lugar.
+- [x] B2 `/futbolero/canchas`: lista, estado vacío con filtros sin resultado, provincia, cantón, día con horario libre, franja, características; quitar filtros.
+- [x] B3 Detalle de cancha: fotos/ubicación, precio con formato ₡15.000, reseñas ("1 calificación" en singular), horarios por día, sin horarios pasados, abre en el primer día con lugar.
 Reserva y pago (S5, SINPE)
-- [ ] B4 Reservar un horario libre: resumen, aviso "antes de las HH:MM", monto correcto.
-- [ ] B5 Comprobante: sin archivo, archivo no imagen/PDF, archivo grande, archivo válido → estado "en revisión" y se ve el plazo.
-- [ ] B6 Doble reserva: Beto intenta el mismo horario que Ana ya tomó → no se puede.
-- [ ] B7 Vencimiento: reserva `creada` sin comprobante pasa su `expira_at` → al recargar el horario vuelve a estar libre y la reserva figura vencida. [db para adelantar el reloj]
+- [x] B4 Reservar un horario libre: resumen, aviso "antes de las HH:MM", monto correcto.
+- [x] B5 Comprobante: sin archivo, archivo no imagen/PDF, archivo grande, archivo válido → estado "en revisión" y se ve el plazo.
+- [x] B6 [db+UI] Doble reserva: Beto intenta el mismo horario que Ana ya tomó → no se puede.
+- [x] B7 Vencimiento: reserva `creada` sin comprobante pasa su `expira_at` → al recargar el horario vuelve a estar libre y la reserva figura vencida. [db para adelantar el reloj]
 - [ ] B8 Cancelar reserva propia (si la UI lo permite) y efectos en el horario.
-- [ ] B9 `/futbolero/reservas`: próximas/pasadas, estados con texto correcto ("Partido jugado" en pasadas), detalle.
+- [x] B9 `/futbolero/reservas`: próximas/pasadas, estados con texto correcto ("Partido jugado" en pasadas), detalle.
 - [ ] B10 Reserva confirmada y rechazada (motivo visible) vistas por el jugador, en vivo o al recargar.
 - [ ] B11 Cobro grupal / enlace de pago si está activo: generar, abrir `/pago/<token>` como visitante, aportar.
 Reseñas (S6)
-- [ ] B12 Partido jugado: 1–5 estrellas, comentario largo, caracteres especiales; aparece en la cancha con nombre de pila. Partido futuro: sin formulario. No deja reseñar dos veces.
+- [x] B12 Partido jugado: 1–5 estrellas, comentario largo, caracteres especiales; aparece en la cancha con nombre de pila. Partido futuro: sin formulario. No deja reseñar dos veces.
 Perfil (S3)
-- [ ] B13 `/futbolero/perfil`: nombre, teléfono (validación), posición, privacidad; recargar y queda. Foto: subir, ver en avatar, archivo inválido.
+- [x] B13 `/futbolero/perfil`: nombre, teléfono (validación), posición, privacidad; recargar y queda. Foto: subir, ver en avatar, archivo inválido.
 Amigos (S12)
-- [ ] B14 Buscar "ramirez" sin tilde → Beto. Sin resultados. Enviar solicitud, aceptar, rechazar, eliminar.
-- [ ] B15 Perfil de otro jugador: privado → sin detalle para no amigos; amigo → completo.
+- [x] B14 Buscar "ramirez" sin tilde → Beto. Sin resultados. Enviar solicitud, aceptar, rechazar, eliminar.
+- [x] B15 Perfil de otro jugador: privado → sin detalle para no amigos; amigo → completo.
 Equipos (S13, S14)
-- [ ] B16 Crear equipo (nombre vacío, largo), editar, imagen.
-- [ ] B17 Enlace de invitación: copiar, WhatsApp (wa.me con texto), abrir como otro jugador, unirse, ya miembro, renovar enlace invalida el viejo.
-- [ ] B18 Asociar reserva futura a un equipo; integrantes marcan Voy / No voy; contador "Van X de 10 · faltan Y".
+- [x] B16 Crear equipo (nombre vacío, largo), editar, imagen.
+- [x] B17 Enlace de invitación: copiar, WhatsApp (wa.me con texto), abrir como otro jugador, unirse, ya miembro, renovar enlace invalida el viejo.
+- [x] B18 Asociar reserva futura a un equipo; integrantes marcan Voy / No voy; contador "Van X de 10 · faltan Y".
 Avisos (S11)
 - [ ] B19 `/futbolero/avisos`: comprobante confirmado/rechazado llega; contador de la barra baja al abrir; estado vacío.
 - [-] B20 Push real en iPhone: no probable desde la nube.
 Permisos
-- [ ] B21 Jugador abre `/admin/*` → no entra. Abre reserva/equipo ajeno por URL → sin datos.
+- [x] B21 Jugador abre `/admin/*` → no entra. Abre reserva/equipo ajeno por URL → sin datos.
 
 ## C. Dueño (Daniel)
-- [ ] C1 `/admin` panel: ingresos, próximos partidos con día, sin horarios pasados; navegación.
+- [x] C1 `/admin` panel: ingresos, próximos partidos con día, sin horarios pasados; navegación.
 - [ ] C2 Canchas: lista, crear nueva (validaciones: nombre, provincia/cantón, precio, SINPE), editar info, ubicación.
-- [ ] C3 Horario suelto: crear, superpuesto → error y no se crea, precio 15.000 aceptado, hora fin ≤ inicio rechazada, fecha pasada rechazada.
-- [ ] C4 Horario semanal: crear → publica 4 semanas sin duplicar; borrarlo → se van los libres y quedan los reservados.
-- [ ] C5 Bloquear y desbloquear un horario libre; cambiar precio y verlo como jugador.
-- [ ] C6 Validaciones `/admin/validaciones` y por cancha: ver comprobante, confirmar, rechazar con motivo; el jugador lo ve.
-- [ ] C7 Reservas `/admin/reservas`: agenda próximos/últimos 14 días, filtro por cancha, reserva manual (cliente externo) y cancelarla, aviso correcto tras cancelar.
+- [x] C3 Horario suelto: crear, superpuesto → error y no se crea, precio 15.000 aceptado, hora fin ≤ inicio rechazada, fecha pasada rechazada.
+- [x] C4 Horario semanal: crear → publica 4 semanas sin duplicar; borrarlo → se van los libres y quedan los reservados.
+- [x] C5 Bloquear y desbloquear un horario libre; cambiar precio y verlo como jugador.
+- [x] C6 Validaciones `/admin/validaciones` y por cancha: ver comprobante, confirmar, rechazar con motivo; el jugador lo ve.
+- [x] C7 Reservas `/admin/reservas`: agenda próximos/últimos 14 días, filtro por cancha, reserva manual (cliente externo) y cancelarla, aviso correcto tras cancelar.
 - [ ] C8 Asistencia: "No llegó" en pasadas; Clientes muestra ausencia; ficha de cliente; "Dejaron de venir".
 - [ ] C9 Mi negocio `/admin/perfil`: guardar, "sin verificar".
 - [ ] C10 Reseñas `/admin/resenas`: ve las de sus canchas.
@@ -84,3 +84,13 @@ Permisos
 ## Log de ejecución
 - 20 dic 18:38 A2: error genérico ok; **bug** el correo se borraba tras el error (el arreglo anterior no funcionaba con React 19). Arreglado en `bbb4167` (login y registro), con test. Falta verlo en pantalla.
 - 20 dic 19:02 Entrar sin contraseña a las cuentas de prueba: bloqueado por el modo automático hasta que Julián lo autorice.
+- 20 dic 19:30–21:00 Bloques A, B (Ana y Caro), C1/C3–C7 y D con evidencia en pantalla. ~28 bugs encontrados y arreglados en la rama (formularios que borraban lo escrito con React 19, chips y días cortados, barras de scroll, "1 pendientes", doble envío de "Ya pagué", paso final de la reserva, "faltan" en partidos jugados, avisos guardados como "mañana", acciones destructivas sin confirmación, textos con género, volver al lugar equivocado, botones aplastados, teléfono crudo, errores que no se borran, "★ 0.0", cambio de precio sin cancelar).
+- 20 dic 21:00 Migración 27 (endurecer según el asesor de Supabase) aplicada a staging antes de que la seguridad pasara a su propio hilo.
+- Regresión visual: `npm run test:visual` (3 anchos, base local). No corre en el contenedor de la nube (sin acceso a la red de Vercel/Supabase ni descarga de Chromium); crear las capturas base con `--update-snapshots` en la máquina de Julián o en CI.
+
+## Pendiente de decisión o fuera de alcance de la nube
+- Vencimiento de 30 min de comprobantes sin revisar (SPEC §5.9): decisión abierta, sin cambios.
+- Push en iPhone e instalar como app: no probable desde la nube.
+- Correo de recuperación: staging no tiene SMTP; se verificó solo el mensaje neutro.
+- Subidas de archivo: probadas una vez (comprobante y foto); no se repiten por indicación de Julián.
+- Protección de contraseñas filtradas de Supabase (ajuste del panel) y avisos de PostGIS: pasan al hilo de seguridad.
