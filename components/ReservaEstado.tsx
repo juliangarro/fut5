@@ -11,7 +11,7 @@ import { FotoCancha } from "@/components/shared/FotoCancha";
 import { ETIQUETA_ESTADO_RESERVA, TONO_ESTADO_RESERVA } from "@/components/shared/EstadoReservaBadge";
 import { ConfirmDialog } from "@/components/shared/ConfirmDialog";
 import { CobroGrupal } from "@/components/futbolero/CobroGrupal";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
 import { formatearColones, formatearFechaLarga, formatearHoraDeTimestamp, formatearRangoHoras } from "@/lib/formato";
@@ -78,7 +78,7 @@ export function ReservaEstado({
 }: {
   reservaInicial: ReservaVista;
   comprobanteUrl: string | null;
-  cancha: { nombre: string; numero_sinpe: string; foto: string | null };
+  cancha: { id?: string; nombre: string; numero_sinpe: string; foto: string | null };
   slot: { fecha: string; hora_inicio: string; hora_fin: string };
   onCancelar: (reservaId: string) => Promise<void>;
   aportesIniciales: { id: string; nombre: string; estado: EstadoAporte }[];
@@ -168,6 +168,12 @@ export function ReservaEstado({
             <p className={cn("text-[15px]", tono.cabeceraTexto)}>{queSigue(reserva, yaEmpezoCR(slot.fecha, slot.hora_fin))}</p>
           </div>
         </div>
+
+        {(reserva.estado === "rechazada" || reserva.estado === "expirada") && cancha.id && (
+          <Link href={`/futbolero/canchas/${cancha.id}`} className={cn(buttonVariants(), "w-full")}>
+            Elegir otro horario
+          </Link>
+        )}
 
         {paso >= 0 && (
           <ol className="mt-1 flex items-center gap-1.5">

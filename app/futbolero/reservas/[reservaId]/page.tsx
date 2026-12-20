@@ -130,7 +130,7 @@ export default async function ReservaDetallePage({
         cantidad_aportes: reserva.cantidad_aportes,
       }}
       comprobanteUrl={comprobanteUrl}
-      cancha={{ nombre: cancha.nombre, numero_sinpe: cancha.numero_sinpe, foto: cancha.fotos[0] ?? null }}
+      cancha={{ id: slot.cancha_id, nombre: cancha.nombre, numero_sinpe: cancha.numero_sinpe, foto: cancha.fotos[0] ?? null }}
       slot={slot}
       onCancelar={cancelarReserva}
       aportesIniciales={aportes ?? []}
@@ -141,7 +141,8 @@ export default async function ReservaDetallePage({
       supabase={supabase}
       reservaId={reserva.id}
       userId={user.id}
-      activa={["creada", "pendiente_validacion", "confirmada"].includes(reserva.estado) && !horarioTerminado(slot.fecha, slot.hora_fin)}
+      vigente={["creada", "pendiente_validacion", "confirmada"].includes(reserva.estado)}
+      jugado={horarioTerminado(slot.fecha, slot.hora_fin)}
     />
     {puedeCalificar && <FormResena reservaId={reserva.id} existente={resena} />}
     </>

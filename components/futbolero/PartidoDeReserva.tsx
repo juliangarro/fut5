@@ -9,7 +9,24 @@ import { AsociarEquipoForm } from "@/components/futbolero/AsociarEquipoForm";
 type Supabase = Awaited<ReturnType<typeof createClient>>;
 
 /** Jugador #13: confirmar quién del equipo va al partido de esta reserva. */
-export async function PartidoDeReserva({ supabase, reservaId, userId, activa }: { supabase: Supabase; reservaId: string; userId: string; activa: boolean }) {
+export async function PartidoDeReserva({
+  supabase,
+  reservaId,
+  userId,
+  vigente,
+  jugado,
+}: {
+  supabase: Supabase;
+  reservaId: string;
+  userId: string;
+  vigente: boolean;
+  jugado: boolean;
+}) {
+  // Reserva rechazada, vencida o cancelada: ese partido no va, así que no se
+  // muestra la asistencia (antes decía "Confirmaron 2 de 10" como si se
+  // hubiera jugado).
+  if (!vigente) return null;
+  const activa = !jugado;
   const { data: partido } = await supabase.from("partidos").select("id, equipo_id, cupo").eq("reserva_id", reservaId).maybeSingle();
 
   if (!partido) {
@@ -45,7 +62,7 @@ export async function PartidoDeReserva({ supabase, reservaId, userId, activa }: 
     <Card className="mx-5 mb-6 gap-3 px-5 py-4">
       <div>
         <h2 className="text-[17px] font-bold">{equipo?.nombre ?? "Equipo"}</h2>
-        <p className="text-[15px] text-neutral-800">{resumenAsistencia(partido.cupo, van, !activa)}</p>
+        <p className="text-[15px] text-neutral-800">{resumenAsistencia(partido.cupo, van, jugado)}</p>
       </div>
       {activa && <RespuestaAsistencia partidoId={partido.id} actual={mia} rutas={[`/futbolero/reservas/${reservaId}`]} />}
       <ul className="divide-y divide-border">

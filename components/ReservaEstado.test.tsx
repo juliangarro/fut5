@@ -72,6 +72,23 @@ beforeEach(() => {
 });
 
 describe("ReservaEstado", () => {
+  test("una reserva rechazada ofrece elegir otro horario en la misma cancha", () => {
+    renderReservaEstado({
+      reservaInicial: reservaBase({ estado: "rechazada", motivo_rechazo: "El monto no se ve" }),
+      cancha: { id: "cancha-1", nombre: "Cancha Test", numero_sinpe: "88888888", foto: null },
+    });
+    expect(screen.getByText("Motivo: El monto no se ve")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Elegir otro horario" })).toHaveAttribute("href", "/futbolero/canchas/cancha-1");
+  });
+
+  test("una reserva confirmada no muestra 'Elegir otro horario'", () => {
+    renderReservaEstado({
+      reservaInicial: reservaBase({ estado: "confirmada" }),
+      cancha: { id: "cancha-1", nombre: "Cancha Test", numero_sinpe: "88888888", foto: null },
+    });
+    expect(screen.queryByRole("link", { name: "Elegir otro horario" })).not.toBeInTheDocument();
+  });
+
   test("cancelación exitosa cierra el diálogo de confirmación", async () => {
     const user = userEvent.setup();
     const onCancelar = vi.fn().mockResolvedValue(undefined);
