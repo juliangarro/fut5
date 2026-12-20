@@ -50,8 +50,11 @@ export function formatearDiaCorto(fechaISO: string, hoyISO: string): string {
   // Fechas pasadas o a más de 13 días: sin el mes, "sáb 28" no dice de
   // cuándo es (historial de clientes, "Cliente desde"). Otro año: con año.
   const dias = Math.round((Date.parse(`${fechaISO}T12:00:00Z`) - Date.parse(`${hoyISO}T12:00:00Z`)) / 86_400_000);
-  const conMes = dias < 0 || dias > 13;
-  const conAnio = fechaISO.slice(0, 4) !== hoyISO.slice(0, 4);
+  const otroAnio = fechaISO.slice(0, 4) !== hoyISO.slice(0, 4);
+  const lejos = dias < 0 || dias > 13;
+  // Cruzando el año en las próximas dos semanas basta el mes ("vie 1 ene").
+  const conMes = lejos || otroAnio;
+  const conAnio = lejos && otroAnio;
   const partes = new Intl.DateTimeFormat("es-CR", {
     timeZone: ZONA_CR,
     weekday: "short",

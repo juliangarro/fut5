@@ -62,7 +62,8 @@ export default async function NuevoSlotPage({
   const slots = (slotsDesdeHoy ?? []).filter((s) => !yaEmpezoCR(s.fecha, s.hora_inicio));
 
   return (
-    <div className="flex max-w-lg flex-col gap-5 px-[22px] pt-[52px] pb-8">
+    <div className="grid max-w-lg grid-cols-1 gap-5 px-[22px] pt-[52px] pb-8 lg:max-w-5xl lg:grid-cols-2 lg:items-start lg:gap-x-8">
+      <div className="flex flex-col gap-5">
       <div className="flex flex-col gap-3">
         <div className="flex items-center justify-between gap-3">
           <div className="flex items-center gap-3">
@@ -89,7 +90,10 @@ export default async function NuevoSlotPage({
         </div>
       </details>
 
-      <h2 className="mt-2 text-[19px] font-bold">Próximos 14 días</h2>
+      </div>
+
+      <section className="flex flex-col gap-3">
+      <h2 className="mt-2 text-[19px] font-bold lg:mt-0">Próximos 14 días</h2>
       <ul className="flex flex-col gap-2">
         {(slots ?? []).length === 0 && (
           <li className="text-[15px] text-muted-foreground">Todavía no hay horarios.</li>
@@ -111,6 +115,7 @@ export default async function NuevoSlotPage({
           </li>
         ))}
       </ul>
+      </section>
     </div>
   );
 }

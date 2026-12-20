@@ -61,6 +61,10 @@ describe("formatearDiaCorto", () => {
     expect(formatearDiaCorto("2027-01-08", "2026-12-20")).toBe("vie 8 ene 2027");
   });
 
+  test("cruzando el año dentro de dos semanas lleva el mes pero no el año", () => {
+    expect(formatearDiaCorto("2027-01-01", "2026-12-20")).toBe("vie 1 ene");
+  });
+
   test("dentro de las próximas dos semanas queda corta", () => {
     expect(formatearDiaCorto("2026-12-31", "2026-12-20")).toBe("jue 31");
   });
