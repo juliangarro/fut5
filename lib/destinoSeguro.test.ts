@@ -23,5 +23,6 @@ describe("rutaInterna", () => {
     expect(rutaInterna("//evil.com", "/x")).toBe("/x");
     expect(rutaInterna("/\\evil.com", "/x")).toBe("/x");
     expect(rutaInterna(null, "/x")).toBe("/x");
+    expect(rutaInterna("/\t/evil.com", "/x")).toBe("/x");
   });
 });
