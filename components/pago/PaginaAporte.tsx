@@ -7,6 +7,8 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { comprimirImagen } from "@/lib/comprimirImagen";
 import { formatearColones, formatearFechaLarga, formatearRangoHoras, iniciales } from "@/lib/formato";
+import { formatearTelefono } from "@/lib/telefono";
+import { Paperclip } from "lucide-react";
 
 type Resumen = {
   reserva: { id: string; estado: string; monto: number };
@@ -191,9 +193,8 @@ function UploaderAporte({ token, aporteId }: { token: string; aporteId: string }
           onClick={() => inputRef.current?.click()}
           className="flex items-center gap-3.5 rounded-card border-1.5 border-dashed border-neutral-500 bg-card px-4 py-4 text-left"
         >
-          <span className="text-[14px] text-muted-foreground">
-            📎 Arrastrá la captura del SINPE o tocá para subirla
-          </span>
+          <Paperclip className="size-5 shrink-0 text-muted-foreground" aria-hidden="true" />
+          <span className="text-[14px] text-muted-foreground">Tocá para subir la captura del SINPE</span>
         </button>
       )}
 
@@ -275,7 +276,7 @@ export function PaginaAporte({ token }: { token: string }) {
               <div className="text-[10px] font-bold uppercase tracking-wide text-terracota-800 opacity-75">
                 SINPE Móvil
               </div>
-              <div className="text-[15px] font-bold text-terracota-900">{resumen.cancha.numeroSinpe}</div>
+              <div className="text-[15px] font-bold text-terracota-900">{formatearTelefono(resumen.cancha.numeroSinpe)}</div>
             </div>
             <div className="text-right text-[10px] font-bold uppercase tracking-wide text-terracota-800 opacity-75">
               a nombre de

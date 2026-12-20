@@ -18,3 +18,9 @@ export function normalizarSinpe(texto: string): string | null {
 }
 
 export const ERROR_SINPE = "El número SINPE Móvil debe ser un celular de 8 dígitos (por ejemplo 8888 8888).";
+
+/** Teléfono de Costa Rica opcional: 8 dígitos con o sin +506. Devuelve los 8 dígitos o null si no sirve. */
+export function normalizarTelefonoCR(texto: string): string | null {
+  const digitos = texto.replace(/[\s-]/g, "").replace(/^\+?506(?=\d{8}$)/, "");
+  return /^\d{8}$/.test(digitos) ? digitos : null;
+}

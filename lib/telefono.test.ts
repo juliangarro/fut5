@@ -26,3 +26,15 @@ describe("normalizarSinpe", () => {
     expect(normalizarSinpe("8888-888a")).toBeNull();
   });
 });
+
+describe("normalizarTelefonoCR", () => {
+  test("acepta 8 dígitos con o sin +506", async () => {
+    const { normalizarTelefonoCR } = await import("./telefono");
+    expect(normalizarTelefonoCR("8888 7777")).toBe("88887777");
+    expect(normalizarTelefonoCR("+506 2222-3333")).toBe("22223333");
+  });
+  test("rechaza números incompletos", async () => {
+    const { normalizarTelefonoCR } = await import("./telefono");
+    expect(normalizarTelefonoCR("12")).toBeNull();
+  });
+});
