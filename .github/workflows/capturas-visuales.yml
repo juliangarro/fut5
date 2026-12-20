@@ -33,11 +33,9 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
-      - uses: supabase/setup-cli@v1
-        with:
-          version: latest
       # A veces un puerto del runner queda ocupado al primer intento.
-      - run: supabase start || (supabase stop --no-backup && sleep 5 && supabase start)
+      # CLI desde npm: pedir 'latest' a la API de GitHub a veces se queda sin cupo.
+      - run: npx --yes supabase@2 start || (npx --yes supabase@2 stop --no-backup && sleep 5 && npx --yes supabase@2 start)
       - run: npx playwright install --with-deps chromium
       - name: Comparar o regenerar capturas
         run: npm run test:visual -- ${{ (github.event_name == 'push' || inputs.actualizar) && '--update-snapshots' || '' }}
