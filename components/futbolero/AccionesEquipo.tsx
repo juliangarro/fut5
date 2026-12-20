@@ -82,7 +82,7 @@ export function BotonQuitarMiembro({ equipoId, userId, texto }: { equipoId: stri
       variant="ghost"
       cargando={pending}
       titulo={salir ? "¿Salir del equipo?" : "¿Quitar a esta persona del equipo?"}
-      descripcion={salir ? "Para volver vas a necesitar un enlace nuevo." : "Deja de ver los partidos del equipo. Puede volver con el enlace."}
+      descripcion={salir ? "Para volver vas a necesitar el enlace de invitación." : "Deja de ver los partidos del equipo. Puede volver con el enlace."}
       textoConfirmar={salir ? "Salir" : "Quitar"}
       onConfirmar={() =>
         startTransition(async () => {
