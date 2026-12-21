@@ -9,6 +9,7 @@ import { cancelarReserva } from "./actions";
 import { horarioTerminado } from "@/lib/resenas";
 import { FormResena } from "@/components/futbolero/FormResena";
 import { PartidoDeReserva } from "@/components/futbolero/PartidoDeReserva";
+import { usuarioActual } from "@/lib/supabase/usuario";
 
 export default async function ReservaDetallePage({
   params,
@@ -19,9 +20,7 @@ export default async function ReservaDetallePage({
   const supabase = await createClient();
   await vencerReservasAlVuelo(supabase);
 
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  const user = await usuarioActual();
   // Nota (2026-09-18): antes era `if (!user) notFound()`, inconsistente con
   // el resto de la app (todas las demás páginas protegidas hacen
   // redirect("/login")). Si la sesión expira o el refresh de cookie en

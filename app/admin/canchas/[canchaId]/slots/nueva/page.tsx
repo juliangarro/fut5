@@ -12,6 +12,7 @@ import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { formatearColones, formatearDiaCorto, formatearRangoHoras, etiquetaEstadoSlot, primeraMayuscula } from "@/lib/formato";
+import { usuarioActual } from "@/lib/supabase/usuario";
 
 export default async function NuevoSlotPage({
   params,
@@ -24,9 +25,7 @@ export default async function NuevoSlotPage({
   const { creado } = await searchParams;
   const supabase = await createClient();
 
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  const user = await usuarioActual();
   if (!user) return null;
 
   const { data: cancha } = await supabase

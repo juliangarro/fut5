@@ -8,6 +8,7 @@ import { Aviso } from "@/components/shared/Aviso";
 import { SubirComprobante } from "./SubirComprobante";
 import { formatearColones, formatearHoraDeTimestamp } from "@/lib/formato";
 import { formatearTelefono } from "@/lib/telefono";
+import { usuarioActual } from "@/lib/supabase/usuario";
 
 // Solo lectura — nunca crea la Reserva acá (ver actions.ts del resumen de
 // pago). Si no existe todavía, es porque no se pasó por esa pantalla.
@@ -19,9 +20,7 @@ export default async function SubirComprobantePage({
   const { canchaId, slotId } = await params;
   const supabase = await createClient();
 
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  const user = await usuarioActual();
   if (!user) redirect("/login");
 
   const hrefDetalle = `/futbolero/canchas/${canchaId}`;

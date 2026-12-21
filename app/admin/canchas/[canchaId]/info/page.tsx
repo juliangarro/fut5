@@ -6,6 +6,7 @@ import { FotosCanchaUploader } from "@/components/admin/FotosCanchaUploader";
 import { InfoCanchaForm } from "./InfoCanchaForm";
 import { Card } from "@/components/ui/card";
 import { BotonVolverAtras } from "@/components/shared/BotonVolverAtras";
+import { usuarioActual } from "@/lib/supabase/usuario";
 
 export default async function InfoCanchaPage({
   params,
@@ -15,9 +16,7 @@ export default async function InfoCanchaPage({
   const { canchaId } = await params;
   const supabase = await createClient();
 
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  const user = await usuarioActual();
   if (!user) return null;
 
   const { data: cancha } = await supabase

@@ -3,12 +3,11 @@ import { createClient } from "@/lib/supabase/server";
 import { Card } from "@/components/ui/card";
 import { Aviso } from "@/components/shared/Aviso";
 import { NegocioForm } from "./NegocioForm";
+import { usuarioActual } from "@/lib/supabase/usuario";
 
 export default async function PerfilNegocioPage() {
   const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  const user = await usuarioActual();
   if (!user) redirect("/login");
 
   const { data: negocio } = await supabase

@@ -4,13 +4,12 @@ import { Calendar, ChevronRight } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 import { Card } from "@/components/ui/card";
 import { EmptyState } from "@/components/shared/EmptyState";
+import { usuarioActual } from "@/lib/supabase/usuario";
 
 // D6: con 1 sola cancha, ir directo a crear horario ahí. Con varias, elegir.
 export default async function HorariosAdminPage() {
   const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  const user = await usuarioActual();
   if (!user) redirect("/login");
 
   const { data: canchas } = await supabase

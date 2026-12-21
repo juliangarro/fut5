@@ -5,14 +5,13 @@ import { etiquetaPosicion } from "@/lib/perfil";
 import { Avatar } from "@/components/shared/Avatar";
 import { BotonVolverAtras } from "@/components/shared/BotonVolverAtras";
 import { BotonAmistad } from "@/components/futbolero/BotonAmistad";
+import { usuarioActual } from "@/lib/supabase/usuario";
 
 // Perfil de otro jugador, respetando su privacidad (jugador #2c).
 export default async function PerfilJugadorPage({ params }: { params: Promise<{ jugadorId: string }> }) {
   const { jugadorId } = await params;
   const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  const user = await usuarioActual();
   if (!user) redirect("/login");
   if (jugadorId === user.id) redirect("/futbolero/perfil");
 

@@ -5,6 +5,7 @@ import { hoyCR } from "@/lib/fecha";
 import { obtenerUrlComprobanteFirmada } from "@/lib/obtenerUrlComprobanteFirmada";
 import { ColaValidacion, type ItemCola } from "@/components/ColaValidacion";
 import { ColaAportes, type ItemAporte } from "@/components/ColaAportes";
+import { usuarioActual } from "@/lib/supabase/usuario";
 
 // Cola global: agrega pendiente_validacion de TODAS las canchas del admin
 // (doc plan-ui-ux-canchas-fut5-cr.md 6.2) — es la pantalla de mayor
@@ -12,9 +13,7 @@ import { ColaAportes, type ItemAporte } from "@/components/ColaAportes";
 export default async function ValidacionesPage() {
   const supabase = await createClient();
   await vencerReservasAlVuelo(supabase);
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  const user = await usuarioActual();
   if (!user) return null;
 
   const { data: canchas } = await supabase
