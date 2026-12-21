@@ -46,10 +46,14 @@ test.describe("Admin: crear cancha, crear horario, logout", () => {
 
     const fechaISO = fechaEnDias(1);
 
+    // Desde la fase 1-2 el horario suelto va dentro de un <details> cerrado,
+    // debajo de los horarios semanales.
+    await page.getByText("Agregar un horario suelto").click();
     await page.getByLabel("Fecha").fill(fechaISO);
     await page.getByLabel("Hora inicio").fill("20:00");
     await page.getByLabel("Hora fin").fill("21:00");
-    await page.getByLabel("Precio (₡)").fill("12000");
+    // "Precio (₡)" también es la etiqueta del horario semanal: va acotado al suelto.
+    await page.locator("details").getByLabel("Precio (₡)").fill("12000");
     await page.getByRole("button", { name: "Crear horario" }).click();
 
     await expect(page.getByText("Horario creado.")).toBeVisible();
