@@ -34,7 +34,7 @@ export default async function InfoCanchaPage({
     .order("created_at", { ascending: true });
 
   return (
-    <div className="flex max-w-lg flex-col gap-5 px-[22px] pt-[52px] pb-8">
+    <div className="flex max-w-lg flex-col gap-5 px-5 pt-[52px] pb-8 lg:px-0 lg:pt-0">
       <div className="flex flex-col gap-3">
         <div className="flex items-center gap-3">
           {/* Vuelve a donde estaba (Panel, Mis canchas, Horarios o Más); entrando directo, a Mis canchas. */}

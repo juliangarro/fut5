@@ -37,7 +37,9 @@ export function SidebarAdmin({
 
   return (
     <aside
-      className="sticky top-0 flex h-dvh w-[252px] shrink-0 flex-col gap-[26px] bg-card px-[18px] py-[26px]"
+      // En pantallas bajas (laptop de 13", ~720 px útiles) "Cerrar sesión" quedaba
+      // cortado abajo: la barra se desplaza sola y aprieta los espacios.
+      className="sticky top-0 flex h-dvh w-[252px] shrink-0 flex-col gap-[26px] overflow-y-auto bg-card px-[18px] py-[26px] [@media(max-height:760px)]:gap-3 [@media(max-height:760px)]:py-4"
       style={{ viewTransitionName: "barra-lateral" }}
     >
       <Marca tamaño="sm" />
@@ -52,7 +54,7 @@ export function SidebarAdmin({
               href={item.href}
               aria-current={activo ? "page" : undefined}
               className={cn(
-                "flex h-[46px] items-center justify-between gap-2.5 rounded-full px-4 text-[16px]",
+                "flex h-[46px] shrink-0 items-center justify-between gap-2.5 rounded-full px-4 text-[16px] [@media(max-height:760px)]:h-10",
                 activo ? "bg-primary font-bold text-primary-foreground" : "text-foreground hover:bg-accent"
               )}
             >

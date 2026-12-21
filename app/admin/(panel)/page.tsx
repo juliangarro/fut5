@@ -31,7 +31,7 @@ export default async function AdminDashboard() {
   const canchaPorId = new Map((canchas ?? []).map((c) => [c.id, c]));
 
   return (
-    <div className="flex flex-col gap-6 px-[22px] pt-[52px] pb-8">
+    <div className="flex flex-col gap-6 px-5 pt-[52px] pb-8 lg:px-0 lg:pt-0">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div className="flex flex-col gap-1">
           <p className="text-sm font-semibold text-neutral-700">
