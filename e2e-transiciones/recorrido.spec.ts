@@ -51,15 +51,19 @@ async function asentar(page: Page) {
 
 async function revisar(page: Page, info: TestInfo, hallazgos: Hallazgo[], n: number, pantalla: string) {
   await asentar(page);
-  const { roto, ancho } = await page.evaluate(() => {
+  const { roto, ancho, ventana } = await page.evaluate(() => {
     const texto = document.body.innerText;
     const patrones = [/&amp;|&lt;|&gt;|&quot;|&#\d+;/, /\\u[0-9a-f]{4}/i, /\bundefined\b/, /\bNaN\b/, /\[object Object\]/];
     const roto = patrones.flatMap((p) => {
       const m = texto.match(p);
       return m ? [texto.slice(Math.max(0, (m.index ?? 0) - 40), (m.index ?? 0) + 40).replace(/\s+/g, " ")] : [];
     });
-    return { roto, ancho: document.documentElement.scrollWidth - window.innerWidth };
+    return { roto, ancho: document.documentElement.scrollWidth - window.innerWidth, ventana: window.innerWidth };
   });
+  // En un teléfono, si algo se sale por el costado, el navegador agranda la
+  // ventana para que quepa (y la pantalla se puede correr de lado).
+  const esperado = page.viewportSize()?.width ?? ventana;
+  if (ventana > esperado + 1) hallazgos.push({ pantalla, tipo: "desborde horizontal", detalle: `la ventana creció de ${esperado}px a ${ventana}px` });
   for (const r of roto) hallazgos.push({ pantalla, tipo: "texto roto", detalle: r });
   if (ancho > 1) hallazgos.push({ pantalla, tipo: "desborde horizontal", detalle: `${ancho}px más ancho que la pantalla` });
   const nombre = `${String(n).padStart(2, "0")}-${pantalla}.png`;
