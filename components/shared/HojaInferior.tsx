@@ -1,10 +1,11 @@
 "use client";
 
 import { useRef } from "react";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { Dialog as DialogPrimitive } from "@base-ui/react/dialog";
 import { X } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { tipoDeTransicion } from "@/lib/transiciones";
 
 /**
  * Hoja inferior sobre components/ui/dialog.tsx (Base UI Dialog), así hereda
@@ -26,13 +27,17 @@ export function HojaInferior({
   className?: string;
 }) {
   const router = useRouter();
+  const pathname = usePathname();
   const tituloRef = useRef<HTMLHeadingElement>(null);
 
   return (
     <DialogPrimitive.Root
       open={abierta}
       onOpenChange={(open) => {
-        if (!open) router.push(hrefCerrar);
+        if (!open) {
+          const tipo = tipoDeTransicion(pathname, hrefCerrar);
+          router.push(hrefCerrar, { transitionTypes: tipo ? [tipo] : undefined });
+        }
       }}
     >
       <DialogPrimitive.Portal>

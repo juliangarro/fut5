@@ -8,7 +8,7 @@ export function SubirComprobante({ reservaId }: { reservaId: string }) {
   return (
     <ComprobanteUploader
       reservaId={reservaId}
-      onExito={() => router.push(`/futbolero/reservas/${reservaId}`)}
+      onExito={() => router.push(`/futbolero/reservas/${reservaId}`, { transitionTypes: ["nav-adelante"] })}
     />
   );
 }

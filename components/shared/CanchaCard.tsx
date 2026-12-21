@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/shared/Enlace";
 import { Star } from "lucide-react";
 import { FotoCancha } from "@/components/shared/FotoCancha";
 import { formatearColones, formatearPuntaje } from "@/lib/formato";
@@ -21,7 +21,7 @@ export function CanchaCard({
   return (
     <Link
       href={`/futbolero/canchas/${id}`}
-      className="flex flex-col overflow-hidden rounded-card bg-card shadow-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+      className="flex flex-col overflow-hidden rounded-card bg-card shadow-sm motion-safe:transition-transform motion-safe:duration-150 motion-safe:active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
     >
       <FotoCancha url={fotoUrl} alt={nombre} className="h-24 w-full rounded-none" />
       <div className="flex flex-col gap-0.5 pt-3 px-3.5 pb-3.5">
