@@ -35,7 +35,7 @@ RUTAS = {
                   "/pago/token-invalido", "/futbolero/unirse/token-invalido", "/ruta-que-no-existe"],
     "jugadora": ["/futbolero", "/futbolero/canchas", f"/futbolero/canchas/{CANCHA}", "/futbolero/reservas",
                  "/futbolero/reservas/5ea90000-0000-4000-8000-0000000000d1", "/futbolero/equipos",
-                 "/futbolero/equipos/5ea90000-0000-4000-8000-0000000000e1", "/futbolero/amigos",
+                 "/futbolero/equipos/5ea90000-0000-4000-8000-0000000000e1", "/futbolero/amigos", "/futbolero/amigos?q=Be",
                  "/futbolero/jugadores/5ea90000-0000-4000-8000-000000000003", "/futbolero/perfil",
                  "/futbolero/avisos"],
     "dueno": ["/admin", "/admin/validaciones", "/admin/reservas", "/admin/reservas/nueva", "/admin/horarios",
@@ -91,7 +91,7 @@ with sync_playwright() as p:
                 errores.clear()
                 resp = page.goto(APP + ruta)
                 page.wait_for_load_state("networkidle")
-                nombre = ruta.strip("/").replace("/", "_") or "inicio"
+                nombre = ruta.strip("/").replace("/", "_").replace("?", "_").replace("=", "-") or "inicio"
                 page.screenshot(path=str(OUT / "capturas" / f"{rol}-{tam}-{nombre}.png"), full_page=True)
                 if resp is not None and resp.status >= 500:
                     anotar(rol, tam, ruta, f"respondió {resp.status}")

@@ -31,7 +31,7 @@ VISITANTE=(/ /login /register /recuperar /legal/terminos /legal/privacidad
   /pago/token-invalido /futbolero/unirse/token-invalido /ruta-que-no-existe)
 JUGADORA=(/futbolero /futbolero/canchas "/futbolero/canchas/$CANCHA" /futbolero/reservas
   "/futbolero/reservas/$RESERVA_ANA" /futbolero/equipos "/futbolero/equipos/$EQUIPO"
-  /futbolero/amigos "/futbolero/jugadores/$BETO" /futbolero/perfil /futbolero/avisos)
+  /futbolero/amigos "/futbolero/amigos?q=Be" "/futbolero/jugadores/$BETO" /futbolero/perfil /futbolero/avisos)
 DUENO=(/admin /admin/validaciones /admin/reservas /admin/reservas/nueva /admin/horarios
   /admin/canchas /admin/canchas/nueva "/admin/canchas/$CANCHA/info" "/admin/canchas/$CANCHA/validacion"
   "/admin/canchas/$CANCHA/slots/nueva" /admin/clientes /admin/resenas /admin/insights
@@ -58,7 +58,7 @@ recorrer() { # $1 rol, $2 archivo de estado o "", rutas...
     agent-browser --session "$sesion" set viewport "$ancho" "$alto" >/dev/null
     for ruta in "${rutas[@]}"; do
       local archivo
-      archivo="$OUT/capturas/$rol-$nombre-$(echo "$ruta" | tr '/' '_' | sed 's/^_//;s/^$/inicio/').png"
+      archivo="$OUT/capturas/$rol-$nombre-$(echo "$ruta" | tr '/?=' '__-' | sed 's/^_//;s/^$/inicio/').png"
       agent-browser --session "$sesion" errors --clear >/dev/null 2>&1
       agent-browser --session "$sesion" console --clear >/dev/null 2>&1
       if ! agent-browser --session "$sesion" open "$APP$ruta" >/dev/null 2>"$OUT/ultimo-error.txt"; then
