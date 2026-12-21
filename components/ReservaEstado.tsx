@@ -160,7 +160,14 @@ export function ReservaEstado({
 
   return (
     <div className="flex flex-col gap-3.5 pb-10">
-      <header className={cn("flex flex-col gap-4 rounded-b-header px-[22px] pt-[52px] pb-5", tono.cabeceraFondo)}>
+      {/* En el teléfono la cabecera va de borde a borde; en pantallas anchas es una
+          tarjeta con los mismos márgenes que las de abajo. */}
+      <header
+        className={cn(
+          "flex flex-col gap-4 rounded-b-header px-[22px] pt-[52px] pb-5 md:mx-[22px] md:mt-6 md:rounded-header md:pt-5",
+          tono.cabeceraFondo
+        )}
+      >
         <Link
           href="/futbolero/reservas"
           className="flex h-11 w-fit items-center gap-1 rounded-full pl-1 pr-3 text-[15px] font-semibold"
@@ -186,12 +193,17 @@ export function ReservaEstado({
         )}
 
         {paso >= 0 && (
-          <ol className="mt-1 flex items-center gap-1.5 px-5">
+          <ol className="mt-1 flex items-start gap-1.5 px-5">
             {PASOS_TIMELINE.map((etiqueta, i) => {
               const completado = i < paso;
               const esActual = i === paso;
               return (
-                <li key={etiqueta} className="flex flex-1 items-center gap-1.5">
+                <li
+                  key={etiqueta}
+                  // El último paso no tiene línea después: sin flex-none dejaba
+                  // un hueco a la derecha y la barra no llegaba al borde.
+                  className={cn("flex items-start gap-1.5", i < PASOS_TIMELINE.length - 1 ? "flex-1" : "flex-none")}
+                >
                   <div className="flex flex-col items-center gap-1.5" style={{ width: 24 }}>
                     <div
                       className={cn(
@@ -222,7 +234,8 @@ export function ReservaEstado({
                   {i < PASOS_TIMELINE.length - 1 && (
                     <div
                       className={cn(
-                        "h-[3px] flex-1 rounded-full",
+                        // A la altura del centro del círculo (24 px), no del bloque círculo + texto.
+                        "mt-[10.5px] h-[3px] flex-1 rounded-full",
                         completado
                           ? "bg-brand"
                           : reserva.estado === "creada"

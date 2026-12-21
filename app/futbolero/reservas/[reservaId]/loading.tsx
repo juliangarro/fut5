@@ -7,7 +7,7 @@ import { PantallaCarga } from "@/components/shared/Carga";
 export default function CargandoReserva() {
   return (
     <PantallaCarga className="flex flex-col gap-3.5 pb-10">
-      <div className="flex flex-col gap-4 rounded-b-header bg-card px-[22px] pt-[52px] pb-5">
+      <div className="flex flex-col gap-4 rounded-b-header bg-card px-[22px] pt-[52px] pb-5 md:mx-[22px] md:mt-6 md:rounded-header md:pt-5">
         <Link
           href="/futbolero/reservas"
           className="flex h-11 w-fit items-center gap-1 rounded-full pl-1 pr-3 text-[15px] font-semibold"
