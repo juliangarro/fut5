@@ -2,40 +2,40 @@
   {
     "recorrido": "Jugador",
     "paso": "Buscar → detalle de cancha",
-    "respuestaMs": 81,
-    "contenidoMs": 597,
+    "respuestaMs": 66,
+    "contenidoMs": 501,
     "saltos": 0,
     "animado": true
   },
   {
     "recorrido": "Jugador",
     "paso": "Detalle → volver a Buscar",
-    "respuestaMs": 72,
-    "contenidoMs": 523,
+    "respuestaMs": 61,
+    "contenidoMs": 501,
     "saltos": 0,
     "animado": true
   },
   {
     "recorrido": "Jugador",
     "paso": "Buscar → Mis reservas (barra)",
-    "respuestaMs": 71,
-    "contenidoMs": 546,
+    "respuestaMs": 69,
+    "contenidoMs": 547,
     "saltos": 0,
     "animado": true
   },
   {
     "recorrido": "Jugador",
     "paso": "Mis reservas → detalle de reserva",
-    "respuestaMs": 63,
-    "contenidoMs": 863,
+    "respuestaMs": 65,
+    "contenidoMs": 823,
     "saltos": 0,
     "animado": true
   },
   {
     "recorrido": "Jugador",
     "paso": "Detalle de reserva → atrás",
-    "respuestaMs": 65,
-    "contenidoMs": 476,
+    "respuestaMs": 58,
+    "contenidoMs": 471,
     "saltos": 0,
     "animado": true
   },
@@ -43,7 +43,7 @@
     "recorrido": "Jugador",
     "paso": "Mis reservas → Perfil (barra)",
     "respuestaMs": 68,
-    "contenidoMs": 524,
+    "contenidoMs": 481,
     "saltos": 0,
     "animado": true
   },
@@ -51,71 +51,71 @@
     "recorrido": "Jugador",
     "paso": "Perfil → Avisos (barra)",
     "respuestaMs": 66,
-    "contenidoMs": 510,
+    "contenidoMs": 475,
     "saltos": 0,
     "animado": true
   },
   {
     "recorrido": "Jugador",
     "paso": "Avisos → Buscar (barra)",
-    "respuestaMs": 66,
-    "contenidoMs": 498,
+    "respuestaMs": 68,
+    "contenidoMs": 483,
     "saltos": 0,
     "animado": true
   },
   {
     "recorrido": "Dueño",
     "paso": "Panel → Validaciones (barra)",
-    "respuestaMs": 70,
-    "contenidoMs": 886,
+    "respuestaMs": 64,
+    "contenidoMs": 844,
     "saltos": 0,
     "animado": true
   },
   {
     "recorrido": "Dueño",
     "paso": "Validaciones → Horarios (barra)",
-    "respuestaMs": 76,
-    "contenidoMs": 1464,
+    "respuestaMs": 65,
+    "contenidoMs": 1170,
     "saltos": 0,
     "animado": true
   },
   {
     "recorrido": "Dueño",
     "paso": "Horarios → Más (barra)",
-    "respuestaMs": 62,
-    "contenidoMs": 74,
+    "respuestaMs": 59,
+    "contenidoMs": 76,
     "saltos": 0,
     "animado": true
   },
   {
     "recorrido": "Dueño",
     "paso": "Más → Clientes",
-    "respuestaMs": 56,
-    "contenidoMs": 468,
+    "respuestaMs": 54,
+    "contenidoMs": 465,
     "saltos": 0,
     "animado": true
   },
   {
     "recorrido": "Dueño",
     "paso": "Clientes → Más (barra)",
-    "respuestaMs": 63,
-    "contenidoMs": 74,
+    "respuestaMs": 55,
+    "contenidoMs": 68,
     "saltos": 0,
     "animado": true
   },
   {
     "recorrido": "Dueño",
     "paso": "Más → Reservas",
-    "respuestaMs": 58,
-    "contenidoMs": 489,
+    "respuestaMs": 76,
+    "contenidoMs": 510,
     "saltos": 0,
     "animado": true
   },
   {
     "recorrido": "Dueño",
     "paso": "Reservas → Panel (barra)",
-    "respuestaMs": 60,
-    "contenidoMs": 506,
+    "respuestaMs": 67,
+    "contenidoMs": 499,
     "saltos": 0,
     "animado": true
   }
