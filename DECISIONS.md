@@ -3,6 +3,13 @@
 Ver SPEC.md 10.7. Registro breve de decisiones no cubiertas explícitamente por
 SPEC.md, para que el siguiente agente no tenga que re-descubrir el contexto.
 
+## 2026-12-21 — Transiciones entre pantallas: View Transitions + esqueletos, sin Motion
+
+**Qué:** cada cambio de pantalla responde en el acto y se anima con la View Transitions API del navegador, vía `<ViewTransition>` de React (sin flag en Next 16). `lib/transiciones.ts` decide el tipo (adelante, atrás, lateral, hoja) y `components/shared/Enlace.tsx` lo pone en cada `<Link>`; ESLint prohíbe importar `next/link` directo. Las barras fijas (inferior, superior, lateral, de acción) llevan `view-transition-name` y no se mueven. Toda pantalla con datos tiene su loading.tsx con la forma real; las páginas con subrutas viven en grupos `(lista)`, `(panel)`, `(detalle)` y `(pago)`. "Continuar" precarga completa la hoja de pago. Plan y medición en `odd/tasks/transiciones.md`.
+
+**Por qué:** la medición (e2e-transiciones/) mostró que lo brusco era sobre todo la espera: en el dueño, casi todos los toques dejaban la pantalla congelada medio segundo y después cambiaba de golpe. Motion (antes Framer Motion) no se agregó: lo que hace falta (entradas, salidas y continuidad entre rutas) lo da el navegador sin JavaScript extra, mientras que Motion sumaría unos 30 KB y no anima entre rutas del App Router sin envolver cada página.
+
+**A vigilar:** Safari anima algunas cosas distinto y Firefox recién suma soporte; donde no hay soporte no anima y todo funciona igual. Una navegación del botón atrás del navegador no trae tipo y funde en vez de deslizar. La hoja de pago precargada puede tener hasta unos minutos; el horario igual lo valida la server action al confirmar.
 ## 2026-12-20 — Graphify como mapa del código para Claude Code
 
 **Qué:** el repo trae la configuración de [Graphify](https://github.com/Graphify-Labs/graphify) para Claude Code: una sección en `CLAUDE.md` y hooks en `.claude/settings.json` que, antes de un grep o de leer un archivo, le recuerdan al agente consultar `graphify-out/graph.json`. Los hooks no hacen nada si `graphify` no está instalado. El mapa se arma en local, solo del código (AST con tree-sitter, sin LLM ni API), y no se commitea (`graphify-out/` en `.gitignore`). `.graphifyignore` saca `scripts/staging/schema.sql`, que es generado y duplica todas las migraciones. No se commitea el skill `/graphify` (52 KB de instrucciones que se cargarían en cada sesión): para armar o actualizar el mapa alcanza la CLI.
