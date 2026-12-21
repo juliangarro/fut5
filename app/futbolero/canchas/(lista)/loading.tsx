@@ -1,5 +1,5 @@
 import { Skeleton } from "@/components/ui/skeleton";
-import { PantallaCarga } from "@/components/shared/Carga";
+import { FotoCarga, PantallaCarga } from "@/components/shared/Carga";
 
 export default function CargandoCanchas() {
   return (
@@ -14,7 +14,7 @@ export default function CargandoCanchas() {
       <div className="grid grid-cols-2 gap-3.5 px-5 md:grid-cols-3 lg:grid-cols-4">
         {Array.from({ length: 6 }).map((_, i) => (
           <div key={i} className="flex flex-col overflow-hidden rounded-card bg-card shadow-sm">
-            <Skeleton className="h-24 w-full rounded-none" />
+            <FotoCarga className="h-24 w-full" />
             <div className="flex flex-col gap-1.5 p-3.5">
               <Skeleton className="h-4 w-3/4" />
               <Skeleton className="h-3 w-1/2" />

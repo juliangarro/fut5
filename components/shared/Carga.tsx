@@ -1,6 +1,7 @@
 import { ViewTransition } from "react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { BotonVolver } from "@/components/shared/BotonVolver";
+import { CanchaIlustracion } from "@/components/CanchaIlustracion";
 import { cn } from "@/lib/utils";
 
 // Piezas para los loading.tsx. Lo que ya se sabe sin pedir datos (el título
@@ -114,6 +115,18 @@ export function FichaCarga({ tamaño = "size-24" }: { tamaño?: string }) {
       <Skeleton className={cn(tamaño, "rounded-full")} />
       <Skeleton className="h-7 w-44" />
       <Skeleton className="h-4 w-28" />
+    </div>
+  );
+}
+
+/**
+ * Lugar de la foto de una cancha: la misma ilustración verde que muestra la
+ * cancha sin fotos, para que la pantalla no pase de verde a gris y a verde.
+ */
+export function FotoCarga({ className }: { className?: string }) {
+  return (
+    <div aria-hidden className={cn("overflow-hidden bg-sage", className)}>
+      <CanchaIlustracion className="size-full" />
     </div>
   );
 }

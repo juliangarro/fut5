@@ -37,6 +37,12 @@ function vigilar(page: Page, hallazgos: Hallazgo[], actual: { pantalla: string }
 
 async function asentar(page: Page) {
   await page.waitForLoadState("networkidle").catch(() => {});
+  // Una captura de página completa cambia el tamaño de la ventana; si una
+  // View Transition sigue corriendo, el navegador la aborta y lo reporta como
+  // error. Se espera a que termine para no anotar un error que no es de la app.
+  await page
+    .waitForFunction(() => !(document as unknown as { activeViewTransition?: unknown }).activeViewTransition, undefined, { timeout: 5_000 })
+    .catch(() => {});
   await page
     .waitForFunction(() => !document.querySelector('[data-slot="skeleton"]'), undefined, { timeout: 15_000 })
     .catch(() => {});
@@ -162,7 +168,8 @@ test.describe("recorrido completo", () => {
     if (await horario.count()) {
       await horario.click();
       await ver("cancha-horario-elegido");
-      await page.getByRole("link", { name: /Continuar/ }).click();
+      // Es un enlace con forma de botón (role="button").
+      await page.locator('a[href*="/reservar/"]').first().click();
       await page.waitForURL(/\/reservar\//);
       await ver("hoja-de-pago");
       await page.keyboard.press("Escape");
