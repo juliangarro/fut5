@@ -26,16 +26,17 @@ export function CanchaCard({
       <FotoCancha url={fotoUrl} alt={nombre} className="h-24 w-full rounded-none" />
       <div className="flex flex-col gap-0.5 pt-3 px-3.5 pb-3.5">
         <h3 className="text-[15px] font-bold text-foreground">{nombre}</h3>
-        <div className="flex items-center gap-1 text-[13px] text-neutral-800">
+        <div className="flex items-start gap-1 text-[13px] text-neutral-800">
           {ratingPromedio > 0 ? (
             <>
-              <Star className="size-3 shrink-0 fill-brand stroke-brand" />
+              <Star className="mt-[3px] size-3 shrink-0 fill-brand stroke-brand" />
               <span>{formatearPuntaje(ratingPromedio)}</span>
             </>
           ) : (
             <span>Nueva</span>
           )}
-          {descripcion && <span className="truncate">· {descripcion}</span>}
+          {/* Hasta dos líneas: en una sola, el cantón y la descripción se cortaban en el teléfono. */}
+          {descripcion && <span className="line-clamp-2">· {descripcion}</span>}
         </div>
         {precioDesde != null && (
           <span className="text-[15px] font-bold text-foreground">
