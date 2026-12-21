@@ -1,6 +1,6 @@
 import { createClient } from "@/lib/supabase/server";
 import { hoyCR } from "@/lib/fecha";
-import { ListaReservas, type ReservaConDatos } from "./ListaReservas";
+import { ListaReservas, type ReservaConDatos } from "../ListaReservas";
 
 // Activas: todavía necesitan atención o el partido no pasó (creada/en
 // revisión siempre, confirmada solo si la fecha no pasó todavía). Pasadas:

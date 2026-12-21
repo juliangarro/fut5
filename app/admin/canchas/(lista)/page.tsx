@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/shared/Enlace";
 import { formatearPuntaje } from "@/lib/formato";
 import { redirect } from "next/navigation";
 import { ImageOff, LandPlot } from "lucide-react";

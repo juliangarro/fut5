@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/shared/Enlace";
 import { ClipboardCheck, CircleCheck, Plus, LandPlot } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 import { vencerReservasAlVuelo } from "@/lib/vencerAlVuelo";

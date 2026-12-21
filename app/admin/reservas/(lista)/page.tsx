@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/shared/Enlace";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { vencerReservasAlVuelo } from "@/lib/vencerAlVuelo";
@@ -8,8 +8,8 @@ import { formatearColones, formatearDiaCorto, formatearRangoHoras, primeraMayusc
 import { EstadoReservaBadge } from "@/components/shared/EstadoReservaBadge";
 import { EmptyState } from "@/components/shared/EmptyState";
 import { Aviso } from "@/components/shared/Aviso";
-import { BotonCancelarManual } from "./BotonCancelarManual";
-import { BotonAsistencia } from "./BotonAsistencia";
+import { BotonCancelarManual } from "../BotonCancelarManual";
+import { BotonAsistencia } from "../BotonAsistencia";
 import { CalendarDays } from "lucide-react";
 import { buttonVariants } from "@/components/ui/button";
 

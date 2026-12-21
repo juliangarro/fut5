@@ -1,8 +1,9 @@
 import { Skeleton } from "@/components/ui/skeleton";
+import { PantallaCarga } from "@/components/shared/Carga";
 
 export default function CargandoCanchas() {
   return (
-    <div className="flex flex-col gap-4 pb-6">
+    <PantallaCarga className="flex flex-col gap-4 pb-6">
       <div className="flex flex-col gap-3.5 rounded-b-header bg-card px-5 pt-[52px] pb-4">
         <div className="flex items-center justify-between">
           <Skeleton className="h-6 w-32" />
@@ -21,6 +22,6 @@ export default function CargandoCanchas() {
           </div>
         ))}
       </div>
-    </div>
+    </PantallaCarga>
   );
 }
