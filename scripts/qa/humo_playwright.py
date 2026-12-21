@@ -39,6 +39,8 @@ RUTAS = {
               "/admin/clientes", "/admin/resenas", "/admin/insights", "/admin/perfil", "/admin/avisos",
               "/admin/mas"],
 }
+# Rutas que a propósito responden 404 (la página igual muestra su mensaje).
+RUTAS_404 = {"/ruta-que-no-existe", "/pago/token-invalido", "/futbolero/unirse/token-invalido"}
 CUENTAS = {"jugadora": "ana@staging.test", "dueno": "dueno@staging.test"}
 TAMANOS = {"telefono": (390, 844), "escritorio": (1440, 900)}
 
@@ -83,6 +85,8 @@ with sync_playwright() as p:
                 desborde = page.evaluate("document.documentElement.scrollWidth - window.innerWidth")
                 if desborde > 1:
                     anotar(rol, tam, ruta, f"desborde horizontal de {desborde}px")
+                if ruta in RUTAS_404:
+                    errores[:] = [e for e in errores if "status of 404" not in e]
                 for e in errores[:3]:
                     anotar(rol, tam, ruta, e[:300])
             ctx.close()
