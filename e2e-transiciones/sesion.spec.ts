@@ -37,10 +37,15 @@ async function tocarYMedir(page: Page, tocar: () => Promise<void>, señal: strin
   return Number(await page.evaluate(() => sessionStorage.getItem("medida-toque")));
 }
 
-/** Espera a que la pantalla termine de cargar: sin esqueletos ni pedidos en curso. */
+/**
+ * Espera a que la pantalla termine de cargar: documento listo y sin
+ * esqueletos. No espera "networkidle": el prefetch de los enlaces del dueño
+ * mantiene la red ocupada y esa espera no termina nunca.
+ */
 async function asentar(page: Page) {
-  await page.waitForLoadState("networkidle").catch(() => {});
+  await page.waitForLoadState("load");
   await page.waitForFunction(() => !document.querySelector('main [aria-busy="true"]'), undefined, { timeout: 15_000 });
+  await page.waitForTimeout(300);
 }
 
 async function entrar(page: Page, correo: string, destino: RegExp) {
