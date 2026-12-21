@@ -1,6 +1,7 @@
 import type { NextConfig } from "next";
 import path from "node:path";
 import { elegirLlave } from "./lib/supabase/llaves";
+import { encabezadosDeSeguridad } from "./lib/seguridad/encabezados";
 
 // La llave anon de staging vive en Vercel como NEXT_staging_SUPABASE_ANON_KEY,
 // que Next no expone al navegador por no empezar con NEXT_PUBLIC_. Acá se elige
@@ -26,6 +27,19 @@ const nextConfig: NextConfig = {
   // (ej. la pestaña de día seleccionada en SlotPicker) justo después de
   // interactuar con él, haciendo que los tests fallen de forma confusa.
   allowedDevOrigins: ["127.0.0.1"],
+  poweredByHeader: false,
+  async headers() {
+    return [
+      {
+        source: "/:path*",
+        headers: encabezadosDeSeguridad({
+          supabaseUrl: process.env.NEXT_PUBLIC_SUPABASE_URL,
+          desarrollo: process.env.NODE_ENV === "development",
+          preview: process.env.VERCEL_ENV === "preview",
+        }),
+      },
+    ];
+  },
 };
 
 export default nextConfig;
