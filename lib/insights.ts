@@ -85,30 +85,35 @@ export async function calcularInsights(
 
   const { desde, hasta, anteriorDesde, anteriorHasta } = rangoPeriodo(dias);
 
-  const { data: slots } = await supabase
-    .from("slots")
-    .select("id, fecha, hora_inicio, cancha_id")
-    .in("cancha_id", canchaIds)
-    .gte("fecha", anteriorDesde)
-    .lte("fecha", hasta);
-  const slotsList = (slots ?? []) as SlotCrudo[];
+  // Calificaciones no depende de slots/reservas: va en paralelo para ahorrar
+  // una ida y vuelta a la base.
+  const [{ slotsList, reservas }, { data: calificaciones }] = await Promise.all([
+    (async () => {
+      const { data: slots } = await supabase
+        .from("slots")
+        .select("id, fecha, hora_inicio, cancha_id")
+        .in("cancha_id", canchaIds)
+        .gte("fecha", anteriorDesde)
+        .lte("fecha", hasta);
+      const slotsList = (slots ?? []) as SlotCrudo[];
+      const slotIds = slotsList.map((s) => s.id);
+      const { data: reservas } = slotIds.length
+        ? await supabase
+            .from("reservas")
+            .select("id, futbolero_id, estado, monto, slot_id")
+            .in("slot_id", slotIds)
+        : { data: [] };
+      return { slotsList, reservas };
+    })(),
+    supabase
+      .from("calificaciones")
+      .select("puntaje, created_at")
+      .in("cancha_id", canchaIds)
+      .gte("created_at", desde)
+      .lte("created_at", `${hasta}T23:59:59`),
+  ]);
   const slotPorId = new Map(slotsList.map((s) => [s.id, s]));
-  const slotIds = slotsList.map((s) => s.id);
-
-  const { data: reservas } = slotIds.length
-    ? await supabase
-        .from("reservas")
-        .select("id, futbolero_id, estado, monto, slot_id")
-        .in("slot_id", slotIds)
-    : { data: [] };
   const reservasList = (reservas ?? []) as ReservaCruda[];
-
-  const { data: calificaciones } = await supabase
-    .from("calificaciones")
-    .select("puntaje, created_at")
-    .in("cancha_id", canchaIds)
-    .gte("created_at", desde)
-    .lte("created_at", `${hasta}T23:59:59`);
   const calificacionesList = (calificaciones ?? []) as CalificacionCruda[];
 
   const enPeriodo = (fecha: string) => fecha >= desde && fecha <= hasta;
@@ -183,11 +188,14 @@ export async function calcularInsights(
   let proporcionRecurrentesPct: number | null = null;
   let clientesTop: DatosInsights["clientesTop"] = [];
   if (futboleroIdsPeriodo.length) {
-    const { data: todasConfirmadas } = await supabase
-      .from("reservas")
-      .select("futbolero_id, slot_id")
-      .eq("estado", "confirmada")
-      .in("futbolero_id", futboleroIdsPeriodo);
+    const [{ data: todasConfirmadas }, { data: futboleros }] = await Promise.all([
+      supabase
+        .from("reservas")
+        .select("futbolero_id, slot_id")
+        .eq("estado", "confirmada")
+        .in("futbolero_id", futboleroIdsPeriodo),
+      supabase.from("usuarios").select("id, nombre").in("id", futboleroIdsPeriodo),
+    ]);
     const conteoPorFutbolero = new Map<string, number>();
     for (const r of todasConfirmadas ?? []) {
       if (!r.futbolero_id) continue;
@@ -196,10 +204,6 @@ export async function calcularInsights(
     const recurrentes = [...conteoPorFutbolero.values()].filter((n) => n > 1).length;
     proporcionRecurrentesPct = (recurrentes / futboleroIdsPeriodo.length) * 100;
 
-    const { data: futboleros } = await supabase
-      .from("usuarios")
-      .select("id, nombre")
-      .in("id", futboleroIdsPeriodo);
     const nombrePorId = new Map((futboleros ?? []).map((f) => [f.id, f.nombre]));
     clientesTop = [...conteoPorFutbolero.entries()]
       .sort((a, b) => b[1] - a[1])

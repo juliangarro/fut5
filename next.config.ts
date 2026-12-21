@@ -28,6 +28,16 @@ const nextConfig: NextConfig = {
   // interactuar con él, haciendo que los tests fallen de forma confusa.
   allowedDevOrigins: ["127.0.0.1"],
   poweredByHeader: false,
+  // Las pantallas del dueño son dinámicas y Next 16 no las guarda en el
+  // cliente (staleTimes.dynamic = 0): volver a una pestaña ya visitada pedía
+  // todo de nuevo al servidor. 30 s permite ir y volver entre pestañas sin
+  // esperar. Las acciones que cambian datos llaman a revalidatePath o
+  // router.refresh, que vacían ese caché, así que no se ven datos viejos
+  // después de confirmar, rechazar o crear algo.
+  // node_modules/next/dist/docs/01-app/03-api-reference/05-config/01-next-config-js/staleTimes.md
+  experimental: {
+    staleTimes: { dynamic: 30 },
+  },
   async headers() {
     return [
       {

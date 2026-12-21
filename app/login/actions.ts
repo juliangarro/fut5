@@ -77,8 +77,13 @@ export async function cerrarSesion(): Promise<{ ok: true }> {
   return { ok: true };
 }
 
+// Alcance "local": cierra solo la sesión de este navegador. El valor por
+// defecto de Supabase ("global") cerraba la cuenta en todos los dispositivos
+// (QA, 2026-12-21). Las otras pestañas de este mismo navegador se enteran por
+// VigiaSesion. Con "local", supabase-js borra las cookies de acá aunque Auth
+// no responda (auth-js, GoTrueClient._signOut), así que no hace falta un
+// segundo intento.
 async function cerrarSesionEnServidor() {
   const supabase = await createClient();
-  const { error } = await supabase.auth.signOut();
-  if (error) await supabase.auth.signOut({ scope: "local" });
+  await supabase.auth.signOut({ scope: "local" });
 }

@@ -3,6 +3,16 @@
 Ver SPEC.md 10.7. Registro breve de decisiones no cubiertas explícitamente por
 SPEC.md, para que el siguiente agente no tenga que re-descubrir el contexto.
 
+## 2026-12-21 — Dueño: consultas en paralelo; la región de staging queda como está
+
+**Qué:** Validaciones, Reservas y Estadísticas hacen en paralelo las consultas que no dependen entre sí (Validaciones pasó de 10 idas y vueltas seguidas a 5), y `staleTimes.dynamic` es 30 s en `next.config.ts` para volver a una pestaña sin esperar.
+
+**Por qué:** QA midió al dueño en staging entre 1 y 3 s por pantalla y 7,3 s la primera carga, con la base respondiendo en menos de 2 ms por consulta (pg_stat_statements). El tiempo se va en la red: las funciones corren en `iad1` (Virginia) y la base de staging está en us-west-2 (Oregón), unos 70 ms por ida y vuelta. Producción no tiene ese cruce: su base está en us-east-1, junto a `iad1`.
+
+**Descartado:** elegir la región por entorno con `vercel.ts`. Vercel lee `vercel.ts` de forma estática: con `process.env.VERCEL_ENV` adentro de `regions` el despliegue falla ("regions should NOT have fewer than 1 items") o queda en `iad1`, y en `buildCommand` lo rechaza ("Dynamic values found in static properties"). Cambiar la región del proyecto entero movería también producción.
+
+**A vigilar:** para que staging se parezca a producción hay dos caminos, los dos de Julián: un proyecto de Vercel aparte para staging fijado en Oregón, o recrear la base de staging en us-east-1.
+
 ## 2026-12-21 — QA exploratoria con agent-browser y webapp-testing
 
 **Qué:** el repo trae dos herramientas de pruebas como usuario final: agent-browser (CLI de Vercel Labs, dependencia de desarrollo fijada, con su método `dogfood`) y el skill webapp-testing de Anthropic (Playwright en Python). El skill propio `qa-exploratoria` dice cómo usarlas en Dale Cancha, y `scripts/qa/` tiene un humo automático (todas las rutas, 3 roles, teléfono y escritorio) que también corre en CI contra el Supabase local. Las cuentas de prueba entran con un acceso de un solo uso (`scripts/qa/sesion.mjs`), sin contraseñas.

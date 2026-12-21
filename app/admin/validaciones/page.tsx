@@ -12,49 +12,63 @@ import { usuarioActual } from "@/lib/supabase/usuario";
 // frecuencia de uso, por eso no está recortada por cancha individual.
 export default async function ValidacionesPage() {
   const supabase = await createClient();
-  await vencerReservasAlVuelo(supabase);
   const user = await usuarioActual();
   if (!user) return null;
 
-  const { data: canchas } = await supabase
-    .from("canchas")
-    .select("id, nombre")
-    .eq("admin_id", user.id);
-  const canchaPorId = new Map((canchas ?? []).map((c) => [c.id, c]));
-  const canchaIds = (canchas ?? []).map((c) => c.id);
+  // Las consultas van en paralelo donde no dependen una de otra: cada ida y
+  // vuelta a la base suma latencia de red, y en serie eran ~10 seguidas.
+  // vencerReservasAlVuelo corre a la par de canchas→slots, porque solo cambia
+  // el estado de reservas, que se lee después.
+  const [, { canchas, slots }] = await Promise.all([
+    vencerReservasAlVuelo(supabase),
+    (async () => {
+      const { data: canchas } = await supabase
+        .from("canchas")
+        .select("id, nombre")
+        .eq("admin_id", user.id);
+      const canchaIds = (canchas ?? []).map((c) => c.id);
+      const { data: slots } = canchaIds.length
+        ? await supabase
+            .from("slots")
+            .select("id, fecha, hora_inicio, hora_fin, cancha_id")
+            .in("cancha_id", canchaIds)
+        : { data: [] };
+      return { canchas: canchas ?? [], slots: slots ?? [] };
+    })(),
+  ]);
+  const canchaPorId = new Map(canchas.map((c) => [c.id, c]));
+  const slotPorId = new Map(slots.map((s) => [s.id, s]));
+  const slotIds = slots.map((s) => s.id);
 
-  const { data: slots } = canchaIds.length
-    ? await supabase
-        .from("slots")
-        .select("id, fecha, hora_inicio, hora_fin, cancha_id")
-        .in("cancha_id", canchaIds)
-    : { data: [] };
-  const slotPorId = new Map((slots ?? []).map((s) => [s.id, s]));
-  const slotIds = (slots ?? []).map((s) => s.id);
+  const cargarCola = async (): Promise<ItemCola[]> => {
+    const { data: reservas } = slotIds.length
+      ? await supabase
+          .from("reservas")
+          .select("id, futbolero_id, slot_id, monto, comprobante_url, expira_at")
+          .eq("estado", "pendiente_validacion")
+          .in("slot_id", slotIds)
+          .order("comprobante_subido_at", { ascending: true })
+      : { data: [] };
 
-  const { data: reservas } = slotIds.length
-    ? await supabase
-        .from("reservas")
-        .select("id, futbolero_id, slot_id, monto, comprobante_url, expira_at")
-        .eq("estado", "pendiente_validacion")
-        .in("slot_id", slotIds)
-        .order("comprobante_subido_at", { ascending: true })
-    : { data: [] };
+    const futboleroIds = idsDeFutboleros(reservas ?? []);
+    const [{ data: futboleros }, urls] = await Promise.all([
+      futboleroIds.length
+        ? supabase.from("usuarios").select("id, nombre, telefono").in("id", futboleroIds)
+        : Promise.resolve({ data: [] as { id: string; nombre: string; telefono: string | null }[] }),
+      Promise.all(
+        (reservas ?? []).map((reserva) =>
+          reserva.comprobante_url
+            ? obtenerUrlComprobanteFirmada(supabase, reserva.comprobante_url, reserva.id)
+            : Promise.resolve(null)
+        )
+      ),
+    ]);
+    const futboleroPorId = new Map((futboleros ?? []).map((f) => [f.id, f]));
 
-  const futboleroIds = idsDeFutboleros(reservas ?? []);
-  const { data: futboleros } = futboleroIds.length
-    ? await supabase.from("usuarios").select("id, nombre, telefono").in("id", futboleroIds)
-    : { data: [] };
-  const futboleroPorId = new Map((futboleros ?? []).map((f) => [f.id, f]));
-
-  const items: ItemCola[] = await Promise.all(
-    (reservas ?? []).map(async (reserva) => {
+    return (reservas ?? []).map((reserva, i) => {
       const slot = slotPorId.get(reserva.slot_id)!;
       const cancha = canchaPorId.get(slot.cancha_id);
       const futbolero = futboleroPorId.get(reserva.futbolero_id ?? "");
-      const comprobanteUrlFirmada = reserva.comprobante_url
-        ? await obtenerUrlComprobanteFirmada(supabase, reserva.comprobante_url, reserva.id)
-        : null;
       return {
         reservaId: reserva.id,
         canchaId: slot.cancha_id,
@@ -65,62 +79,70 @@ export default async function ValidacionesPage() {
         horaInicio: slot.hora_inicio,
         horaFin: slot.hora_fin,
         monto: reserva.monto,
-        comprobanteUrlFirmada,
+        comprobanteUrlFirmada: urls[i],
         expiraAt: reserva.expira_at,
       };
-    })
-  );
+    });
+  };
 
-  const { data: reservasGrupales } = slotIds.length
-    ? await supabase
-        .from("reservas")
-        .select("id, futbolero_id, slot_id")
-        .eq("modo_cobro", "grupal")
-        .eq("estado", "creada")
-        .in("slot_id", slotIds)
-    : { data: [] };
-  const reservaGrupalPorId = new Map((reservasGrupales ?? []).map((r) => [r.id, r]));
-  const reservaGrupalIds = (reservasGrupales ?? []).map((r) => r.id);
+  const cargarAportes = async (): Promise<ItemAporte[]> => {
+    const { data: reservasGrupales } = slotIds.length
+      ? await supabase
+          .from("reservas")
+          .select("id, futbolero_id, slot_id")
+          .eq("modo_cobro", "grupal")
+          .eq("estado", "creada")
+          .in("slot_id", slotIds)
+      : { data: [] };
+    const reservaGrupalPorId = new Map((reservasGrupales ?? []).map((r) => [r.id, r]));
+    const reservaGrupalIds = (reservasGrupales ?? []).map((r) => r.id);
+    const organizadorIds = idsDeFutboleros(reservasGrupales ?? []);
 
-  const { data: aportesPendientes } = reservaGrupalIds.length
-    ? await supabase
-        .from("aportes")
-        .select("id, reserva_id, nombre, monto, comprobante_url")
-        .eq("estado", "comprobante_subido")
-        .in("reserva_id", reservaGrupalIds)
-        .order("comprobante_subido_at", { ascending: true })
-    : { data: [] };
+    const [{ data: organizadores }, aportes] = await Promise.all([
+      organizadorIds.length
+        ? supabase.from("usuarios").select("id, nombre").in("id", organizadorIds)
+        : Promise.resolve({ data: [] as { id: string; nombre: string }[] }),
+      (async () => {
+        const { data: aportesPendientes } = reservaGrupalIds.length
+          ? await supabase
+              .from("aportes")
+              .select("id, reserva_id, nombre, monto, comprobante_url")
+              .eq("estado", "comprobante_subido")
+              .in("reserva_id", reservaGrupalIds)
+              .order("comprobante_subido_at", { ascending: true })
+          : { data: [] };
+        return Promise.all(
+          (aportesPendientes ?? []).map(async (aporte) => ({
+            aporte,
+            url: aporte.comprobante_url
+              ? await obtenerUrlComprobanteFirmada(supabase, aporte.comprobante_url, aporte.reserva_id)
+              : null,
+          }))
+        );
+      })(),
+    ]);
+    const organizadorPorId = new Map((organizadores ?? []).map((o) => [o.id, o]));
 
-  const organizadorIds = [
-    ...idsDeFutboleros(reservasGrupales ?? []),
-  ];
-  const { data: organizadores } = organizadorIds.length
-    ? await supabase.from("usuarios").select("id, nombre").in("id", organizadorIds)
-    : { data: [] };
-  const organizadorPorId = new Map((organizadores ?? []).map((o) => [o.id, o]));
-
-  const itemsAportes: ItemAporte[] = await Promise.all(
-    (aportesPendientes ?? []).map(async (aporte) => {
+    return aportes.map(({ aporte, url }) => {
       const reservaGrupal = reservaGrupalPorId.get(aporte.reserva_id)!;
       const slot = slotPorId.get(reservaGrupal.slot_id)!;
       const cancha = canchaPorId.get(slot.cancha_id);
       const organizador = organizadorPorId.get(reservaGrupal.futbolero_id ?? "");
-      const comprobanteUrlFirmada = aporte.comprobante_url
-        ? await obtenerUrlComprobanteFirmada(supabase, aporte.comprobante_url, aporte.reserva_id)
-        : null;
       return {
         aporteId: aporte.id,
         nombre: aporte.nombre,
         monto: aporte.monto,
-        comprobanteUrlFirmada,
+        comprobanteUrlFirmada: url,
         canchaNombre: cancha?.nombre ?? "Cancha",
         organizadorNombre: organizador?.nombre ?? "Futbolero",
         fecha: slot.fecha,
         horaInicio: slot.hora_inicio,
         horaFin: slot.hora_fin,
       };
-    })
-  );
+    });
+  };
+
+  const [items, itemsAportes] = await Promise.all([cargarCola(), cargarAportes()]);
 
   return (
     <>
