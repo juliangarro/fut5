@@ -1,4 +1,5 @@
 import { RatingStars } from "./RatingStars";
+import { formatearPuntaje } from "@/lib/formato";
 
 // puntaje siempre es 1-5 (constraint de DB), así que un promedio de
 // exactamente 0 solo puede significar "sin calificaciones todavía" —
@@ -10,7 +11,7 @@ export function RatingResumen({ ratingPromedio }: { ratingPromedio: number }) {
   return (
     <div className="flex items-center gap-1.5">
       <RatingStars puntaje={Math.round(ratingPromedio)} />
-      <span className="text-sm text-muted-foreground">{ratingPromedio.toFixed(1)}</span>
+      <span className="text-sm text-muted-foreground">{formatearPuntaje(ratingPromedio)}</span>
     </div>
   );
 }

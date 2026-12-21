@@ -1,5 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { createClient } from "@/lib/supabase/server";
+import { despuesDeResponder } from "@/lib/despuesDeResponder";
+import { avisarCambioReserva } from "@/lib/avisosReserva";
 
 const TIPOS_PERMITIDOS = ["image/jpeg", "image/png", "image/webp"];
 const TAMANO_MAXIMO_BYTES = 5 * 1024 * 1024;
@@ -80,5 +82,6 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
     return NextResponse.json({ error: errorUpdate.message }, { status: 500 });
   }
 
+  despuesDeResponder(() => avisarCambioReserva(reservaId, "comprobante_subido"));
   return NextResponse.json({ ok: true });
 }

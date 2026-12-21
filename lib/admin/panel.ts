@@ -1,7 +1,8 @@
 import "server-only";
+import { idsDeFutboleros, nombreCliente } from "@/lib/clienteReserva";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "@/lib/types/database";
-import { hoyCR, sumarDiasCR } from "@/lib/fecha";
+import { hoyCR, sumarDiasCR, yaEmpezoCR } from "@/lib/fecha";
 import { calcularInsights } from "@/lib/insights";
 import { contarPendientes } from "@/lib/admin/contarPendientes";
 
@@ -57,38 +58,59 @@ export async function datosPanel(
   const ayer = sumarDiasCR(hoy, -1);
   const finSemana = sumarDiasCR(hoy, 6);
 
-  const [{ data: slotsHoy }, { data: slotsAyer }, { data: slotsSemana }, insights, pendientes] =
-    await Promise.all([
-      supabase.from("slots").select("id").in("cancha_id", canchaIds).eq("fecha", hoy),
-      supabase.from("slots").select("id").in("cancha_id", canchaIds).eq("fecha", ayer),
-      supabase
-        .from("slots")
-        .select("id, cancha_id")
-        .in("cancha_id", canchaIds)
-        .gte("fecha", hoy)
-        .lte("fecha", finSemana),
-      calcularInsights(supabase, canchaIds, 7),
-      contarPendientes(supabase, adminId),
-    ]);
+  // Cada cadena (horarios → reservas → nombres) depende de la anterior, pero
+  // las cadenas no dependen entre sí: corren todas a la vez. Con la base lejos
+  // de las funciones, cada consulta en serie suma una ida y vuelta.
+  const reservasDeHoy = async () => {
+    const { data: slots } = await supabase.from("slots").select("id").in("cancha_id", canchaIds).eq("fecha", hoy);
+    const ids = (slots ?? []).map((s) => s.id);
+    if (!ids.length) return [];
+    const { data } = await supabase
+      .from("reservas")
+      .select("id, estado, monto")
+      .in("slot_id", ids)
+      .in("estado", ["confirmada", "pendiente_validacion"]);
+    return data ?? [];
+  };
+  const reservasDeAyer = async () => {
+    const { data: slots } = await supabase.from("slots").select("id").in("cancha_id", canchaIds).eq("fecha", ayer);
+    const ids = (slots ?? []).map((s) => s.id);
+    if (!ids.length) return { huboHorarios: false, cantidad: 0 };
+    const { data } = await supabase
+      .from("reservas")
+      .select("id")
+      .in("slot_id", ids)
+      .in("estado", ["confirmada", "pendiente_validacion"]);
+    return { huboHorarios: true, cantidad: (data ?? []).length };
+  };
+  const partidosFuturos = async () => {
+    const { data: slots } = await supabase
+      .from("slots")
+      .select("id, cancha_id, fecha, hora_inicio")
+      .in("cancha_id", canchaIds)
+      .gte("fecha", hoy);
+    const ids = (slots ?? []).map((s) => s.id);
+    if (!ids.length) return { slots: slots ?? [], reservas: [], futboleros: [] };
+    const { data: reservas } = await supabase
+      .from("reservas")
+      .select("id, monto, slot_id, futbolero_id, cliente_nombre")
+      .in("slot_id", ids)
+      .eq("estado", "confirmada");
+    const futboleroIds = idsDeFutboleros(reservas ?? []);
+    const { data: futboleros } = futboleroIds.length
+      ? await supabase.from("usuarios").select("id, nombre").in("id", futboleroIds)
+      : { data: [] };
+    return { slots: slots ?? [], reservas: reservas ?? [], futboleros: futboleros ?? [] };
+  };
 
-  const slotIdsHoy = (slotsHoy ?? []).map((s) => s.id);
-  const slotIdsAyer = (slotsAyer ?? []).map((s) => s.id);
-
-  const { data: reservasHoyData } = slotIdsHoy.length
-    ? await supabase
-        .from("reservas")
-        .select("id, estado, monto")
-        .in("slot_id", slotIdsHoy)
-        .in("estado", ["confirmada", "pendiente_validacion"])
-    : { data: [] };
-
-  const { data: reservasAyerData } = slotIdsAyer.length
-    ? await supabase
-        .from("reservas")
-        .select("id")
-        .in("slot_id", slotIdsAyer)
-        .in("estado", ["confirmada", "pendiente_validacion"])
-    : { data: [] };
+  const [reservasHoyData, ayerDatos, { data: slotsSemana }, insights, pendientes, futuros] = await Promise.all([
+    reservasDeHoy(),
+    reservasDeAyer(),
+    supabase.from("slots").select("id, cancha_id").in("cancha_id", canchaIds).gte("fecha", hoy).lte("fecha", finSemana),
+    calcularInsights(supabase, canchaIds, 7),
+    contarPendientes(supabase, adminId),
+    partidosFuturos(),
+  ]);
 
   const reservasHoy = (reservasHoyData ?? []).length;
   const ingresosHoy = (reservasHoyData ?? [])
@@ -98,7 +120,7 @@ export async function datosPanel(
   // "solo si ayer hay datos": se toma como proxy si existían horarios
   // cargados ayer — sin eso no hay base real de comparación (podría ser
   // simplemente que la cancha no operaba ese día).
-  const reservasHoyDeltaAyer = slotIdsAyer.length > 0 ? reservasHoy - (reservasAyerData ?? []).length : null;
+  const reservasHoyDeltaAyer = ayerDatos.huboHorarios ? reservasHoy - ayerDatos.cantidad : null;
 
   const horariosSemanaPorCancha: Record<string, number> = {};
   for (const slot of slotsSemana ?? []) {
@@ -108,36 +130,17 @@ export async function datosPanel(
   // Próximos partidos: hasta 5 reservas confirmadas con fecha >= hoy. Se
   // arma con consultas separadas (no embeds de PostgREST) para mantener el
   // mismo patrón manual que el resto del código con este cliente tipado.
-  const { data: slotsFuturos } = await supabase
-    .from("slots")
-    .select("id, cancha_id, fecha, hora_inicio")
-    .in("cancha_id", canchaIds)
-    .gte("fecha", hoy);
-  const slotFuturoPorId = new Map((slotsFuturos ?? []).map((s) => [s.id, s]));
-  const slotIdsFuturos = (slotsFuturos ?? []).map((s) => s.id);
+  const slotFuturoPorId = new Map(futuros.slots.map((s) => [s.id, s]));
+  const futboleroPorId = new Map(futuros.futboleros.map((f) => [f.id, f.nombre]));
 
-  const { data: reservasConfirmadas } = slotIdsFuturos.length
-    ? await supabase
-        .from("reservas")
-        .select("id, monto, slot_id, futbolero_id")
-        .in("slot_id", slotIdsFuturos)
-        .eq("estado", "confirmada")
-    : { data: [] };
-
-  const futboleroIds = [...new Set((reservasConfirmadas ?? []).map((r) => r.futbolero_id))];
-  const { data: futboleros } = futboleroIds.length
-    ? await supabase.from("usuarios").select("id, nombre").in("id", futboleroIds)
-    : { data: [] };
-  const futboleroPorId = new Map((futboleros ?? []).map((f) => [f.id, f.nombre]));
-
-  const proximosPartidos: ProximoPartido[] = (reservasConfirmadas ?? [])
+  const proximosPartidos: ProximoPartido[] = futuros.reservas
     .flatMap((reserva) => {
       const slot = slotFuturoPorId.get(reserva.slot_id);
-      if (!slot) return [];
+      if (!slot || yaEmpezoCR(slot.fecha, slot.hora_inicio)) return [];
       return [
         {
           reservaId: reserva.id,
-          futboleroNombre: futboleroPorId.get(reserva.futbolero_id) ?? "Futbolero",
+          futboleroNombre: nombreCliente(reserva, futboleroPorId),
           canchaId: slot.cancha_id,
           fecha: slot.fecha,
           horaInicio: slot.hora_inicio,

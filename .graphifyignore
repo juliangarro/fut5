@@ -1,0 +1,2 @@
+# Generado por scripts/staging/build.sh: duplica todas las migraciones y confunde las búsquedas.
+scripts/staging/schema.sql

@@ -1,15 +1,14 @@
 import { redirect } from "next/navigation";
-import Link from "next/link";
+import Link from "@/components/shared/Enlace";
 import { createClient } from "@/lib/supabase/server";
 import { Button } from "@/components/ui/button";
 import { CanchaIlustracion } from "@/components/CanchaIlustracion";
 import { Marca } from "@/components/shared/Marca";
+import { usuarioActual } from "@/lib/supabase/usuario";
 
 export default async function Home() {
   const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  const user = await usuarioActual();
 
   if (user) {
     const { data: perfil } = await supabase
@@ -45,7 +44,7 @@ export default async function Home() {
           variant="outline"
           className="w-full"
           nativeButton={false}
-          render={<Link href="/login?modo=crear" />}
+          render={<Link href="/register" />}
         >
           Crear cuenta
         </Button>

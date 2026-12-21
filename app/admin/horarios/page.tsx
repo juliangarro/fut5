@@ -1,16 +1,15 @@
-import Link from "next/link";
+import Link from "@/components/shared/Enlace";
 import { redirect } from "next/navigation";
-import { Calendar } from "lucide-react";
+import { Calendar, ChevronRight } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 import { Card } from "@/components/ui/card";
 import { EmptyState } from "@/components/shared/EmptyState";
+import { usuarioActual } from "@/lib/supabase/usuario";
 
 // D6: con 1 sola cancha, ir directo a crear horario ahí. Con varias, elegir.
 export default async function HorariosAdminPage() {
   const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  const user = await usuarioActual();
   if (!user) redirect("/login");
 
   const { data: canchas } = await supabase
@@ -45,8 +44,10 @@ export default async function HorariosAdminPage() {
         {canchas!.map((cancha) => (
           <li key={cancha.id}>
             <Link href={`/admin/canchas/${cancha.id}/slots/nueva`}>
-              <Card className="rounded-fila bg-background px-4 py-3.5 shadow-none">
+              {/* Tarjeta arena con flecha: sobre el fondo crema se tiene que ver que se toca. */}
+              <Card className="flex-row items-center justify-between rounded-fila bg-card px-4 py-3.5 shadow-none">
                 <p className="font-bold text-[17px]">{cancha.nombre}</p>
+                <ChevronRight className="size-4 text-neutral-600" aria-hidden="true" />
               </Card>
             </Link>
           </li>

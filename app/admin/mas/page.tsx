@@ -1,11 +1,15 @@
-import Link from "next/link";
-import { LandPlot, ChartColumn, Plus, ChevronRight } from "lucide-react";
-import { logout } from "@/app/login/actions";
-import { Button } from "@/components/ui/button";
+import Link from "@/components/shared/Enlace";
+import { LandPlot, ChartColumn, Plus, ChevronRight, Star, Store, CalendarDays, Bell, Users } from "lucide-react";
+import { BotonCerrarSesion } from "@/components/shared/BotonCerrarSesion";
 
 const LINKS = [
+  { href: "/admin/reservas", label: "Reservas", icono: CalendarDays },
   { href: "/admin/canchas", label: "Canchas", icono: LandPlot },
   { href: "/admin/insights", label: "Estadísticas", icono: ChartColumn },
+  { href: "/admin/clientes", label: "Clientes", icono: Users },
+  { href: "/admin/resenas", label: "Reseñas", icono: Star },
+  { href: "/admin/perfil", label: "Mi negocio", icono: Store },
+  { href: "/admin/avisos", label: "Avisos", icono: Bell },
   { href: "/admin/canchas/nueva", label: "Nueva cancha", icono: Plus },
 ];
 
@@ -32,11 +36,9 @@ export default function MasAdminPage() {
           );
         })}
       </ul>
-      <form action={logout} className="mt-2">
-        <Button type="submit" variant="outline" size="lg" className="w-full">
-          Salir
-        </Button>
-      </form>
+      <div className="mt-2">
+        <BotonCerrarSesion />
+      </div>
     </div>
   );
 }

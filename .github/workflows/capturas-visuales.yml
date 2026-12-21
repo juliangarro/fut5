@@ -1,0 +1,56 @@
+# Capturas base de la regresión visual (npm run test:visual).
+# Corre al tocar e2e-visual/ o a mano desde Actions: levanta la base
+# LOCAL de Supabase (nunca producción), genera o actualiza las capturas de
+# e2e-visual/ y las sube a la misma rama en un commit.
+name: Capturas visuales
+
+on:
+  # Corre solo al subir cambios a las pruebas visuales (y así crea las
+  # capturas base la primera vez); el commit del bot no lo vuelve a disparar.
+  push:
+    paths:
+      - "e2e-visual/**.ts"
+      - "playwright.visual.config.ts"
+      - ".github/workflows/capturas-visuales.yml"
+  workflow_dispatch:
+    inputs:
+      actualizar:
+        description: "Regenerar las capturas base (true) o solo comparar (false)"
+        type: boolean
+        default: true
+
+permissions:
+  contents: write
+
+jobs:
+  capturas:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      # A veces un puerto del runner queda ocupado al primer intento.
+      # CLI desde npm: pedir 'latest' a la API de GitHub a veces se queda sin cupo.
+      - run: npx --yes supabase@2 start || (npx --yes supabase@2 stop --no-backup && sleep 5 && npx --yes supabase@2 start)
+      - run: npx playwright install --with-deps chromium
+      - name: Comparar o regenerar capturas
+        run: npm run test:visual -- ${{ (github.event_name == 'push' || inputs.actualizar) && '--update-snapshots' || '' }}
+      - name: Subir capturas nuevas a la rama
+        if: ${{ github.event_name == 'push' || inputs.actualizar }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add e2e-visual
+          git diff --cached --quiet || git commit -m "test(visual): capturas base actualizadas"
+          # Si mientras corría alguien subió otro commit, ponerse al día antes.
+          git pull --rebase origin "${GITHUB_REF_NAME}"
+          git push
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: diferencias-visuales
+          path: test-results/

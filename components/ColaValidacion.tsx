@@ -1,5 +1,6 @@
 "use client";
 
+import { formatearTelefono } from "@/lib/telefono";
 import { useEffect, useMemo, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
@@ -46,9 +47,22 @@ function useTextoVence(expiraAt: string | null): string {
   return minutos <= 0 ? "venciendo…" : `vence en ${minutos} min`;
 }
 
-function ItemExpandido({ item, hoy }: { item: ItemCola; hoy: string }) {
+function ItemExpandido({
+  item,
+  hoy,
+  onResuelto,
+}: {
+  item: ItemCola;
+  hoy: string;
+  /** Saca la fila de la cola apenas el servidor confirma, sin esperar el refresh. */
+  onResuelto: (reservaId: string) => void;
+}) {
   const router = useRouter();
-  const [pending, startTransition] = useTransition();
+  const [refrescando, startTransition] = useTransition();
+  // Mientras viaja el pedido los botones quedan apagados: sin esto, un doble
+  // toque mandaba dos confirmaciones.
+  const [enviando, setEnviando] = useState(false);
+  const pending = enviando || refrescando;
   const [dialogoRechazo, setDialogoRechazo] = useState(false);
   const [comprobanteAbierto, setComprobanteAbierto] = useState(false);
   const [motivo, setMotivo] = useState("");
@@ -56,14 +70,22 @@ function ItemExpandido({ item, hoy }: { item: ItemCola; hoy: string }) {
 
   async function confirmar() {
     setError(null);
-    const res = await fetch(`/api/reservas/${item.reservaId}/confirmar`, { method: "POST" });
-    const json = await res.json();
-    if (!res.ok) {
-      toast.error(json.error ?? "Error al confirmar.");
-      return;
+    setEnviando(true);
+    try {
+      const res = await fetch(`/api/reservas/${item.reservaId}/confirmar`, { method: "POST" });
+      const json = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        toast.error(json.error ?? "Error al confirmar.");
+        return;
+      }
+      toast.success("Reserva confirmada");
+      onResuelto(item.reservaId);
+      startTransition(() => router.refresh());
+    } catch {
+      toast.error("No se pudo confirmar. Revisá tu conexión e intentá de nuevo.");
+    } finally {
+      setEnviando(false);
     }
-    toast.success("Reserva confirmada");
-    startTransition(() => router.refresh());
   }
 
   async function rechazar() {
@@ -72,19 +94,27 @@ function ItemExpandido({ item, hoy }: { item: ItemCola; hoy: string }) {
       return;
     }
     setError(null);
-    const res = await fetch(`/api/reservas/${item.reservaId}/rechazar`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ motivo }),
-    });
-    const json = await res.json();
-    if (!res.ok) {
-      toast.error(json.error ?? "Error al rechazar.");
-      return;
+    setEnviando(true);
+    try {
+      const res = await fetch(`/api/reservas/${item.reservaId}/rechazar`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ motivo }),
+      });
+      const json = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        toast.error(json.error ?? "Error al rechazar.");
+        return;
+      }
+      toast.success("Reserva rechazada");
+      setDialogoRechazo(false);
+      onResuelto(item.reservaId);
+      startTransition(() => router.refresh());
+    } catch {
+      toast.error("No se pudo rechazar. Revisá tu conexión e intentá de nuevo.");
+    } finally {
+      setEnviando(false);
     }
-    toast.success("Reserva rechazada");
-    setDialogoRechazo(false);
-    startTransition(() => router.refresh());
   }
 
   return (
@@ -115,7 +145,7 @@ function ItemExpandido({ item, hoy }: { item: ItemCola; hoy: string }) {
             <Badge variant="neutral">{item.canchaNombre}</Badge>
           </div>
           <p className="text-[15px] text-muted-foreground">
-            {item.futboleroTelefono ? `${item.futboleroTelefono} · ` : ""}
+            {item.futboleroTelefono ? `${formatearTelefono(item.futboleroTelefono)} · ` : ""}
             {formatearDiaCorto(item.fecha, hoy)} {formatearRangoHoras(item.horaInicio, item.horaFin)}
           </p>
           <div className="flex items-center gap-3">
@@ -139,7 +169,7 @@ function ItemExpandido({ item, hoy }: { item: ItemCola; hoy: string }) {
             size="lg"
             disabled={pending}
             onClick={confirmar}
-            className="flex-1"
+            className="w-full sm:flex-1"
           >
             Confirmar reserva
           </Button>
@@ -149,7 +179,7 @@ function ItemExpandido({ item, hoy }: { item: ItemCola; hoy: string }) {
             size="lg"
             disabled={pending}
             onClick={() => setDialogoRechazo(true)}
-            className="flex-1 border-terracota-400 text-terracota-800"
+            className="w-full border-terracota-400 sm:flex-1 text-terracota-800"
           >
             Rechazar con motivo
           </Button>
@@ -183,7 +213,7 @@ function ItemExpandido({ item, hoy }: { item: ItemCola; hoy: string }) {
           <Textarea
             id="motivo-rechazo"
             value={motivo}
-            onChange={(e) => setMotivo(e.target.value)}
+            onChange={(e) => { setMotivo(e.target.value); setError(null); }}
             placeholder="Ej. el monto no coincide con el precio del horario"
             rows={3}
           />
@@ -223,7 +253,15 @@ function FilaColapsada({ item, hoy, onAbrir }: { item: ItemCola; hoy: string; on
   );
 }
 
-export function ColaValidacion({ items, hoy }: { items: ItemCola[]; hoy: string }) {
+export function ColaValidacion({ items: itemsServidor, hoy }: { items: ItemCola[]; hoy: string }) {
+  // Las reservas ya confirmadas o rechazadas salen de la cola al instante;
+  // el refresh del servidor llega después y las quita igual.
+  const [resueltos, setResueltos] = useState<ReadonlySet<string>>(() => new Set());
+  const items = useMemo(
+    () => itemsServidor.filter((i) => !resueltos.has(i.reservaId)),
+    [itemsServidor, resueltos]
+  );
+  const marcarResuelto = (reservaId: string) => setResueltos((prev) => new Set(prev).add(reservaId));
   const canchas = useMemo(() => {
     const vistas = new Map<string, string>();
     for (const item of items) vistas.set(item.canchaId, item.canchaNombre);
@@ -243,7 +281,8 @@ export function ColaValidacion({ items, hoy }: { items: ItemCola[]; hoy: string 
 
   if (items.length === 0) {
     return (
-      <div className="px-[22px] pt-[52px]">
+      <div className="flex flex-col gap-5 px-5 pt-[52px] lg:px-0 lg:pt-0">
+        <h1 className="text-2xl font-bold lg:text-[32px]">Comprobantes por validar</h1>
         <EmptyState
           icono={CircleCheckBig}
           titulo="No hay comprobantes pendientes"
@@ -258,12 +297,12 @@ export function ColaValidacion({ items, hoy }: { items: ItemCola[]; hoy: string 
   const resto = filtrados.filter((i) => i.reservaId !== expandido?.reservaId);
 
   return (
-    <div className="flex flex-col gap-5 px-[22px] pt-[52px] pb-8">
+    <div className="flex flex-col gap-5 px-5 pt-[52px] pb-8 lg:px-0 lg:pt-0">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div className="flex flex-col gap-1">
-          <h1 className="text-[32px] font-bold">Comprobantes por validar</h1>
+          <h1 className="text-2xl font-bold lg:text-[32px]">Comprobantes por validar</h1>
           <p className="text-[15px] text-muted-foreground">
-            Ordenados por el que vence primero. Confirmá para apartar el horario; rechazá y se libera.
+            Primero el que lleva más tiempo esperando. Confirmá la reserva, o rechazala y el horario se libera.
           </p>
         </div>
 
@@ -296,7 +335,7 @@ export function ColaValidacion({ items, hoy }: { items: ItemCola[]; hoy: string 
         )}
       </div>
 
-      {expandido && <ItemExpandido key={expandido.reservaId} item={expandido} hoy={hoy} />}
+      {expandido && <ItemExpandido key={expandido.reservaId} item={expandido} hoy={hoy} onResuelto={marcarResuelto} />}
 
       {resto.length > 0 && (
         <ul className="flex flex-col gap-3">

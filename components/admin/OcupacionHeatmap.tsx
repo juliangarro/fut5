@@ -43,6 +43,14 @@ export function OcupacionHeatmap({
       min = 14;
       maxHora = 22;
     }
+    // Con datos en una sola hora, la grilla quedaba en una columna y cada
+    // celda se estiraba al ancho completo: se muestran al menos 6 horas.
+    const MIN_COLUMNAS = 6;
+    while (maxHora - min + 1 < MIN_COLUMNAS) {
+      if (maxHora < 23) maxHora += 1;
+      else if (min > 0) min -= 1;
+      else break;
+    }
     const horas = Array.from({ length: maxHora - min + 1 }, (_, i) => min + i);
 
     // Línea de lectura calculada, nunca fija: solo si hay un único ganador
@@ -77,7 +85,7 @@ export function OcupacionHeatmap({
       <div className="overflow-x-auto">
         <div
           className="grid w-full gap-[5px]"
-          style={{ gridTemplateColumns: `auto repeat(${horas.length}, 1fr)` }}
+          style={{ gridTemplateColumns: `auto repeat(${horas.length}, minmax(0, 1fr))` }}
         >
           <div />
           {horas.map((h) => (
@@ -96,7 +104,7 @@ export function OcupacionHeatmap({
                     key={h}
                     title={`${DIAS_CORTOS[i]} ${h}:00 — ${cantidad} reserva${cantidad === 1 ? "" : "s"}`}
                     aria-label={`${diaLargo(diaJs)} ${h}:00: ${cantidad} reserva${cantidad === 1 ? "" : "s"}`}
-                    className={cn("h-[30px] rounded-celda", PASOS[paso], paso === 0 && "ring-1 ring-border")}
+                    className={cn("h-[30px] rounded-celda", PASOS[paso], paso === 0 && "ring-1 ring-inset ring-border")}
                   />
                 );
               })}

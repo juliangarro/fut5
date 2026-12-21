@@ -8,6 +8,8 @@
 // inferencia de tipos colapsa a `never` en vez de dar el tipo esperado.
 
 export type RolUsuario = "futbolero" | "admin_cancha";
+export type Posicion = "portero" | "defensa" | "medio" | "delantero" | "cualquiera";
+export type VisibilidadPerfil = "publico" | "amigos";
 export type EstadoSlot = "disponible" | "retenido" | "reservado" | "bloqueado";
 export type EstadoReserva =
   | "creada"
@@ -16,9 +18,11 @@ export type EstadoReserva =
   | "rechazada"
   | "expirada"
   | "cancelada";
-export type CanalNotificacion = "push" | "email";
+export type CanalNotificacion = "push" | "email" | "in_app";
 export type EstadoEnvioNotificacion = "pendiente" | "enviada" | "fallida";
 export type ModoCobro = "individual" | "grupal";
+export type OrigenReserva = "app" | "manual";
+export type Asistencia = "llego" | "no_llego";
 export type EstadoAporte = "pendiente" | "comprobante_subido" | "confirmado" | "rechazado";
 export type TierSuscripcion = "pro" | "pro_plus";
 export type EstadoSuscripcion = "activa" | "en_gracia" | "vencida";
@@ -37,9 +41,20 @@ export interface Database {
           email: string;
           auth_provider: string;
           created_at: string;
+          posicion: Posicion | null;
+          foto_path: string | null;
+          visibilidad_perfil: VisibilidadPerfil;
+          avisos_por_correo: boolean;
         };
         Insert: Record<string, never>; // se crea vía trigger on_auth_user_created
-        Update: Partial<{ nombre: string; telefono: string | null }>;
+        Update: Partial<{
+          nombre: string;
+          telefono: string | null;
+          posicion: Posicion | null;
+          foto_path: string | null;
+          visibilidad_perfil: VisibilidadPerfil;
+          avisos_por_correo: boolean;
+        }>;
         Relationships: [];
       };
       canchas: {
@@ -55,6 +70,8 @@ export interface Database {
           politica_cancelacion: string | null;
           rating_promedio: number;
           created_at: string;
+          provincia: string | null;
+          canton: string | null;
         };
         Insert: {
           id?: string;
@@ -65,6 +82,8 @@ export interface Database {
           fotos?: string[];
           numero_sinpe: string;
           politica_cancelacion?: string | null;
+          provincia?: string | null;
+          canton?: string | null;
         };
         Update: Partial<Database["public"]["Tables"]["canchas"]["Insert"]>;
         Relationships: [];
@@ -97,7 +116,8 @@ export interface Database {
       reservas: {
         Row: {
           id: string;
-          futbolero_id: string;
+          /** null en reservas manuales (origen = 'manual'). */
+          futbolero_id: string | null;
           slot_id: string;
           estado: EstadoReserva;
           comprobante_url: string | null;
@@ -110,12 +130,23 @@ export interface Database {
           modo_cobro: ModoCobro;
           token_cobro: string | null;
           cantidad_aportes: number | null;
+          origen: OrigenReserva;
+          cliente_nombre: string | null;
+          cliente_telefono: string | null;
+          asistencia: Asistencia | null;
+          asistencia_marcada_at: string | null;
         };
         Insert: {
           id?: string;
-          futbolero_id: string;
+          futbolero_id?: string | null;
           slot_id: string;
           monto: number;
+          // Solo reservas manuales del dueño (migración 18): la policy exige
+          // origen 'manual' + estado 'confirmada' + cliente_nombre.
+          origen?: OrigenReserva;
+          estado?: EstadoReserva;
+          cliente_nombre?: string | null;
+          cliente_telefono?: string | null;
         };
         Update: Partial<{
           comprobante_url: string;
@@ -124,6 +155,7 @@ export interface Database {
           modo_cobro: ModoCobro;
           token_cobro: string;
           cantidad_aportes: number;
+          asistencia: Asistencia | null;
         }>;
         Relationships: [];
       };
@@ -214,6 +246,50 @@ export interface Database {
         }>;
         Relationships: [];
       };
+      reglas_horario: {
+        Row: {
+          id: string;
+          cancha_id: string;
+          dias_semana: number[];
+          hora_inicio: string;
+          hora_fin: string;
+          duracion_bloque_minutos: number;
+          precio: number;
+          activa: boolean;
+          created_at: string;
+        };
+        Insert: {
+          cancha_id: string;
+          dias_semana: number[];
+          hora_inicio: string;
+          hora_fin: string;
+          duracion_bloque_minutos: number;
+          precio: number;
+          activa?: boolean;
+        };
+        Update: Partial<Database["public"]["Tables"]["reglas_horario"]["Insert"]>;
+        Relationships: [];
+      };
+      perfiles_negocio: {
+        Row: {
+          admin_id: string;
+          nombre_negocio: string;
+          telefono_contacto: string | null;
+          email_contacto: string | null;
+          cedula: string | null;
+          verificado: boolean;
+          updated_at: string;
+        };
+        Insert: {
+          admin_id: string;
+          nombre_negocio: string;
+          telefono_contacto?: string | null;
+          email_contacto?: string | null;
+          cedula?: string | null;
+        };
+        Update: Partial<Database["public"]["Tables"]["perfiles_negocio"]["Insert"]>;
+        Relationships: [];
+      };
       calificaciones: {
         Row: {
           id: string;
@@ -243,15 +319,72 @@ export interface Database {
           canal: CanalNotificacion;
           estado_envio: EstadoEnvioNotificacion;
           created_at: string;
+          titulo: string;
+          cuerpo: string;
+          url: string | null;
+          leida_at: string | null;
         };
         Insert: {
-          id?: string;
           user_id: string;
           tipo: string;
           canal: CanalNotificacion;
           estado_envio?: EstadoEnvioNotificacion;
+          titulo: string;
+          cuerpo: string;
+          url?: string | null;
         };
-        Update: Partial<{ estado_envio: EstadoEnvioNotificacion }>;
+        Update: Partial<{ leida_at: string | null }>;
+        Relationships: [];
+      };
+      amistades: {
+        Row: {
+          id: string;
+          solicitante_id: string;
+          receptor_id: string;
+          estado: "pendiente" | "aceptada";
+          created_at: string;
+          respondida_at: string | null;
+        };
+        Insert: { solicitante_id: string; receptor_id: string };
+        Update: { estado: "aceptada" };
+        Relationships: [];
+      };
+      equipos: {
+        Row: {
+          id: string;
+          nombre: string;
+          descripcion: string | null;
+          imagen_path: string | null;
+          capitan_id: string;
+          token_invitacion: string;
+          created_at: string;
+        };
+        Insert: { nombre: string; descripcion?: string | null; capitan_id: string };
+        Update: Partial<{ nombre: string; descripcion: string | null; imagen_path: string | null }>;
+        Relationships: [];
+      };
+      equipo_miembros: {
+        Row: { equipo_id: string; user_id: string; rol: "capitan" | "miembro"; unido_at: string };
+        Insert: never;
+        Update: never;
+        Relationships: [];
+      };
+      partidos: {
+        Row: { id: string; reserva_id: string; equipo_id: string; creado_por: string; cupo: number; created_at: string };
+        Insert: { reserva_id: string; equipo_id: string; creado_por: string; cupo?: number };
+        Update: Partial<{ cupo: number }>;
+        Relationships: [];
+      };
+      partido_asistencia: {
+        Row: { partido_id: string; user_id: string; va: boolean; respondido_at: string };
+        Insert: { partido_id: string; user_id: string; va: boolean };
+        Update: Partial<{ va: boolean }>;
+        Relationships: [];
+      };
+      push_suscripciones: {
+        Row: { id: string; user_id: string; endpoint: string; p256dh: string; auth: string; created_at: string };
+        Insert: { user_id: string; endpoint: string; p256dh: string; auth: string };
+        Update: Record<string, never>;
         Relationships: [];
       };
     };
@@ -260,6 +393,86 @@ export interface Database {
       expirar_reservas_vencidas: {
         Args: Record<string, never>;
         Returns: void;
+      };
+      generar_slots_desde_reglas: {
+        Args: { p_cancha_id?: string | null };
+        Returns: number;
+      };
+      retirar_slots_de_regla: {
+        Args: { p_regla_id: string };
+        Returns: number;
+      };
+      buscar_jugadores: {
+        Args: { p_q: string };
+        Returns: { id: string; nombre: string; foto_path: string | null }[];
+      };
+      perfil_de_jugador: {
+        Args: { p_id: string };
+        Returns: { id: string; nombre: string; foto_path: string | null; posicion: Posicion | null; detalle_visible: boolean }[];
+      };
+      mis_contactos: {
+        Args: Record<string, never>;
+        Returns: {
+          amistad_id: string;
+          otro_id: string;
+          nombre: string;
+          foto_path: string | null;
+          estado: "pendiente" | "aceptada";
+          la_pedi_yo: boolean;
+        }[];
+      };
+      equipo_por_invitacion: {
+        Args: { p_token: string };
+        Returns: { id: string; nombre: string; descripcion: string | null; imagen_path: string | null; miembros: number; ya_soy_miembro: boolean }[];
+      };
+      unirse_a_equipo: { Args: { p_token: string }; Returns: string };
+      renovar_invitacion: { Args: { p_equipo_id: string }; Returns: string };
+      miembros_de_equipo: {
+        Args: { p_equipo_id: string };
+        Returns: { user_id: string; nombre: string; foto_path: string | null; rol: "capitan" | "miembro" }[];
+      };
+      partidos_de_equipo: {
+        Args: { p_equipo_id: string };
+        Returns: {
+          partido_id: string;
+          reserva_id: string;
+          cancha: string;
+          fecha: string;
+          hora_inicio: string;
+          hora_fin: string;
+          cupo: number;
+          van: number;
+          no_van: number;
+          mi_respuesta: boolean | null;
+          estado_reserva: EstadoReserva;
+        }[];
+      };
+      asistencia_de_partido: {
+        Args: { p_partido_id: string };
+        Returns: { user_id: string; nombre: string; foto_path: string | null; va: boolean | null }[];
+      };
+      clientes_de_admin: {
+        Args: Record<string, never>;
+        Returns: {
+          clave: string;
+          futbolero_id: string | null;
+          nombre: string;
+          telefono: string | null;
+          manual: boolean;
+          confirmadas: number;
+          ausencias: number;
+          monto_total: number;
+          primera_fecha: string;
+          ultima_fecha: string;
+        }[];
+      };
+      equipos_frecuentes_de_admin: {
+        Args: Record<string, never>;
+        Returns: { equipo_id: string; nombre: string; partidos: number; ultima_fecha: string }[];
+      };
+      resenas_de_cancha: {
+        Args: { p_cancha_id: string; p_limite?: number };
+        Returns: { id: string; puntaje: number; comentario: string | null; created_at: string; autor: string }[];
       };
       vencer_suscripciones_y_addons: {
         Args: Record<string, never>;

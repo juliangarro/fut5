@@ -1,13 +1,14 @@
 "use client";
 
 import { useState } from "react";
-import Link from "next/link";
+import Link from "@/components/shared/Enlace";
 import { CalendarSearch } from "lucide-react";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { EstadoReservaBadge } from "@/components/shared/EstadoReservaBadge";
 import { EmptyState } from "@/components/shared/EmptyState";
 import { formatearDiaCorto, formatearRangoHoras } from "@/lib/formato";
 import { cn } from "@/lib/utils";
+import { separarPorPartido } from "@/lib/ordenReservas";
 import type { EstadoReserva } from "@/lib/types/database";
 
 export type ReservaConDatos = {
@@ -24,7 +25,7 @@ function ListaVacia({ activas }: { activas: boolean }) {
   return (
     <EmptyState
       icono={CalendarSearch}
-      titulo={activas ? "No tenés reservas activas" : "Todavía no tenés reservas pasadas"}
+      titulo={activas ? "No tenés reservas activas" : "Todavía no hay nada en tu historial"}
       descripcion={activas ? "Buscá una cancha y elegí un horario." : undefined}
       accion={activas ? { texto: "Buscar una cancha", href: "/futbolero/canchas" } : undefined}
     />
@@ -66,8 +67,7 @@ function FilaReserva({ reserva, hoy }: { reserva: ReservaConDatos; hoy: string }
 
 export function ListaReservas({ reservas, hoy }: { reservas: ReservaConDatos[]; hoy: string }) {
   const [tab, setTab] = useState<"activas" | "pasadas">("activas");
-  const activas = reservas.filter((r) => r.activa);
-  const pasadas = reservas.filter((r) => !r.activa);
+  const { activas, pasadas } = separarPorPartido(reservas);
 
   return (
     <div className="flex flex-col gap-5">
@@ -84,8 +84,10 @@ export function ListaReservas({ reservas, hoy }: { reservas: ReservaConDatos[]; 
               <TabsTrigger value="activas" className="flex-1">
                 Activas
               </TabsTrigger>
+              {/* "Pasadas" mostraba también reservas rechazadas o canceladas de días
+                  que todavía no llegaron. */}
               <TabsTrigger value="pasadas" className="flex-1">
-                Pasadas
+                Historial
               </TabsTrigger>
             </TabsList>
             <TabsContent value="activas" className="pt-4">

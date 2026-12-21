@@ -11,13 +11,19 @@ export function BarraAccionInferior({
 }) {
   return (
     <div
+      // Sube al entrar a la pantalla y baja al irse (app/globals.css).
+      style={{ viewTransitionName: "barra-accion" }}
       className={cn(
-        "fixed inset-x-0 bottom-0 z-40 flex items-center gap-4 border-t border-border bg-background px-5 pt-3.5 pb-[max(30px,env(safe-area-inset-bottom))]",
+        "fixed inset-x-0 bottom-0 z-40 border-t border-border bg-background px-5 pt-3.5 pb-[max(30px,env(safe-area-inset-bottom))] md:pb-3.5 motion-safe:animate-in motion-safe:slide-in-from-bottom motion-safe:duration-200",
         className
       )}
     >
-      {izquierda && <div className="flex-1 min-w-0">{izquierda}</div>}
-      {derecha}
+      {/* En pantallas anchas el contenido sigue la columna de la página
+          (main: md:max-w-5xl) en vez de irse a los bordes de la ventana. */}
+      <div className="mx-auto flex w-full items-center gap-4 md:max-w-5xl md:px-5">
+        {izquierda && <div className="flex-1 min-w-0">{izquierda}</div>}
+        {derecha}
+      </div>
     </div>
   );
 }

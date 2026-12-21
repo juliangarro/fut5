@@ -2,6 +2,8 @@
 
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
+import { leerLocalidad } from "@/lib/localidad";
+import { ERROR_SINPE, normalizarSinpe } from "@/lib/telefono";
 
 export async function crearCancha(_prevState: { error: string } | undefined, formData: FormData) {
   const nombre = String(formData.get("nombre") ?? "").trim();
@@ -12,6 +14,11 @@ export async function crearCancha(_prevState: { error: string } | undefined, for
   if (!nombre || !numeroSinpe) {
     return { error: "Nombre y número SINPE son requeridos." };
   }
+  const sinpe = normalizarSinpe(numeroSinpe);
+  if (!sinpe) return { error: ERROR_SINPE };
+
+  const localidad = leerLocalidad(formData);
+  if ("error" in localidad) return { error: localidad.error };
 
   const supabase = await createClient();
   const {
@@ -24,9 +31,11 @@ export async function crearCancha(_prevState: { error: string } | undefined, for
     .insert({
       admin_id: user.id,
       nombre,
-      numero_sinpe: numeroSinpe,
+      numero_sinpe: sinpe,
       descripcion: descripcion || null,
       politica_cancelacion: politicaCancelacion || null,
+      provincia: localidad.provincia,
+      canton: localidad.canton,
     })
     .select("id")
     .single();

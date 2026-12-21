@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState, useTransition } from "react";
-import Link from "next/link";
+import Link from "@/components/shared/Enlace";
 import { useRouter } from "next/navigation";
 import { Check, ChevronLeft } from "lucide-react";
 import { toast } from "sonner";
@@ -11,11 +11,13 @@ import { FotoCancha } from "@/components/shared/FotoCancha";
 import { ETIQUETA_ESTADO_RESERVA, TONO_ESTADO_RESERVA } from "@/components/shared/EstadoReservaBadge";
 import { ConfirmDialog } from "@/components/shared/ConfirmDialog";
 import { CobroGrupal } from "@/components/futbolero/CobroGrupal";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
 import { formatearColones, formatearFechaLarga, formatearHoraDeTimestamp, formatearRangoHoras } from "@/lib/formato";
+import { yaEmpezoCR } from "@/lib/fecha";
 import type { EstadoAporte, EstadoReserva, ModoCobro } from "@/lib/types/database";
+import { formatearTelefono } from "@/lib/telefono";
 
 type ReservaVista = {
   id: string;
@@ -34,26 +36,32 @@ const PASOS_TIMELINE = ["Reservado", "Comprobante", "Confirmado"] as const;
 function pasoActual(estado: EstadoReserva) {
   if (estado === "creada") return 0;
   if (estado === "pendiente_validacion") return 1;
-  if (estado === "confirmada") return 2;
+  // Confirmada: los tres pasos quedan hechos (antes el tercero seguía como
+  // "pendiente" con su número aunque la reserva ya estaba confirmada).
+  if (estado === "confirmada") return PASOS_TIMELINE.length;
   return -1; // rechazada/expirada/cancelada: la línea de tiempo no aplica
 }
 
 // Copy honesto por estado (Fase 8): nunca prometer un tiempo de respuesta
 // que no controlamos ("en menos de 30 min"), sí mostrar el vencimiento real.
-function queSigue(reserva: ReservaVista): string {
+function queSigue(reserva: ReservaVista, yaSeJugo: boolean): string {
   switch (reserva.estado) {
     case "creada":
-      return "Transferí y adjuntá el comprobante.";
-    case "pendiente_validacion":
       return reserva.expira_at
-        ? `La cancha lo revisa. Vence a las ${formatearHoraDeTimestamp(reserva.expira_at)} si nadie responde.`
-        : "La cancha lo revisa.";
+        ? `Transferí y adjuntá el comprobante antes de las ${formatearHoraDeTimestamp(reserva.expira_at)}, o el horario se libera.`
+        : "Transferí y adjuntá el comprobante.";
+    case "pendiente_validacion":
+      // Decisión de Julián (20 dic): el comprobante no vence; el horario
+      // queda apartado hasta que la cancha confirme o rechace.
+      return "La cancha lo revisa. Tu horario queda apartado mientras tanto.";
     case "confirmada":
-      return "Te esperamos en la cancha.";
+      return yaSeJugo ? "Partido jugado." : "Te esperamos en la cancha.";
     case "rechazada":
       return reserva.motivo_rechazo ? `Motivo: ${reserva.motivo_rechazo}` : "El comprobante fue rechazado.";
     case "expirada":
-      return "Esta reserva venció porque no se confirmó el comprobante a tiempo. El horario fue liberado.";
+      return reserva.comprobante_subido_at
+        ? "Esta reserva venció porque no se confirmó el comprobante a tiempo. El horario fue liberado."
+        : "Esta reserva venció porque no se subió el comprobante a tiempo. El horario fue liberado.";
     case "cancelada":
       return "Cancelaste esta reserva.";
   }
@@ -71,7 +79,7 @@ export function ReservaEstado({
 }: {
   reservaInicial: ReservaVista;
   comprobanteUrl: string | null;
-  cancha: { nombre: string; numero_sinpe: string; foto: string | null };
+  cancha: { id?: string; nombre: string; numero_sinpe: string; foto: string | null };
   slot: { fecha: string; hora_inicio: string; hora_fin: string };
   onCancelar: (reservaId: string) => Promise<void>;
   aportesIniciales: { id: string; nombre: string; estado: EstadoAporte }[];
@@ -80,6 +88,15 @@ export function ReservaEstado({
 }) {
   const router = useRouter();
   const [reserva, setReserva] = useState(reservaInicial);
+  // Tras un router.refresh() (por ejemplo al generar el link de cobro grupal)
+  // llegan props nuevas: hay que tomarlas, porque Realtime no siempre avisa
+  // y la pantalla se quedaba en el formulario hasta recargar.
+  const firmaInicial = JSON.stringify(reservaInicial);
+  const [firmaPrevia, setFirmaPrevia] = useState(firmaInicial);
+  if (firmaInicial !== firmaPrevia) {
+    setFirmaPrevia(firmaInicial);
+    setReserva(reservaInicial);
+  }
   const [pending, startTransition] = useTransition();
   const [dialogoAbierto, setDialogoAbierto] = useState(false);
 
@@ -143,7 +160,14 @@ export function ReservaEstado({
 
   return (
     <div className="flex flex-col gap-3.5 pb-10">
-      <header className={cn("flex flex-col gap-4 rounded-b-header px-[22px] pt-[52px] pb-5", tono.cabeceraFondo)}>
+      {/* En el teléfono la cabecera va de borde a borde; en pantallas anchas es una
+          tarjeta con los mismos márgenes que las de abajo. */}
+      <header
+        className={cn(
+          "flex flex-col gap-4 rounded-b-header px-[22px] pt-[52px] pb-5 md:mx-[22px] md:mt-6 md:rounded-header md:pt-5",
+          tono.cabeceraFondo
+        )}
+      >
         <Link
           href="/futbolero/reservas"
           className="flex h-11 w-fit items-center gap-1 rounded-full pl-1 pr-3 text-[15px] font-semibold"
@@ -157,24 +181,35 @@ export function ReservaEstado({
             <Icono className="size-[26px] text-background" aria-hidden="true" />
           </div>
           <div className="flex flex-col gap-1">
-            <p className={cn("text-[22px] font-bold", tono.cabeceraTexto)}>{ETIQUETA_ESTADO_RESERVA[reserva.estado]}</p>
-            <p className={cn("text-[15px]", tono.cabeceraTexto)}>{queSigue(reserva)}</p>
+            <h1 className={cn("text-[22px] font-bold", tono.cabeceraTexto)}>{ETIQUETA_ESTADO_RESERVA[reserva.estado]}</h1>
+            <p className={cn("text-[15px]", tono.cabeceraTexto)}>{queSigue(reserva, yaEmpezoCR(slot.fecha, slot.hora_fin))}</p>
           </div>
         </div>
 
+        {(reserva.estado === "rechazada" || reserva.estado === "expirada") && cancha.id && (
+          <Link href={`/futbolero/canchas/${cancha.id}`} className={cn(buttonVariants(), "w-full")}>
+            Elegir otro horario
+          </Link>
+        )}
+
         {paso >= 0 && (
-          <ol className="mt-1 flex items-center gap-1.5">
+          <ol className="mt-1 flex items-start gap-1.5 px-5">
             {PASOS_TIMELINE.map((etiqueta, i) => {
               const completado = i < paso;
               const esActual = i === paso;
               return (
-                <li key={etiqueta} className="flex flex-1 items-center gap-1.5">
+                <li
+                  key={etiqueta}
+                  // El último paso no tiene línea después: sin flex-none dejaba
+                  // un hueco a la derecha y la barra no llegaba al borde.
+                  className={cn("flex items-start gap-1.5", i < PASOS_TIMELINE.length - 1 ? "flex-1" : "flex-none")}
+                >
                   <div className="flex flex-col items-center gap-1.5" style={{ width: 24 }}>
                     <div
                       className={cn(
                         "flex size-6 shrink-0 items-center justify-center rounded-full text-[12px] font-bold",
                         completado
-                          ? "bg-brand text-background"
+                          ? "bg-primary text-primary-foreground"
                           : reserva.estado === "creada"
                             ? "bg-neutral-400 text-neutral-900"
                             : "bg-terracota-300 text-terracota-900"
@@ -199,7 +234,8 @@ export function ReservaEstado({
                   {i < PASOS_TIMELINE.length - 1 && (
                     <div
                       className={cn(
-                        "h-[3px] flex-1 rounded-full",
+                        // A la altura del centro del círculo (24 px), no del bloque círculo + texto.
+                        "mt-[10.5px] h-[3px] flex-1 rounded-full",
                         completado
                           ? "bg-brand"
                           : reserva.estado === "creada"
@@ -229,7 +265,6 @@ export function ReservaEstado({
 
         {comprobanteUrl && (
           <Card className="flex-row items-center gap-3.5 px-4 py-3.5">
-            <p className="kicker sr-only">Tu comprobante</p>
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src={comprobanteUrl}
@@ -241,9 +276,6 @@ export function ReservaEstado({
               <p className="text-[15px]">
                 Enviado a las{" "}
                 {reserva.comprobante_subido_at ? formatearHoraDeTimestamp(reserva.comprobante_subido_at) : "—"}
-                {reserva.expira_at &&
-                  reserva.estado === "pendiente_validacion" &&
-                  `. Vence a las ${formatearHoraDeTimestamp(reserva.expira_at)} si nadie responde.`}
               </p>
             </div>
           </Card>
@@ -253,7 +285,7 @@ export function ReservaEstado({
           <Card className="gap-4 px-4 py-4">
             <p className="text-[15px]">
               Transferí <strong>{formatearColones(reserva.monto)}</strong> por SINPE Móvil al número{" "}
-              <strong>{cancha.numero_sinpe}</strong> y subí el comprobante acá.
+              <strong>{formatearTelefono(cancha.numero_sinpe)}</strong> y subí el comprobante acá.
             </p>
             <ComprobanteUploader reservaId={reserva.id} />
           </Card>

@@ -23,7 +23,8 @@ export function StatCard({
   /** Cambio vs. el período de comparación. undefined = sin comparación disponible. */
   delta?: number;
   subiendoEsBueno?: boolean;
-  unidadDelta?: "%" | "pts";
+  /** "cantidad": el cambio se dice en palabras ("1 menos que ayer"). */
+  unidadDelta?: "%" | "pts" | "cantidad";
   caption?: string;
 }) {
   const hayDelta = delta !== undefined && Number.isFinite(delta);
@@ -44,9 +45,11 @@ export function StatCard({
           )}
         >
           {esPositivo ? <ArrowUp className="size-3" /> : <ArrowDown className="size-3" />}
-          {esPositivo ? "+" : ""}
-          {delta!.toFixed(0)}
-          {unidadDelta === "%" ? "%" : " pts"} {caption}
+          {unidadDelta === "cantidad" ? (
+            <span>{`${Math.abs(delta!).toFixed(0)} ${esPositivo ? "más" : "menos"} ${caption}`}</span>
+          ) : (
+            <span>{`${esPositivo ? "+" : ""}${delta!.toFixed(0)}${unidadDelta === "%" ? "%" : " pts"} ${caption}`}</span>
+          )}
         </p>
       )}
     </Card>

@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "@/components/shared/Enlace";
 import { useEffect, useRef, useState } from "react";
 import { Aviso } from "@/components/shared/Aviso";
 import { Button } from "@/components/ui/button";
@@ -7,6 +8,8 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { comprimirImagen } from "@/lib/comprimirImagen";
 import { formatearColones, formatearFechaLarga, formatearRangoHoras, iniciales } from "@/lib/formato";
+import { formatearTelefono } from "@/lib/telefono";
+import { Paperclip } from "lucide-react";
 
 type Resumen = {
   reserva: { id: string; estado: string; monto: number };
@@ -53,10 +56,13 @@ function Cargando() {
 
 function LinkNoEncontrado() {
   return (
-    <div className="px-5 pt-16">
+    <div className="mx-auto flex max-w-md flex-col items-center gap-5 px-5 pt-16">
       <Aviso tono="error">
         Este link ya no está disponible. Pedile al organizador que te comparta uno nuevo.
       </Aviso>
+      <Link href="/" className="font-semibold text-terracota-700">
+        Ir al inicio
+      </Link>
     </div>
   );
 }
@@ -191,9 +197,8 @@ function UploaderAporte({ token, aporteId }: { token: string; aporteId: string }
           onClick={() => inputRef.current?.click()}
           className="flex items-center gap-3.5 rounded-card border-1.5 border-dashed border-neutral-500 bg-card px-4 py-4 text-left"
         >
-          <span className="text-[14px] text-muted-foreground">
-            📎 Arrastrá la captura del SINPE o tocá para subirla
-          </span>
+          <Paperclip className="size-5 shrink-0 text-muted-foreground" aria-hidden="true" />
+          <span className="text-[14px] text-muted-foreground">Tocá para subir la captura del SINPE</span>
         </button>
       )}
 
@@ -205,7 +210,7 @@ function UploaderAporte({ token, aporteId }: { token: string; aporteId: string }
             Cambiar
           </Button>
         )}
-        <Button type="button" className="flex-1" size="lg" disabled={!archivo || estado === "subiendo"} onClick={enviar}>
+        <Button type="button" className="w-full" size="lg" disabled={!archivo || estado === "subiendo"} onClick={enviar}>
           {estado === "subiendo" ? "Enviando…" : "Ya pagué, adjuntar comprobante"}
         </Button>
       </div>
@@ -228,8 +233,8 @@ export function PaginaAporte({ token }: { token: string }) {
   if (resumen === "error") return <LinkNoEncontrado />;
   if (resumen.reserva.estado !== "creada") {
     return (
-      <div className="px-5 pt-16">
-        <Aviso tono="info">Esta reserva ya se resolvió — no hace falta pagar por acá.</Aviso>
+      <div className="mx-auto max-w-md px-5 pt-16">
+        <Aviso tono="info">{mensajeReservaCerrada(resumen.reserva.estado)}</Aviso>
       </div>
     );
   }
@@ -275,7 +280,7 @@ export function PaginaAporte({ token }: { token: string }) {
               <div className="text-[10px] font-bold uppercase tracking-wide text-terracota-800 opacity-75">
                 SINPE Móvil
               </div>
-              <div className="text-[15px] font-bold text-terracota-900">{resumen.cancha.numeroSinpe}</div>
+              <div className="text-[15px] font-bold text-terracota-900">{formatearTelefono(resumen.cancha.numeroSinpe)}</div>
             </div>
             <div className="text-right text-[10px] font-bold uppercase tracking-wide text-terracota-800 opacity-75">
               a nombre de
@@ -298,4 +303,12 @@ export function PaginaAporte({ token }: { token: string }) {
       </Aviso>
     </div>
   );
+}
+
+// Qué decirle a quien abre el link cuando ya no hay nada que pagar.
+export function mensajeReservaCerrada(estado: string): string {
+  if (estado === "cancelada") return "Este partido se canceló, así que no hace falta pagar.";
+  if (estado === "expirada" || estado === "rechazada") return "Esta reserva ya no está activa, así que no hace falta pagar.";
+  if (estado === "pendiente_validacion") return "Quien organiza ya mandó el pago completo, así que no hace falta pagar por acá.";
+  return "Esta reserva ya está pagada, así que no hace falta pagar por acá.";
 }

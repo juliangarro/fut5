@@ -6,13 +6,14 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
 import { Aviso } from "@/components/shared/Aviso";
+import { enviarSinReiniciar } from "@/lib/forms/enviarSinReiniciar";
 
 export function CrearSlotForm({ canchaId }: { canchaId: string }) {
   const accionConCancha = crearSlot.bind(null, canchaId);
   const [state, formAction, pending] = useActionState(accionConCancha, undefined);
 
   return (
-    <form action={formAction} className="flex flex-col gap-4">
+    <form action={formAction} onSubmit={enviarSinReiniciar(formAction)} className="flex flex-col gap-4">
       <div className="flex flex-col gap-1.5">
         <Label htmlFor="fecha">Fecha</Label>
         <Input id="fecha" type="date" name="fecha" required />

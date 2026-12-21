@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/shared/Enlace";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { Button } from "@/components/ui/button";
@@ -6,7 +6,9 @@ import { HojaInferior } from "@/components/shared/HojaInferior";
 import { FondoDetalleCancha } from "@/components/shared/FondoDetalleCancha";
 import { Aviso } from "@/components/shared/Aviso";
 import { SubirComprobante } from "./SubirComprobante";
-import { formatearColones } from "@/lib/formato";
+import { formatearColones, formatearHoraDeTimestamp } from "@/lib/formato";
+import { formatearTelefono } from "@/lib/telefono";
+import { usuarioActual } from "@/lib/supabase/usuario";
 
 // Solo lectura — nunca crea la Reserva acá (ver actions.ts del resumen de
 // pago). Si no existe todavía, es porque no se pasó por esa pantalla.
@@ -18,9 +20,7 @@ export default async function SubirComprobantePage({
   const { canchaId, slotId } = await params;
   const supabase = await createClient();
 
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  const user = await usuarioActual();
   if (!user) redirect("/login");
 
   const hrefDetalle = `/futbolero/canchas/${canchaId}`;
@@ -28,7 +28,7 @@ export default async function SubirComprobantePage({
 
   const { data: reserva } = await supabase
     .from("reservas")
-    .select("id, estado")
+    .select("id, estado, expira_at")
     .eq("slot_id", slotId)
     .eq("futbolero_id", user.id)
     .in("estado", ["creada", "pendiente_validacion"])
@@ -76,13 +76,13 @@ export default async function SubirComprobantePage({
   return (
     <>
       <FondoDetalleCancha nombre={cancha?.nombre ?? ""} fotoUrl={fotoUrl} />
-      <HojaInferior titulo="Adjuntá tu comprobante" abierta hrefCerrar={hrefDetalle}>
+      <HojaInferior titulo="Adjuntá tu comprobante" abierta hrefCerrar={`/futbolero/reservas/${reserva.id}`}>
         <div className="flex flex-col gap-4">
           {cancha && slot && (
             <>
               <div className="flex flex-col gap-2 rounded-card bg-terracota-100 px-[18px] py-4">
                 <p className="kicker text-terracota-800">Número SINPE</p>
-                <span className="text-[26px] font-bold text-terracota-900">{cancha.numero_sinpe}</span>
+                <span className="text-[26px] font-bold text-terracota-900">{formatearTelefono(cancha.numero_sinpe)}</span>
               </div>
               <div className="flex items-center justify-between">
                 <span className="text-[16px]">Monto a transferir</span>
@@ -91,7 +91,10 @@ export default async function SubirComprobantePage({
             </>
           )}
 
-          <SubirComprobante reservaId={reserva.id} />
+          <SubirComprobante
+            reservaId={reserva.id}
+            venceA={reserva.expira_at ? formatearHoraDeTimestamp(reserva.expira_at) : null}
+          />
 
           <Aviso tono="info">
             Todavía no está confirmada: la cancha revisa el comprobante y te avisamos acá mismo.

@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/shared/Enlace";
 import { ChevronLeft } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -18,7 +18,7 @@ export function BotonVolver({
       href={href}
       aria-label={ariaLabel}
       className={cn(
-        "flex size-11 items-center justify-center rounded-full",
+        "flex size-11 shrink-0 items-center justify-center rounded-full",
         sobreFoto ? "bg-background shadow-sm" : "bg-card",
         className
       )}

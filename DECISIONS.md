@@ -3,6 +3,125 @@
 Ver SPEC.md 10.7. Registro breve de decisiones no cubiertas explícitamente por
 SPEC.md, para que el siguiente agente no tenga que re-descubrir el contexto.
 
+## 2026-12-21 — Dueño: consultas en paralelo; la región de staging queda como está
+
+**Qué:** Validaciones, Reservas y Estadísticas hacen en paralelo las consultas que no dependen entre sí (Validaciones pasó de 10 idas y vueltas seguidas a 5), y `staleTimes.dynamic` es 30 s en `next.config.ts` para volver a una pestaña sin esperar.
+
+**Por qué:** QA midió al dueño en staging entre 1 y 3 s por pantalla y 7,3 s la primera carga, con la base respondiendo en menos de 2 ms por consulta (pg_stat_statements). El tiempo se va en la red: las funciones corren en `iad1` (Virginia) y la base de staging está en us-west-2 (Oregón), unos 70 ms por ida y vuelta. Producción no tiene ese cruce: su base está en us-east-1, junto a `iad1`.
+
+**Descartado:** elegir la región por entorno con `vercel.ts`. Vercel lee `vercel.ts` de forma estática: con `process.env.VERCEL_ENV` adentro de `regions` el despliegue falla ("regions should NOT have fewer than 1 items") o queda en `iad1`, y en `buildCommand` lo rechaza ("Dynamic values found in static properties"). Cambiar la región del proyecto entero movería también producción.
+
+**A vigilar:** para que staging se parezca a producción hay dos caminos, los dos de Julián: un proyecto de Vercel aparte para staging fijado en Oregón, o recrear la base de staging en us-east-1.
+
+## 2026-12-21 — QA exploratoria con agent-browser y webapp-testing
+
+**Qué:** el repo trae dos herramientas de pruebas como usuario final: agent-browser (CLI de Vercel Labs, dependencia de desarrollo fijada, con su método `dogfood`) y el skill webapp-testing de Anthropic (Playwright en Python). El skill propio `qa-exploratoria` dice cómo usarlas en Dale Cancha, y `scripts/qa/` tiene un humo automático (todas las rutas, 3 roles, teléfono y escritorio) que también corre en CI contra el Supabase local. Las cuentas de prueba entran con un acceso de un solo uso (`scripts/qa/sesion.mjs`), sin contraseñas.
+
+**Por qué:** Julián pidió (20 dic) no volver a pedirle una revisión sin haber probado el sitio completo, y delegar esa revisión en herramientas usadas por la comunidad.
+
+**Pendiente:** el entorno de Claude Code en la nube no llega a `*.vercel.app` ni a `*.supabase.co` y no puede descargar navegadores, así que desde ahí el recorrido corre en CI o en la máquina de Julián. Para que corra contra staging desde la nube hay que permitir esos dominios en la red del entorno. En staging el agente no escribe contraseñas: sin una sesión guardada, lo que pide sesión queda como "no probado funcionalmente".
+
+## 2026-12-21 — Transiciones entre pantallas: View Transitions + esqueletos, sin Motion
+
+**Qué:** cada cambio de pantalla responde en el acto y se anima con la View Transitions API del navegador, vía `<ViewTransition>` de React (sin flag en Next 16). `lib/transiciones.ts` decide el tipo (adelante, atrás, lateral, hoja) y `components/shared/Enlace.tsx` lo pone en cada `<Link>`; ESLint prohíbe importar `next/link` directo. Las barras fijas (inferior, superior, lateral, de acción) llevan `view-transition-name` y no se mueven. Toda pantalla con datos tiene su loading.tsx con la forma real; las páginas con subrutas viven en grupos `(lista)`, `(panel)`, `(detalle)` y `(pago)`. "Continuar" precarga completa la hoja de pago. Los esqueletos usan un tono translúcido (`bg-foreground/[0.08]`) y la ilustración verde en el lugar de la foto: con `bg-muted` casi no se veían y cada carga parecía un destello en blanco. Plan y medición en `odd/tasks/transiciones.md`.
+
+**Por qué:** la medición (e2e-transiciones/) mostró que lo brusco era sobre todo la espera: en el dueño, casi todos los toques dejaban la pantalla congelada medio segundo y después cambiaba de golpe. Motion (antes Framer Motion) no se agregó: lo que hace falta (entradas, salidas y continuidad entre rutas) lo da el navegador sin JavaScript extra, mientras que Motion sumaría unos 30 KB y no anima entre rutas del App Router sin envolver cada página.
+
+**A vigilar:** Safari anima algunas cosas distinto y Firefox recién suma soporte; donde no hay soporte no anima y todo funciona igual. Una navegación del botón atrás del navegador no trae tipo y funde en vez de deslizar. La hoja de pago precargada puede tener hasta unos minutos; el horario igual lo valida la server action al confirmar.
+## 2026-12-20 — Graphify como mapa del código para Claude Code
+
+**Qué:** el repo trae la configuración de [Graphify](https://github.com/Graphify-Labs/graphify) para Claude Code: una sección en `CLAUDE.md` y hooks en `.claude/settings.json` que, antes de un grep o de leer un archivo, le recuerdan al agente consultar `graphify-out/graph.json`. Los hooks no hacen nada si `graphify` no está instalado. El mapa se arma en local, solo del código (AST con tree-sitter, sin LLM ni API), y no se commitea (`graphify-out/` en `.gitignore`). `.graphifyignore` saca `scripts/staging/schema.sql`, que es generado y duplica todas las migraciones. No se commitea el skill `/graphify` (52 KB de instrucciones que se cargarían en cada sesión): para armar o actualizar el mapa alcanza la CLI.
+
+**Por qué:** las sesiones de la Fase 1-2 pierden tiempo recorriendo archivos para seguir flujos como reserva → slot → aporte. En la prueba, `graphify importers lib/fecha.ts` y `graphify query` devolvieron en menos de un segundo el mapa de triggers y funciones de reservas con archivo y línea.
+
+**Pendiente:** el mapa no une las llamadas `.from()`/`.rpc()` de TypeScript con las tablas y funciones SQL, no ve RLS ni los tests pgTAP, y atribuye mal algunos `insert` de seed. Para "qué toca la tabla X" sigue haciendo falta `rg`. Está anotado en `CLAUDE.md`.
+
+## 2026-12-20 — El comprobante subido ya no vence
+
+**Qué:** la migración 28 deja de fijar `expira_at` al subir el comprobante y `expirar_reservas_vencidas()` solo vence reservas `creada` (sin comprobante). Una reserva en `pendiente_validacion` queda con el horario apartado hasta que el dueño la confirme o la rechace; el rechazo libera el horario. Las pendientes que ya existían quedaron sin vencimiento. La app dejó de mostrar "Vence a las…" al jugador y al dueño. `configuracion.ventana_retencion_minutos` ya no se usa.
+
+**Por qué:** decisión de Julián (opción B, "solo si lo rechaza"). Con los 30 minutos, un dueño que tardaba en revisar perdía reservas ya pagadas. Reemplaza la nota de la migración 13 sobre los 30 min "de verdad".
+
+**A vigilar:** si el dueño nunca responde, el horario queda apartado aunque pase la hora del partido. La cola de validaciones y el panel lo muestran como pendiente.
+
+## 2026-12-18 — No se reserva un horario que ya empezó
+
+**Qué:** la migración 26 rechaza en la base que un futbolero reserve un horario cuyo inicio ya pasó (errcode 23514). El listado, el detalle de la cancha y la página de reserva tampoco los ofrecen (`yaEmpezoCR` en `lib/fecha.ts`). El dueño sí puede registrar un partido ya jugado como reserva manual, y el seed y los tests cargan historial sin sesión.
+
+**Por qué:** en la prueba funcional en staging, a las 22:12 se ofrecían los horarios de 19:00 a 21:00 de ese día y se podían reservar. La reserva nacía vencida.
+
+## 2026-12-18 — Llaves de staging en Vercel
+
+**Qué:** las llaves del proyecto `fut5-staging` viven en Vercel como `NEXT_staging_SUPABASE_ANON_KEY` y `SUPABASE_STAGING_SERVICE_ROLE_KEY` (nombres fijados por el humano). `lib/supabase/llaves.ts` elige, entre la llave de staging y la estándar, la que pertenece al mismo proyecto que `NEXT_PUBLIC_SUPABASE_URL` (el `ref` del JWT). `next.config.ts` publica la anon elegida como `NEXT_PUBLIC_SUPABASE_ANON_KEY`, y `service-role.ts` usa la service role elegida.
+
+**Por qué:** `NEXT_staging_…` no empieza con `NEXT_PUBLIC_`, así que Next no la manda al navegador. Además, esas variables quedaron con alcance que incluye Production. Elegir por proyecto hace que producción nunca use una llave de staging aunque la tenga en su entorno. Antes de este cambio, las 3 variables estándar eran "All Environments" y todo preview hablaba con la base de producción.
+
+**Pendiente:** con llaves del formato nuevo (`sb_publishable_…`), que no traen `ref`, se usa siempre la estándar.
+
+## 2026-12-18 — Revisión de seguridad independiente: migraciones 24 y 25
+
+Un revisor que no escribió el código (subagente de solo lectura) auditó las migraciones 12–23 contra un Postgres local. Hallazgos corregidos, con regresión en `supabase/tests/permisos_funciones_test.sql` y `revision_seguridad_test.sql`:
+
+- **CRÍTICO, existía antes:** `configuracion` no tenía RLS. Cualquiera (anon incluido) podía cambiar la ventana de pago, los kill switches o el horizonte del generador (DoS). Ahora es de solo lectura y escribe solo el service role.
+- **CRÍTICO:** las funciones nuevas eran ejecutables sin sesión. Un anónimo podía borrar los horarios libres de cualquier cancha. Arreglado en la migración 24: revoke a public y anon.
+- **ALTO:** un futbolero podía fijar `expira_at` para retener un horario sin pagar, y revivir una reserva expirada, cancelada o rechazada tocando `comprobante_url`. Ahora la base fija las columnas de sistema al insertar, el trigger las protege en el update y el comprobante solo se sube desde `creada`.
+- **MEDIO:** pasar a cobro grupal retenía gratis hasta el partido y salteaba el kill switch. Ahora el trigger respeta `cobro_grupal_habilitado` y el plazo es `horas_cobro_grupal` (24 h) o 1 h antes del partido, lo que pase primero. **Default provisional:** lo tiene que confirmar la stakeholder.
+- **MEDIO:** `son_amigos` y `puede_ver_perfil` se podían consultar con ids ajenos. Una reseña se podía mudar a otra cancha. Un navegador compartido seguía recibiendo los avisos de la cuenta anterior.
+- **BAJO:** un partido se podía reapuntar a otra reserva. Se podían crear horarios superpuestos en la misma cancha (doble reserva posible); ahora se rechazan y el generador los salta.
+- **Pendiente, conocido:** el consentimiento solo se exige en el formulario de registro. Un `signUp` directo contra la API de Auth crea la cuenta sin constancia. Cerrarlo requiere un hook de Auth o exigir el consentimiento al primer ingreso.
+
+## 2026-12-18 — Clientes del dueño y registro de ausencias (odd/tasks/fase-1-2.md T12)
+
+- `reservas.asistencia` ('llego' | 'no_llego') la marca solo el dueño, en reservas confirmadas cuyo partido ya empezó (migración 23, dentro de `autorizar_transicion_reserva`). El jugador no la puede tocar. Es el dato base para "cumplimiento del jugador" (#N5, Fase 3).
+- `clientes_de_admin()` agrupa a los clientes con cuenta y a los manuales (por nombre y teléfono), con reservas confirmadas, ausencias, total pagado y fechas. `/admin/clientes` muestra quiénes reservan más, quiénes dejaron de venir (al menos 2 reservas, la última hace más de 14 días y menos de 90) y los equipos que más juegan.
+- El aviso push de "este equipo dejó de venir" (#5) queda como lista en pantalla. Mandarlo como aviso necesita S11 en producción y un cron, y es trivial una vez estén.
+
+## 2026-12-18 — Equipos, invitación por enlace y Partido (odd/tasks/fase-1-2.md T11)
+
+- **Partido:** se crea la entidad `partidos` (migración 22) = una reserva + un equipo + un cupo (default 10). La Fase 2 y la 3 cuelgan de acá (pool, publicaciones, estadísticas, cumplimiento). Una reserva tiene como máximo un partido.
+- **Equipos:** solo se entra con el enlace de invitación (`unirse_a_equipo`), no hay insert directo en `equipo_miembros`. El capitán puede generar un enlace nuevo, que invalida el anterior. La invitación por WhatsApp es un enlace `wa.me` con el texto armado: no necesita la API de WhatsApp (jugador #N3).
+- **Asistencia:** cada integrante responde "Voy" o "No voy" desde el equipo o desde la reserva. El resumen muestra cuántos van y cuántos faltan.
+- **Fuera de este slice:** conectar el cobro grupal con los integrantes del equipo (hoy el link de cobro sigue siendo anónimo) y el pool comunitario (DECISIÓN D5).
+
+## 2026-12-18 — Notificaciones base: bandeja en la app, push web y correo (odd/tasks/fase-1-2.md T9)
+
+- **Bandeja en la app:** `notificaciones` (migración 20) guarda cada aviso, que se ve en `/futbolero/avisos` y `/admin/avisos`. El usuario solo puede marcarlos como leídos.
+- **Push web:** se hace sin OneSignal: `web-push` con llaves VAPID propias y `public/sw.js`. `app/manifest.ts` y los íconos vuelven la app instalable. En iPhone el botón explica cómo agregarla a la pantalla de inicio, porque push solo funciona así (iOS 16.4+). El push no cachea páginas, a propósito.
+- **Correo:** se manda por la API REST de Resend, sin SDK. Solo sale si están `RESEND_API_KEY`, `CORREO_REMITENTE` y `NEXT_PUBLIC_SITE_URL`, y la persona no apagó `avisos_por_correo`.
+- **Eventos:** comprobante subido (al dueño), reserva confirmada y rechazada (al jugador). Corren en `after()`: un canal caído no frena la respuesta ni la validación.
+- **Pendiente de infraestructura:** generar las llaves VAPID (`npx web-push generate-vapid-keys`), crear la cuenta de Resend con el dominio verificado y cargar las variables en Vercel. Sin eso solo funciona la bandeja.
+- WhatsApp queda fuera (DECISIÓN D4).
+
+## 2026-12-18 — Horario semanal, bloqueos y protección de slots (odd/tasks/fase-1-2.md T8)
+
+- `generar_slots_desde_reglas()` (migración 19) publica los horarios de cada regla activa desde hoy hasta `semanas_horario_adelante` (4) semanas. Es idempotente por `slots_unicidad`. Corre al guardar una regla y en el cron diario nuevo `/api/cron/generar-horarios`. **Requiere desplegar `vercel.json`** con el tercer cron.
+- Al borrar una regla, se retiran sus horarios futuros libres y sin historial. Los que tienen reservas se quedan.
+- **Hueco cerrado:** `slots_update_admin` dejaba que el dueño pusiera cualquier estado en un slot, incluso `reservado` o `disponible` sobre uno con una reserva en curso. El trigger `proteger_slot` limita la escritura directa (rol `authenticated`) a alternar disponible ↔ bloqueado y a cambiar el precio de un horario libre o bloqueado. Los triggers y funciones security definer no pasan por esa regla.
+
+## 2026-12-18 — Reservas manuales y hueco de insert de reservas (odd/tasks/fase-1-2.md T7)
+
+- **Reservas manuales:** el dueño carga reservas hechas fuera de la app (`/admin/reservas/nueva`). En la migración 18, `reservas.futbolero_id` pasa a ser nullable y se agregan `origen` ('app' | 'manual'), `cliente_nombre` y `cliente_telefono`, con un check de coherencia. La reserva manual nace `confirmada`, el horario queda `reservado` y el dueño puede cancelarla. Cómo paga ese cliente queda fuera (DECISIÓN D2).
+- **Bug de seguridad cerrado:** la policy de insert del futbolero no restringía `estado` ni `monto`, y el trigger de transiciones solo corre en UPDATE. Con el cliente de Supabase, un futbolero podía insertar una reserva ya `confirmada` o con un monto menor. Ahora el insert del futbolero exige `estado='creada'`, sin comprobante y en cobro individual, y el trigger fija `monto` al precio del horario en toda reserva de la app.
+- Todo código que asumía `futbolero_id` no nulo (validaciones, export CSV, panel, insights, pago grupal) se ajustó con `lib/clienteReserva.ts`. Las manuales no cuentan para "clientes recurrentes".
+
+## 2026-12-18 — Vencimiento de reservas `creada` y vencimiento al vuelo (odd/tasks/fase-1-2.md T2)
+
+- Una reserva `creada` (sin comprobante) ahora vence: a los `ventana_pago_minutos` (30) si es cobro individual, o a la hora del partido si es cobro grupal. Antes retenía el horario para siempre.
+- `expirar_reservas_vencidas()` se llama también desde las páginas que leen horarios o reservas (`lib/vencerAlVuelo.ts`), no solo desde el cron diario. Para que una sesión de usuario pueda vencer reservas ajenas sin abrir otra puerta, la función marca `app.operacion_sistema` y `autorizar_transicion_reserva` la reconoce. PostgREST no expone `set_config`, así que un usuario no puede poner esa marca.
+- **Cambio de comportamiento visible:** los 30 min para validar un comprobante (SPEC.md 5.1.9) ahora se cumplen de verdad. Antes, con el cron diario, eran hasta 24 h. Un dueño que tarda más de 30 min en validar va a ver reservas expiradas. Se ajusta en `configuracion.ventana_retencion_minutos`.
+- Riesgo conocido, sin cambio: si un cobro grupal vence con aportes ya pagados, la devolución sigue siendo manual (igual que antes).
+
+## 2026-12-18 — Login real con contraseña + consentimiento (odd/tasks/fase-1-2.md T1)
+
+Se retira el flujo temporal `entrar` (2026-09-15), que dejaba entrar a cualquier cuenta sabiendo solo el correo.
+
+- `/login` es correo + contraseña. `/register` agrega nombre, rol y una casilla obligatoria de términos y privacidad. `/recuperar` manda un enlace a `/auth/callback?next=/auth/set-password`, que ya existía.
+- El consentimiento se guarda en `consentimientos` (migración 12) desde `handle_new_user`, leyendo `consentimiento_version` de la metadata del registro. Queda en la misma transacción que la cuenta, aunque haga falta confirmar el correo. La constancia es inmutable: no hay policy de update ni de delete.
+- Textos legales en `app/legal/*`, marcados como BORRADOR (`lib/legal.ts`). Falta revisión de un abogado (Ley 8968).
+- `next` se valida con `lib/destinoSeguro.ts` para que no sirva de redirección abierta.
+- **Pendiente de infraestructura:** SMTP propio en Supabase Auth. Sin SMTP, el servicio de correo por defecto de Supabase limita mucho los envíos. Las 15 cuentas actuales (creadas con `entrar`) no tienen contraseña: entran con "¿Olvidaste tu contraseña?".
+- Los E2E (`e2e/helpers/auth.ts`) ahora crean la cuenta con una contraseña fija de E2E y entran por el formulario real.
+
 ## 2026-09-19 (9) — Los 3 bugs del UAT arreglados y verificados; suite Playwright 8/8 determinística; handoff de pase a producción
 
 Continuación directa de (8). Se arreglaron los 3 bugs en código real (no

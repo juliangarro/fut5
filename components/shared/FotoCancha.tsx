@@ -18,7 +18,7 @@ export function FotoCancha({
 }) {
   if (!url) {
     return (
-      <div className={cn("overflow-hidden rounded-card bg-sage-100", className)}>
+      <div className={cn("overflow-hidden rounded-card bg-sage", className)}>
         <CanchaIlustracion className="size-full" />
       </div>
     );

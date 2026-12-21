@@ -1,10 +1,15 @@
 import { notFound, redirect } from "next/navigation";
 import { headers } from "next/headers";
 import { createClient } from "@/lib/supabase/server";
+import { vencerReservasAlVuelo } from "@/lib/vencerAlVuelo";
 import { obtenerUrlComprobanteFirmada } from "@/lib/obtenerUrlComprobanteFirmada";
 import { ReservaEstado } from "@/components/ReservaEstado";
 import { cobroGrupalHabilitado } from "@/lib/featureFlags";
 import { cancelarReserva } from "./actions";
+import { horarioTerminado } from "@/lib/resenas";
+import { FormResena } from "@/components/futbolero/FormResena";
+import { PartidoDeReserva } from "@/components/futbolero/PartidoDeReserva";
+import { usuarioActual } from "@/lib/supabase/usuario";
 
 export default async function ReservaDetallePage({
   params,
@@ -13,10 +18,9 @@ export default async function ReservaDetallePage({
 }) {
   const { reservaId } = await params;
   const supabase = await createClient();
+  await vencerReservasAlVuelo(supabase);
 
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  const user = await usuarioActual();
   // Nota (2026-09-18): antes era `if (!user) notFound()`, inconsistente con
   // el resto de la app (todas las demás páginas protegidas hacen
   // redirect("/login")). Si la sesión expira o el refresh de cookie en
@@ -105,7 +109,13 @@ export default async function ReservaDetallePage({
     ? await obtenerUrlComprobanteFirmada(supabase, reserva.comprobante_url, reserva.id)
     : null;
 
+  const puedeCalificar = reserva.estado === "confirmada" && horarioTerminado(slot.fecha, slot.hora_fin);
+  const { data: resena } = puedeCalificar
+    ? await supabase.from("calificaciones").select("puntaje, comentario").eq("reserva_id", reserva.id).maybeSingle()
+    : { data: null };
+
   return (
+    <>
     <ReservaEstado
       reservaInicial={{
         id: reserva.id,
@@ -119,12 +129,21 @@ export default async function ReservaDetallePage({
         cantidad_aportes: reserva.cantidad_aportes,
       }}
       comprobanteUrl={comprobanteUrl}
-      cancha={{ nombre: cancha.nombre, numero_sinpe: cancha.numero_sinpe, foto: cancha.fotos[0] ?? null }}
+      cancha={{ id: slot.cancha_id, nombre: cancha.nombre, numero_sinpe: cancha.numero_sinpe, foto: cancha.fotos[0] ?? null }}
       slot={slot}
       onCancelar={cancelarReserva}
       aportesIniciales={aportes ?? []}
       origenSitio={origenSitio}
       cobroGrupalHabilitado={mostrarCobroGrupal}
     />
+    <PartidoDeReserva
+      supabase={supabase}
+      reservaId={reserva.id}
+      userId={user.id}
+      vigente={["creada", "pendiente_validacion", "confirmada"].includes(reserva.estado)}
+      jugado={horarioTerminado(slot.fecha, slot.hora_fin)}
+    />
+    {puedeCalificar && <FormResena reservaId={reserva.id} existente={resena} />}
+    </>
   );
 }

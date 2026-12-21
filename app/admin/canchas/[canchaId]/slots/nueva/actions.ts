@@ -31,8 +31,8 @@ export async function crearSlot(
   });
 
   if (error) {
-    if (error.code === "23505") {
-      return { error: "Ya existe un horario para esa cancha en esa fecha y hora." };
+    if (error.code === "23505" || error.code === "23P01") {
+      return { error: "Ese horario se pisa con otro que ya existe en esa cancha." };
     }
     return { error: error.message };
   }
