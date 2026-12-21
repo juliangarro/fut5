@@ -115,6 +115,26 @@ test.describe("sesión", () => {
     await otra.waitForURL(/\/login/, { timeout: 5_000 });
   });
 
+  test("cerrar sesión en un dispositivo no saca a la misma cuenta en otro", async ({ page, browser }) => {
+    // Otro contexto del navegador es otro dispositivo: no comparte cookies
+    // ni BroadcastChannel con `page`.
+    const otroDispositivo = await browser.newContext({ viewport: page.viewportSize() ?? undefined });
+    const otra = await otroDispositivo.newPage();
+    try {
+      await entrar(otra, ANA, /\/futbolero(\/|$)/);
+      await entrar(page, ANA, /\/futbolero(\/|$)/);
+      await cerrarSesionYVerificar(page, "jugadora");
+
+      // Una carga completa pasa por el middleware, que consulta la sesión.
+      await otra.goto("/futbolero/reservas");
+      await asentar(otra);
+      await expect(otra).toHaveURL(/\/futbolero\/reservas/);
+      await expect(otra.getByRole("heading", { name: "Mis reservas" })).toBeVisible();
+    } finally {
+      await otroDispositivo.close();
+    }
+  });
+
   test("sesión vencida: el siguiente toque lleva al login y vuelve a donde iba", async ({ page, context }) => {
     await entrar(page, ANA, /\/futbolero(\/|$)/);
     // Sin cookies de Supabase es lo mismo que una sesión vencida o revocada.

@@ -76,14 +76,20 @@ describe("cerrar sesión", () => {
     mockCreateClient.mockReturnValue(clienteConAuth({ signOut }));
     await expect(logout()).rejects.toThrow("REDIRECT:/login?sesion=cerrada");
     expect(signOut).toHaveBeenCalledTimes(1);
+    expect(signOut).toHaveBeenCalledWith({ scope: "local" });
   });
 
-  test("si Auth falla, igual borra la sesión de este dispositivo", async () => {
-    const signOut = vi.fn(async (opciones?: { scope?: string }) =>
-      opciones?.scope === "local" ? { error: null } : { error: { message: "sin red" } }
-    );
+  test("cierra solo este navegador, no los otros dispositivos de la cuenta", async () => {
+    const signOut = vi.fn(async () => ({ error: null }));
     mockCreateClient.mockReturnValue(clienteConAuth({ signOut }));
     await expect(cerrarSesion()).resolves.toEqual({ ok: true });
-    expect(signOut).toHaveBeenLastCalledWith({ scope: "local" });
+    expect(signOut).toHaveBeenCalledTimes(1);
+    expect(signOut).toHaveBeenCalledWith({ scope: "local" });
+  });
+
+  test("si Auth falla, igual termina (supabase-js ya borró las cookies)", async () => {
+    const signOut = vi.fn(async () => ({ error: { message: "sin red" } }));
+    mockCreateClient.mockReturnValue(clienteConAuth({ signOut }));
+    await expect(cerrarSesion()).resolves.toEqual({ ok: true });
   });
 });
