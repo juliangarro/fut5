@@ -3,7 +3,7 @@ import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { vencerReservasAlVuelo } from "@/lib/vencerAlVuelo";
 import { agruparPorFecha, cargarAgenda } from "@/lib/admin/agenda";
-import { hoyCR, sumarDiasCR } from "@/lib/fecha";
+import { hoyCR, sumarDiasCR, yaEmpezoCR } from "@/lib/fecha";
 import { formatearColones, formatearDiaCorto, formatearRangoHoras, primeraMayuscula } from "@/lib/formato";
 import { EstadoReservaBadge } from "@/components/shared/EstadoReservaBadge";
 import { EmptyState } from "@/components/shared/EmptyState";
@@ -108,7 +108,9 @@ export default async function AgendaPage({
                   </div>
                   <div className="flex items-center gap-2">
                     <EstadoReservaBadge estado={f.estado} />
-                    {rango === "proximos" && f.manual && f.estado === "confirmada" && <BotonCancelarManual reservaId={f.reservaId} />}
+                    {rango === "proximos" && f.manual && f.estado === "confirmada" && !yaEmpezoCR(g.fecha, f.horaInicio) && (
+                      <BotonCancelarManual reservaId={f.reservaId} />
+                    )}
                     {rango === "pasados" && f.estado === "confirmada" && <BotonAsistencia reservaId={f.reservaId} actual={f.asistencia} />}
                   </div>
                 </li>

@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { validarReservaManual } from "@/lib/admin/reservaManual";
+import { yaEmpezoCR } from "@/lib/fecha";
 
 export async function crearReservaManual(_prev: { error: string } | undefined, formData: FormData) {
   const r = validarReservaManual(formData);
@@ -39,6 +40,18 @@ export async function crearReservaManual(_prev: { error: string } | undefined, f
 
 export async function cancelarReservaManual(reservaId: string) {
   const supabase = await createClient();
+  // Un partido que ya empezó (o ya se jugó) no se cancela: la agenda ya no
+  // ofrece el botón, y esto lo frena aunque alguien llame a la acción directo.
+  const { data: actual } = await supabase
+    .from("reservas")
+    .select("slots(fecha, hora_inicio)")
+    .eq("id", reservaId)
+    .eq("origen", "manual")
+    .maybeSingle();
+  const slot = (actual?.slots ?? null) as { fecha: string; hora_inicio: string } | null;
+  if (slot && yaEmpezoCR(slot.fecha, slot.hora_inicio)) {
+    throw new Error("Esa reserva ya empezó y no se puede cancelar.");
+  }
   const { error } = await supabase
     .from("reservas")
     .update({ estado: "cancelada" })

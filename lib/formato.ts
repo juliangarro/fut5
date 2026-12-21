@@ -48,13 +48,15 @@ export function formatearDiaCorto(fechaISO: string, hoyISO: string): string {
 
   const d = new Date(`${fechaISO}T12:00:00`);
   // Fechas pasadas o a más de 13 días: sin el mes, "sáb 28" no dice de
-  // cuándo es (historial de clientes, "Cliente desde"). Otro año: con año.
+  // cuándo es (historial de clientes, "Cliente desde"). El año solo va si la
+  // fecha es de otro año y está a más de ~6 meses: en una misma lista de
+  // horarios que cruza el año, todas las fechas se leen igual ("vie 1 ene",
+  // "dom 3 ene") en vez de poner el año desde el día 14 en adelante.
   const dias = Math.round((Date.parse(`${fechaISO}T12:00:00Z`) - Date.parse(`${hoyISO}T12:00:00Z`)) / 86_400_000);
   const otroAnio = fechaISO.slice(0, 4) !== hoyISO.slice(0, 4);
   const lejos = dias < 0 || dias > 13;
-  // Cruzando el año en las próximas dos semanas basta el mes ("vie 1 ene").
   const conMes = lejos || otroAnio;
-  const conAnio = lejos && otroAnio;
+  const conAnio = otroAnio && Math.abs(dias) > 180;
   const partes = new Intl.DateTimeFormat("es-CR", {
     timeZone: ZONA_CR,
     weekday: "short",
@@ -123,4 +125,20 @@ export function primeraMayuscula(texto: string): string {
 /** Puntaje promedio con coma decimal, como se escribe en Costa Rica: 4.5 → "4,5". */
 export function formatearPuntaje(puntaje: number): string {
   return puntaje.toFixed(1).replace(".", ",");
+}
+
+/** Estado de un horario dicho para el dueño ("Libre", "Apartado"…), nunca el valor crudo de la base. */
+export function etiquetaEstadoSlot(estado: string): string {
+  switch (estado) {
+    case "disponible":
+      return "Libre";
+    case "retenido":
+      return "Apartado";
+    case "reservado":
+      return "Reservado";
+    case "bloqueado":
+      return "Bloqueado";
+    default:
+      return estado;
+  }
 }
