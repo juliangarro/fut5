@@ -53,7 +53,8 @@ export default async function FichaClientePage({ params }: { params: Promise<{ c
       </div>
 
       <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
-        <StatCard label="Reservas" value={String(cliente.confirmadas)} />
+        {/* Cuenta solo las confirmadas: con "Reservas" a secas no coincidía con el historial de abajo, que incluye rechazadas y canceladas. */}
+        <StatCard label="Reservas confirmadas" value={String(cliente.confirmadas)} />
         <StatCard label="Total confirmado" value={formatearColones(Number(cliente.monto_total))} />
         <StatCard label="Ausencias" value={tasa === null ? "—" : `${cliente.ausencias} (${tasa}%)`} />
         <StatCard label="Primera reserva" value={formatearDiaCorto(cliente.primera_fecha, hoy)} />
