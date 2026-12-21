@@ -35,7 +35,10 @@ jobs:
         id: visual
         continue-on-error: true
         run: npm run test:visual
-      - name: Medir transiciones
+      # Después de comparar capturas: los datos de staging cambiarían esas pantallas.
+      - name: Cargar las cuentas y canchas ficticias de staging en la base local
+        run: psql "postgresql://postgres:postgres@127.0.0.1:54322/postgres" -v ON_ERROR_STOP=1 -f scripts/staging/seed.sql
+      - name: Medir transiciones y recorrer la app
         run: npm run test:transiciones
       - name: Resultado de la comparación visual
         if: always()
@@ -54,10 +57,18 @@ jobs:
           cp test-results/transiciones/medidas.json "$destino/$carpeta/" 2>/dev/null || true
           for video in test-results/transiciones/*/video.webm; do
             [ -f "$video" ] || continue
-            case "$video" in *futbolero*) nombre=jugador ;; *) nombre=dueno ;; esac
+            dir=$(basename "$(dirname "$video")")
+            case "$dir" in
+              transiciones-*futbolero*) nombre=transiciones-jugador ;;
+              transiciones-*) nombre=transiciones-dueno ;;
+              *) nombre="recorrido-$(echo "$dir" | sed -E 's/^recorrido-recorrido-completo-//' | tr -c 'a-zA-Z0-9\n' '-' | cut -c1-50)" ;;
+            esac
             ffmpeg -loglevel error -y -i "$video" -c:v libx264 -pix_fmt yuv420p -movflags +faststart "$destino/$carpeta/$nombre.mp4"
-            ffmpeg -loglevel error -y -i "$video" -vf "fps=12,scale=280:-1:flags=lanczos,split[a][b];[a]palettegen[p];[b][p]paletteuse" "$destino/$carpeta/$nombre.gif"
+            case "$nombre" in transiciones-*)
+              ffmpeg -loglevel error -y -i "$video" -vf "fps=12,scale=280:-1:flags=lanczos,split[a][b];[a]palettegen[p];[b][p]paletteuse" "$destino/$carpeta/$nombre.gif" ;;
+            esac
           done
+          [ -d test-results/recorrido ] && cp -r test-results/recorrido "$destino/$carpeta/recorrido"
           find test-results -name '*-diff.png' -exec cp {} "$destino/$carpeta/" \; || true
           cd "$destino"
           git config user.name "github-actions[bot]"
