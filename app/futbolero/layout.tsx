@@ -2,6 +2,8 @@ import { createClient } from "@/lib/supabase/server";
 import { NavBar } from "@/components/NavBar";
 import { BarraInferior } from "@/components/BarraInferior";
 import { TransicionPantalla } from "@/components/shared/TransicionPantalla";
+import { usuarioActual } from "@/lib/supabase/usuario";
+import { VigiaSesion } from "@/components/shared/VigiaSesion";
 
 const LINKS = [
   { href: "/futbolero/canchas", label: "Buscar" },
@@ -13,9 +15,7 @@ const LINKS = [
 
 export default async function FutboleroLayout({ children }: { children: React.ReactNode }) {
   const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  const user = await usuarioActual();
 
   let nombre = "";
   let avisosNuevos = 0;
@@ -39,6 +39,7 @@ export default async function FutboleroLayout({ children }: { children: React.Re
 
   return (
     <div className="min-h-dvh bg-background">
+      <VigiaSesion />
       <div className="hidden md:block">
         <NavBar links={LINKS} nombre={nombre} />
       </div>

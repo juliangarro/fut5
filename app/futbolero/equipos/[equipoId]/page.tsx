@@ -10,14 +10,13 @@ import { Card } from "@/components/ui/card";
 import { FilaJugador } from "@/components/futbolero/FilaJugador";
 import { RespuestaAsistencia } from "@/components/futbolero/RespuestaAsistencia";
 import { BotonQuitarMiembro, ImagenEquipo, InvitarEquipo } from "@/components/futbolero/AccionesEquipo";
+import { usuarioActual } from "@/lib/supabase/usuario";
 
 // Jugador #11a, #13 y #N3 (odd/tasks/fase-1-2.md S13, S14).
 export default async function EquipoPage({ params }: { params: Promise<{ equipoId: string }> }) {
   const { equipoId } = await params;
   const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  const user = await usuarioActual();
   if (!user) redirect("/login");
 
   const { data: equipo } = await supabase

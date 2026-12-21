@@ -32,7 +32,7 @@ export default defineConfig({
     // El recorrido completo también en computadora.
     {
       name: "escritorio",
-      testMatch: /recorrido/,
+      testMatch: /recorrido|sesion/,
       use: {
         browserName: "chromium",
         viewport: { width: 1280, height: 800 },

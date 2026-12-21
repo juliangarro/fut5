@@ -1,6 +1,7 @@
 import { createClient } from "@/lib/supabase/server";
 import { hoyCR } from "@/lib/fecha";
 import { ListaReservas, type ReservaConDatos } from "../ListaReservas";
+import { usuarioActual } from "@/lib/supabase/usuario";
 
 // Activas: todavía necesitan atención o el partido no pasó (creada/en
 // revisión siempre, confirmada solo si la fecha no pasó todavía). Pasadas:
@@ -14,9 +15,7 @@ function esActiva(estado: string, fecha: string, hoy: string): boolean {
 
 export default async function MisReservasPage() {
   const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  const user = await usuarioActual();
   if (!user) return null;
 
   const { data: reservas } = await supabase

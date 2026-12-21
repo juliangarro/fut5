@@ -9,7 +9,7 @@ const redirect = vi.fn((url: string) => {
 });
 vi.mock("next/navigation", () => ({ redirect: (u: string) => redirect(u) }));
 
-const { login, recuperarPassword } = await import("./actions");
+const { login, recuperarPassword, logout, cerrarSesion } = await import("./actions");
 
 function form(campos: Record<string, string>) {
   const fd = new FormData();
@@ -67,5 +67,23 @@ describe("recuperarPassword", () => {
     expect(resetPasswordForEmail).toHaveBeenCalledWith("nadie@b.cr", {
       redirectTo: "https://app.test/auth/callback?next=%2Fauth%2Fset-password%3Fmodo%3Drecuperar",
     });
+  });
+});
+
+describe("cerrar sesión", () => {
+  test("sin JavaScript: cierra la sesión y vuelve al login con el aviso", async () => {
+    const signOut = vi.fn(async () => ({ error: null }));
+    mockCreateClient.mockReturnValue(clienteConAuth({ signOut }));
+    await expect(logout()).rejects.toThrow("REDIRECT:/login?sesion=cerrada");
+    expect(signOut).toHaveBeenCalledTimes(1);
+  });
+
+  test("si Auth falla, igual borra la sesión de este dispositivo", async () => {
+    const signOut = vi.fn(async (opciones?: { scope?: string }) =>
+      opciones?.scope === "local" ? { error: null } : { error: { message: "sin red" } }
+    );
+    mockCreateClient.mockReturnValue(clienteConAuth({ signOut }));
+    await expect(cerrarSesion()).resolves.toEqual({ ok: true });
+    expect(signOut).toHaveBeenLastCalledWith({ scope: "local" });
   });
 });

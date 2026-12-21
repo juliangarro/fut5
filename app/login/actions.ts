@@ -60,8 +60,25 @@ export async function recuperarPassword(
   return { enviado: true as const };
 }
 
+/** Sin JavaScript: el formulario de "Cerrar sesión" cae acá y redirige. */
 export async function logout() {
+  await cerrarSesionEnServidor();
+  redirect("/login?sesion=cerrada");
+}
+
+/**
+ * Con JavaScript: BotonCerrarSesion llama a esta acción y después navega con
+ * una carga completa, que vacía la memoria de pantallas privadas del
+ * navegador. Si Auth no responde, igual se borran las cookies de este
+ * dispositivo: la persona pidió salir y tiene que quedar afuera.
+ */
+export async function cerrarSesion(): Promise<{ ok: true }> {
+  await cerrarSesionEnServidor();
+  return { ok: true };
+}
+
+async function cerrarSesionEnServidor() {
   const supabase = await createClient();
-  await supabase.auth.signOut();
-  redirect("/login");
+  const { error } = await supabase.auth.signOut();
+  if (error) await supabase.auth.signOut({ scope: "local" });
 }
