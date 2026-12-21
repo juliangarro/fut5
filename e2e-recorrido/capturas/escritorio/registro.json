@@ -1,0 +1,239 @@
+[
+  {
+    "paso": "inicio",
+    "consola": [],
+    "url": "http://127.0.0.1:3100/"
+  },
+  {
+    "paso": "registro",
+    "consola": [],
+    "url": "http://127.0.0.1:3100/register"
+  },
+  {
+    "paso": "registro-sin-terminos",
+    "consola": [],
+    "url": "http://127.0.0.1:3100/register"
+  },
+  {
+    "paso": "recuperar",
+    "consola": [],
+    "url": "http://127.0.0.1:3100/recuperar"
+  },
+  {
+    "paso": "recuperar-enviado",
+    "consola": [],
+    "url": "http://127.0.0.1:3100/recuperar"
+  },
+  {
+    "paso": "terminos",
+    "consola": [],
+    "url": "http://127.0.0.1:3100/legal/terminos"
+  },
+  {
+    "paso": "privacidad",
+    "consola": [],
+    "url": "http://127.0.0.1:3100/legal/privacidad"
+  },
+  {
+    "paso": "404",
+    "consola": [
+      "error: Failed to load resource: the server responded with a status of 404 (Not Found)"
+    ],
+    "url": "http://127.0.0.1:3100/no-existe"
+  },
+  {
+    "paso": "caro-amigos",
+    "consola": [],
+    "url": "http://127.0.0.1:3100/futbolero/amigos"
+  },
+  {
+    "paso": "ana-buscar",
+    "consola": [],
+    "url": "http://127.0.0.1:3100/futbolero/canchas"
+  },
+  {
+    "paso": "ana-buscar-filtros",
+    "consola": [],
+    "url": "http://127.0.0.1:3100/futbolero/canchas"
+  },
+  {
+    "paso": "ana-buscar-sin-resultados",
+    "consola": [],
+    "url": "http://127.0.0.1:3100/futbolero/canchas"
+  },
+  {
+    "paso": "ana-detalle-cancha",
+    "consola": [],
+    "url": "http://127.0.0.1:3100/futbolero/canchas/5ea90000-0000-4000-8000-0000000000c1"
+  },
+  {
+    "paso": "ana-politica-cancelacion",
+    "consola": [],
+    "url": "http://127.0.0.1:3100/futbolero/canchas/5ea90000-0000-4000-8000-0000000000c1"
+  },
+  {
+    "paso": "ana-pago",
+    "consola": [],
+    "url": "http://127.0.0.1:3100/futbolero/canchas/5ea90000-0000-4000-8000-0000000000c1/reservar/3cc65d62-19a3-484c-a382-7a685c51bd63"
+  },
+  {
+    "paso": "ana-pago-cerrar",
+    "consola": [],
+    "url": "http://127.0.0.1:3100/futbolero/canchas/5ea90000-0000-4000-8000-0000000000c1"
+  },
+  {
+    "paso": "ana-comprobante",
+    "consola": [],
+    "url": "http://127.0.0.1:3100/futbolero/canchas/5ea90000-0000-4000-8000-0000000000c1/reservar/3cc65d62-19a3-484c-a382-7a685c51bd63/comprobante"
+  },
+  {
+    "paso": "ana-comprobante-cerrar",
+    "consola": [],
+    "url": "http://127.0.0.1:3100/futbolero/reservas/d84b144b-2ac4-40e2-81fb-d3d1ec8de6ef"
+  },
+  {
+    "paso": "ana-reserva-creada-cobro-grupal",
+    "consola": [],
+    "url": "http://127.0.0.1:3100/futbolero/reservas/d84b144b-2ac4-40e2-81fb-d3d1ec8de6ef"
+  },
+  {
+    "paso": "ana-subir-comprobante",
+    "consola": [],
+    "url": "http://127.0.0.1:3100/futbolero/reservas/d84b144b-2ac4-40e2-81fb-d3d1ec8de6ef"
+  },
+  {
+    "paso": "ana-mis-reservas",
+    "consola": [],
+    "url": "http://127.0.0.1:3100/futbolero/reservas"
+  },
+  {
+    "paso": "ana-mis-reservas-pasadas",
+    "consola": [],
+    "url": "http://127.0.0.1:3100/futbolero/reservas"
+  },
+  {
+    "paso": "ana-reserva-pasada",
+    "consola": [],
+    "url": "http://127.0.0.1:3100/futbolero/reservas/5ea90000-0000-4000-8000-0000000000d1"
+  },
+  {
+    "paso": "ana-amigos",
+    "consola": [],
+    "url": "http://127.0.0.1:3100/futbolero/amigos"
+  },
+  {
+    "paso": "ana-equipos",
+    "consola": [],
+    "url": "http://127.0.0.1:3100/futbolero/equipos"
+  },
+  {
+    "paso": "ana-equipo-detalle",
+    "consola": [],
+    "url": "http://127.0.0.1:3100/futbolero/equipos/5ea90000-0000-4000-8000-0000000000e1"
+  },
+  {
+    "paso": "ana-jugador-beto",
+    "consola": [],
+    "url": "http://127.0.0.1:3100/futbolero/jugadores/5ea90000-0000-4000-8000-000000000003"
+  },
+  {
+    "paso": "ana-avisos",
+    "consola": [],
+    "url": "http://127.0.0.1:3100/futbolero/avisos"
+  },
+  {
+    "paso": "ana-perfil",
+    "consola": [],
+    "url": "http://127.0.0.1:3100/futbolero/perfil"
+  },
+  {
+    "paso": "dueno-panel",
+    "consola": [],
+    "url": "http://127.0.0.1:3100/admin"
+  },
+  {
+    "paso": "dueno-validaciones",
+    "consola": [],
+    "url": "http://127.0.0.1:3100/admin/validaciones"
+  },
+  {
+    "paso": "dueno-aprobar",
+    "consola": [],
+    "url": "http://127.0.0.1:3100/admin/validaciones"
+  },
+  {
+    "paso": "dueno-reservas",
+    "consola": [],
+    "url": "http://127.0.0.1:3100/admin/reservas"
+  },
+  {
+    "paso": "dueno-reservas-pasadas",
+    "consola": [],
+    "url": "http://127.0.0.1:3100/admin/reservas?rango=pasados"
+  },
+  {
+    "paso": "dueno-reserva-manual",
+    "consola": [],
+    "url": "http://127.0.0.1:3100/admin/reservas/nueva"
+  },
+  {
+    "paso": "dueno-horarios",
+    "consola": [],
+    "url": "http://127.0.0.1:3100/admin/canchas/5ea90000-0000-4000-8000-0000000000c1/slots/nueva"
+  },
+  {
+    "paso": "dueno-horario-suelto",
+    "consola": [],
+    "url": "http://127.0.0.1:3100/admin/canchas/5ea90000-0000-4000-8000-0000000000c1/slots/nueva"
+  },
+  {
+    "paso": "dueno-canchas",
+    "consola": [],
+    "url": "http://127.0.0.1:3100/admin/canchas"
+  },
+  {
+    "paso": "dueno-cancha-info",
+    "consola": [],
+    "url": "http://127.0.0.1:3100/admin/canchas/5ea90000-0000-4000-8000-0000000000c1/info"
+  },
+  {
+    "paso": "dueno-nueva-cancha",
+    "consola": [],
+    "url": "http://127.0.0.1:3100/admin/canchas/nueva"
+  },
+  {
+    "paso": "dueno-insights",
+    "consola": [],
+    "url": "http://127.0.0.1:3100/admin/insights"
+  },
+  {
+    "paso": "dueno-clientes",
+    "consola": [],
+    "url": "http://127.0.0.1:3100/admin/clientes"
+  },
+  {
+    "paso": "dueno-cliente-ana",
+    "consola": [],
+    "url": "http://127.0.0.1:3100/admin/clientes/5ea90000-0000-4000-8000-000000000002"
+  },
+  {
+    "paso": "dueno-resenas",
+    "consola": [],
+    "url": "http://127.0.0.1:3100/admin/resenas"
+  },
+  {
+    "paso": "dueno-perfil",
+    "consola": [],
+    "url": "http://127.0.0.1:3100/admin/perfil"
+  },
+  {
+    "paso": "dueno-avisos",
+    "consola": [],
+    "url": "http://127.0.0.1:3100/admin/avisos"
+  },
+  {
+    "paso": "dueno-mas",
+    "consola": [],
+    "url": "http://127.0.0.1:3100/admin/mas"
+  }
+]
