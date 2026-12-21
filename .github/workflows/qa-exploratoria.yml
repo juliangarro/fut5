@@ -1,0 +1,70 @@
+# Humo de QA como usuario final: levanta la base LOCAL de Supabase (nunca
+# producción ni staging) con el seed de staging, construye la app y la
+# recorre con agent-browser (scripts/qa/humo.sh) y con webapp-testing
+# (scripts/qa/humo_playwright.py): visitante, jugadora y dueño, en teléfono
+# y escritorio. Los hallazgos salen como avisos del job y en el artefacto
+# "qa-humo" (reportes y capturas). No falla por un hallazgo, solo si las
+# herramientas no corren.
+name: QA exploratoria (humo)
+
+on:
+  push:
+    paths:
+      - "scripts/qa/**"
+      - ".claude/skills/qa-exploratoria/**"
+      - ".github/workflows/qa-exploratoria.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  humo:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx --yes supabase@2 start || (npx --yes supabase@2 stop --no-backup && sleep 5 && npx --yes supabase@2 start)
+      - name: Variables del Supabase local y seed de staging
+        run: |
+          eval "$(npx --yes supabase@2 status -o env | grep -E '^(API_URL|ANON_KEY|SERVICE_ROLE_KEY|DB_URL)=')"
+          {
+            echo "NEXT_PUBLIC_SUPABASE_URL=$API_URL"
+            echo "NEXT_PUBLIC_SUPABASE_ANON_KEY=$ANON_KEY"
+            echo "SUPABASE_SERVICE_ROLE_KEY=$SERVICE_ROLE_KEY"
+            echo "NEXT_PUBLIC_SITE_URL=http://localhost:3000"
+            echo "CRON_SECRET=qa-local"
+            echo "NEXT_TELEMETRY_DISABLED=1"
+          } >> "$GITHUB_ENV"
+          psql "$DB_URL" -v ON_ERROR_STOP=1 -q -f scripts/staging/seed.sql
+      - run: npm run build
+      - name: agent-browser (Chrome for Testing)
+        run: npx agent-browser install --with-deps
+      - name: Humo con agent-browser
+        run: |
+          npx next start -p 3000 > /tmp/next.log 2>&1 &
+          for i in $(seq 1 60); do curl -sf -o /dev/null http://localhost:3000/login && break; sleep 1; done
+          bash scripts/qa/humo.sh http://localhost:3000 qa-output/agent-browser
+      - name: webapp-testing (Playwright para Python)
+        run: |
+          python3 -m pip install --quiet playwright
+          python3 -m playwright install --with-deps chromium
+      - name: Humo con webapp-testing
+        run: |
+          python3 .claude/skills/webapp-testing/scripts/with_server.py \
+            --server "npx next start -p 3001" --port 3001 --timeout 60 \
+            -- python3 scripts/qa/humo_playwright.py http://localhost:3001 qa-output/playwright
+      - name: Resumen
+        if: always()
+        run: cat qa-output/*/reporte.md >> "$GITHUB_STEP_SUMMARY" 2>/dev/null || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: qa-humo
+          path: qa-output/
+          retention-days: 14

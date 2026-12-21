@@ -3,6 +3,14 @@
 Ver SPEC.md 10.7. Registro breve de decisiones no cubiertas explícitamente por
 SPEC.md, para que el siguiente agente no tenga que re-descubrir el contexto.
 
+## 2026-12-21 — QA exploratoria con agent-browser y webapp-testing
+
+**Qué:** el repo trae dos herramientas de pruebas como usuario final: agent-browser (CLI de Vercel Labs, dependencia de desarrollo fijada, con su método `dogfood`) y el skill webapp-testing de Anthropic (Playwright en Python). El skill propio `qa-exploratoria` dice cómo usarlas en Dale Cancha, y `scripts/qa/` tiene un humo automático (todas las rutas, 3 roles, teléfono y escritorio) que también corre en CI contra el Supabase local. Las cuentas de prueba entran con un acceso de un solo uso (`scripts/qa/sesion-local.mjs`), sin contraseñas.
+
+**Por qué:** Julián pidió (20 dic) no volver a pedirle una revisión sin haber probado el sitio completo, y delegar esa revisión en herramientas usadas por la comunidad.
+
+**Pendiente:** el entorno de Claude Code en la nube no llega a `*.vercel.app` ni a `*.supabase.co` y no puede descargar navegadores, así que desde ahí el recorrido corre en CI o en la máquina de Julián. Para que corra contra staging desde la nube hay que permitir esos dominios en la red del entorno. En staging el agente no escribe contraseñas: sin una sesión guardada, lo que pide sesión queda como "no probado funcionalmente".
+
 ## 2026-12-20 — Graphify como mapa del código para Claude Code
 
 **Qué:** el repo trae la configuración de [Graphify](https://github.com/Graphify-Labs/graphify) para Claude Code: una sección en `CLAUDE.md` y hooks en `.claude/settings.json` que, antes de un grep o de leer un archivo, le recuerdan al agente consultar `graphify-out/graph.json`. Los hooks no hacen nada si `graphify` no está instalado. El mapa se arma en local, solo del código (AST con tree-sitter, sin LLM ni API), y no se commitea (`graphify-out/` en `.gitignore`). `.graphifyignore` saca `scripts/staging/schema.sql`, que es generado y duplica todas las migraciones. No se commitea el skill `/graphify` (52 KB de instrucciones que se cargarían en cada sesión): para armar o actualizar el mapa alcanza la CLI.

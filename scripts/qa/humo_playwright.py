@@ -1,0 +1,98 @@
+#!/usr/bin/env python3
+"""Humo de QA con webapp-testing (Playwright en Python) para Dale Cancha.
+
+Se corre a través del ayudante del skill, que levanta y apaga la app:
+
+    python3 .claude/skills/webapp-testing/scripts/with_server.py \
+      --server "npx next start -p 3001" --port 3001 --timeout 60 \
+      -- python3 scripts/qa/humo_playwright.py http://localhost:3001 qa-output/playwright
+
+Recorre las mismas rutas que scripts/qa/humo.sh en 390x844 y 1440x900, con
+sesiones abiertas por scripts/qa/sesion-local.mjs (sin contraseñas), y
+anota respuestas 5xx, errores de la página y de consola, desborde horizontal
+y redirecciones a /login. Solo contra la app y el Supabase LOCALES.
+"""
+import json
+import os
+import subprocess
+import sys
+from pathlib import Path
+
+from playwright.sync_api import sync_playwright
+
+APP = sys.argv[1] if len(sys.argv) > 1 else "http://localhost:3001"
+OUT = Path(sys.argv[2] if len(sys.argv) > 2 else "qa-output/playwright")
+(OUT / "capturas").mkdir(parents=True, exist_ok=True)
+
+CANCHA = "5ea90000-0000-4000-8000-0000000000c1"
+RUTAS = {
+    "visitante": ["/", "/login", "/register", "/recuperar", "/legal/terminos", "/legal/privacidad",
+                  "/pago/token-invalido", "/futbolero/unirse/token-invalido", "/ruta-que-no-existe"],
+    "jugadora": ["/futbolero", "/futbolero/canchas", f"/futbolero/canchas/{CANCHA}", "/futbolero/reservas",
+                 "/futbolero/reservas/5ea90000-0000-4000-8000-0000000000d1", "/futbolero/equipos",
+                 "/futbolero/equipos/5ea90000-0000-4000-8000-0000000000e1", "/futbolero/amigos",
+                 "/futbolero/jugadores/5ea90000-0000-4000-8000-000000000003", "/futbolero/perfil",
+                 "/futbolero/avisos"],
+    "dueno": ["/admin", "/admin/validaciones", "/admin/reservas", "/admin/reservas/nueva", "/admin/horarios",
+              "/admin/canchas", "/admin/canchas/nueva", f"/admin/canchas/{CANCHA}/info",
+              f"/admin/canchas/{CANCHA}/validacion", f"/admin/canchas/{CANCHA}/slots/nueva",
+              "/admin/clientes", "/admin/resenas", "/admin/insights", "/admin/perfil", "/admin/avisos",
+              "/admin/mas"],
+}
+CUENTAS = {"jugadora": "ana@staging.test", "dueno": "dueno@staging.test"}
+TAMANOS = {"telefono": (390, 844), "escritorio": (1440, 900)}
+
+hallazgos = []
+
+
+def anotar(rol, tam, ruta, que):
+    hallazgos.append(f"- **{rol} · {tam} · `{ruta}`:** {que}")
+    if os.environ.get("GITHUB_ACTIONS"):
+        print(f"::warning title=QA webapp-testing ({rol} {tam})::{ruta} — {que}")
+
+
+def estado_de(rol):
+    if rol not in CUENTAS:
+        return None
+    archivo = OUT / f"estado-{rol}.json"
+    subprocess.run(["node", "scripts/qa/sesion-local.mjs", CUENTAS[rol], str(archivo), APP], check=True)
+    return str(archivo)
+
+
+with sync_playwright() as p:
+    browser = p.chromium.launch(headless=True)
+    for rol, rutas in RUTAS.items():
+        estado = estado_de(rol)
+        for tam, (ancho, alto) in TAMANOS.items():
+            ctx = browser.new_context(viewport={"width": ancho, "height": alto}, storage_state=estado,
+                                      locale="es-CR", timezone_id="America/Costa_Rica")
+            page = ctx.new_page()
+            errores = []
+            page.on("pageerror", lambda e: errores.append(f"página: {e}"))
+            page.on("console", lambda m: errores.append(f"consola: {m.text}") if m.type == "error" else None)
+            for ruta in rutas:
+                errores.clear()
+                resp = page.goto(APP + ruta)
+                page.wait_for_load_state("networkidle")
+                nombre = ruta.strip("/").replace("/", "_") or "inicio"
+                page.screenshot(path=str(OUT / "capturas" / f"{rol}-{tam}-{nombre}.png"), full_page=True)
+                if resp is not None and resp.status >= 500:
+                    anotar(rol, tam, ruta, f"respondió {resp.status}")
+                if estado and "/login" in page.url:
+                    anotar(rol, tam, ruta, "mandó a login con sesión abierta")
+                desborde = page.evaluate("document.documentElement.scrollWidth - window.innerWidth")
+                if desborde > 1:
+                    anotar(rol, tam, ruta, f"desborde horizontal de {desborde}px")
+                for e in errores[:3]:
+                    anotar(rol, tam, ruta, e[:300])
+            ctx.close()
+        if estado:
+            Path(estado).unlink(missing_ok=True)
+    browser.close()
+
+total = sum(len(r) for r in RUTAS.values()) * len(TAMANOS)
+reporte = ["# Humo de QA (webapp-testing / Playwright)", "", f"App: {APP}", "", "## Hallazgos", ""]
+reporte += hallazgos or ["Sin hallazgos."]
+reporte += ["", f"{total} pantallas recorridas, {len(hallazgos)} hallazgos."]
+(OUT / "reporte.md").write_text("\n".join(reporte) + "\n")
+print("\n".join(reporte))
