@@ -77,7 +77,7 @@ export default async function SubirComprobantePage({
   return (
     <>
       <FondoDetalleCancha nombre={cancha?.nombre ?? ""} fotoUrl={fotoUrl} />
-      <HojaInferior titulo="Adjuntá tu comprobante" abierta hrefCerrar={hrefDetalle}>
+      <HojaInferior titulo="Adjuntá tu comprobante" abierta hrefCerrar={`/futbolero/reservas/${reserva.id}`}>
         <div className="flex flex-col gap-4">
           {cancha && slot && (
             <>

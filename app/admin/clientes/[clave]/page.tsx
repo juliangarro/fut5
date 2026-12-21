@@ -55,9 +55,9 @@ export default async function FichaClientePage({ params }: { params: Promise<{ c
 
       <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
         <StatCard label="Reservas" value={String(cliente.confirmadas)} />
-        <StatCard label="Pagó en total" value={formatearColones(Number(cliente.monto_total))} />
+        <StatCard label="Total confirmado" value={formatearColones(Number(cliente.monto_total))} />
         <StatCard label="Ausencias" value={tasa === null ? "—" : `${cliente.ausencias} (${tasa}%)`} />
-        <StatCard label="Cliente desde" value={formatearDiaCorto(cliente.primera_fecha, hoy)} />
+        <StatCard label="Primera reserva" value={formatearDiaCorto(cliente.primera_fecha, hoy)} />
       </div>
 
       <section className="flex flex-col gap-2">

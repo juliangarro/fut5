@@ -2,7 +2,11 @@ import { formatearColones } from "@/lib/formato";
 
 const ALTO = 140;
 const ANCHO_BARRA = 24;
-const GAP = 12;
+// Con 12 px de espacio, las etiquetas "Sem 1", "Sem 2"… de 13 px se pegaban
+// entre sí (en teléfono se leía "Sem 1Sem 2Sem 3").
+const GAP = 24;
+// Aire arriba para el monto de la barra más alta, que antes quedaba cortado.
+const MARGEN_ARRIBA = 20;
 const RADIO = 12;
 
 // Camino con esquinas redondeadas solo arriba — <rect rx> redondea las 4
@@ -45,7 +49,7 @@ export function IngresosTrend({ datos }: { datos: { etiqueta: string; monto: num
   return (
     <div className="overflow-x-auto">
       <svg
-        viewBox={`0 0 ${ancho} ${ALTO + 24}`}
+        viewBox={`0 ${-MARGEN_ARRIBA} ${ancho} ${ALTO + 24 + MARGEN_ARRIBA}`}
         // Tamaño intrínseco fijo en vez de width="100%": con width="100%" y
         // sin height, el navegador deriva el alto del aspect ratio del
         // viewBox y lo escala hasta llenar el ancho del contenedor — en un
@@ -56,7 +60,7 @@ export function IngresosTrend({ datos }: { datos: { etiqueta: string; monto: num
         // tamaño de diseño y `overflow-x-auto` del contenedor se encarga del
         // desborde en pantallas angostas (móvil), no al revés.
         width={ancho}
-        height={ALTO + 24}
+        height={ALTO + 24 + MARGEN_ARRIBA}
         role="img"
         aria-label={`Ingresos confirmados por semana. Total del período: ${formatearColones(total)}.`}
       >

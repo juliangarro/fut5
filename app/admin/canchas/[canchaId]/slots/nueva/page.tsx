@@ -11,7 +11,7 @@ import { Aviso } from "@/components/shared/Aviso";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { formatearColones, formatearDiaCorto, formatearRangoHoras } from "@/lib/formato";
+import { formatearColones, formatearDiaCorto, formatearRangoHoras, etiquetaEstadoSlot } from "@/lib/formato";
 
 export default async function NuevoSlotPage({
   params,
@@ -107,7 +107,7 @@ export default async function NuevoSlotPage({
                   {formatearColones(slot.precio)}
                 </span>
                 <Badge className="shrink-0" variant={slot.estado === "disponible" ? "outline" : "secondary"}>
-                  {slot.estado}
+                  {etiquetaEstadoSlot(slot.estado)}
                 </Badge>
               </div>
               <AccionesSlot canchaId={canchaId} slotId={slot.id} estado={slot.estado} precio={slot.precio} />

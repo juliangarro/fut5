@@ -53,8 +53,8 @@ export default async function AdminDashboard() {
         href="/admin/validaciones"
         className={
           datos.pendientes.total > 0
-            ? "flex items-center gap-[22px] rounded-panel border border-terracota-300 bg-terracota-100 px-7 py-6"
-            : "flex items-center gap-[22px] rounded-panel border border-sage-300 bg-sage-100 px-7 py-6"
+            ? "flex flex-wrap items-center gap-x-[22px] gap-y-4 rounded-panel border border-terracota-300 bg-terracota-100 px-5 py-5 lg:flex-nowrap lg:px-7 lg:py-6"
+            : "flex flex-wrap items-center gap-x-[22px] gap-y-4 rounded-panel border border-sage-300 bg-sage-100 px-5 py-5 lg:flex-nowrap lg:px-7 lg:py-6"
         }
       >
         <div
@@ -70,7 +70,7 @@ export default async function AdminDashboard() {
             <CircleCheck className="size-7 text-background" aria-hidden="true" />
           )}
         </div>
-        <div className="flex flex-1 flex-col gap-1">
+        <div className="flex min-w-0 flex-1 basis-48 flex-col gap-1">
           {datos.pendientes.total > 0 ? (
             <>
               <p className="text-[22px] font-bold text-terracota-900">
@@ -88,8 +88,8 @@ export default async function AdminDashboard() {
           aria-hidden="true"
           className={
             datos.pendientes.total > 0
-              ? "inline-flex h-11 shrink-0 items-center justify-center rounded-full bg-primary px-5 text-base font-semibold text-primary-foreground"
-              : "inline-flex h-11 shrink-0 items-center justify-center rounded-full border border-border bg-transparent px-5 text-base font-semibold"
+              ? "inline-flex h-11 w-full shrink-0 items-center justify-center rounded-full bg-primary px-5 text-base font-semibold text-primary-foreground sm:w-auto"
+              : "inline-flex h-11 w-full shrink-0 items-center justify-center rounded-full border border-border bg-transparent px-5 text-base font-semibold sm:w-auto"
           }
         >
           Ir a la cola

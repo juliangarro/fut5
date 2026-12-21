@@ -3,6 +3,7 @@
 import { useRef } from "react";
 import { useRouter } from "next/navigation";
 import { Dialog as DialogPrimitive } from "@base-ui/react/dialog";
+import { X } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 /**
@@ -46,13 +47,22 @@ export function HojaInferior({
           )}
         >
           <span aria-hidden className="mx-auto h-[5px] w-11 shrink-0 rounded-full bg-border" />
-          <DialogPrimitive.Title
-            ref={tituloRef}
-            tabIndex={-1}
-            className="text-xl font-bold leading-tight outline-none"
-          >
-            {titulo}
-          </DialogPrimitive.Title>
+          <div className="flex items-start justify-between gap-3">
+            <DialogPrimitive.Title
+              ref={tituloRef}
+              tabIndex={-1}
+              className="text-xl font-bold leading-tight outline-none"
+            >
+              {titulo}
+            </DialogPrimitive.Title>
+            {/* Sin este botón, en escritorio no había forma visible de salir de la hoja. */}
+            <DialogPrimitive.Close
+              aria-label="Cerrar"
+              className="-mt-1 -mr-2 flex size-10 shrink-0 items-center justify-center rounded-full text-neutral-700 hover:bg-muted focus-visible:outline-2 focus-visible:outline-ring"
+            >
+              <X className="size-5" aria-hidden="true" />
+            </DialogPrimitive.Close>
+          </div>
           {children}
         </DialogPrimitive.Popup>
       </DialogPrimitive.Portal>
