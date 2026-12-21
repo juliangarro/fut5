@@ -113,7 +113,7 @@ test.describe("transiciones en teléfono", () => {
       { nombre: "Detalle → volver a Buscar", tocar: volver, destino: /\/futbolero\/canchas$/ },
       { nombre: "Buscar → Mis reservas (barra)", tocar: (p) => barra(p, "/futbolero/reservas"), destino: /\/futbolero\/reservas$/ },
       { nombre: "Mis reservas → detalle de reserva", tocar: (p) => p.locator(`a[href="/futbolero/reservas/${datos.reservaId}"]`).first(), destino: new RegExp(`/futbolero/reservas/${datos.reservaId}$`) },
-      { nombre: "Detalle de reserva → atrás", tocar: (p) => p.locator('a[href="/futbolero/reservas"]').first(), destino: /\/futbolero\/reservas$/ },
+      { nombre: "Detalle de reserva → atrás", tocar: (p) => p.locator('main a[href="/futbolero/reservas"]').first(), destino: /\/futbolero\/reservas$/ },
       { nombre: "Mis reservas → Perfil (barra)", tocar: (p) => barra(p, "/futbolero/perfil"), destino: /\/futbolero\/perfil$/ },
       { nombre: "Perfil → Avisos (barra)", tocar: (p) => barra(p, "/futbolero/avisos"), destino: /\/futbolero\/avisos$/ },
       { nombre: "Avisos → Buscar (barra)", tocar: (p) => barra(p, "/futbolero/canchas"), destino: /\/futbolero\/canchas$/ },
