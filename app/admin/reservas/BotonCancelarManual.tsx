@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { toast } from "sonner";
 import { cancelarReservaManual } from "./nueva/actions";
 import { ConfirmDialog } from "@/components/shared/ConfirmDialog";
@@ -11,6 +11,7 @@ export function BotonCancelarManual({ reservaId }: { reservaId: string }) {
   const [abierto, setAbierto] = useState(false);
   const [pending, startTransition] = useTransition();
   const router = useRouter();
+  const searchParams = useSearchParams();
   return (
     <>
       <Button variant="outline" size="sm" onClick={() => setAbierto(true)} disabled={pending}>
@@ -29,8 +30,15 @@ export function BotonCancelarManual({ reservaId }: { reservaId: string }) {
             try {
               await cancelarReservaManual(reservaId);
               setAbierto(false);
-              // Reemplaza el aviso "Reserva agregada" de una alta anterior.
-              router.replace("/admin/reservas?cancelada=1");
+              // Reemplaza el aviso "Reserva agregada" de una alta anterior y
+              // conserva el rango y la cancha que el dueño tenía filtrados.
+              const params = new URLSearchParams();
+              const rango = searchParams.get("rango");
+              const cancha = searchParams.get("cancha");
+              if (rango) params.set("rango", rango);
+              if (cancha) params.set("cancha", cancha);
+              params.set("cancelada", "1");
+              router.replace(`/admin/reservas?${params.toString()}`);
             } catch {
               toast.error("No se pudo cancelar la reserva.");
             }

@@ -43,6 +43,14 @@ export function OcupacionHeatmap({
       min = 14;
       maxHora = 22;
     }
+    // Con datos en una sola hora, la grilla quedaba en una columna y cada
+    // celda se estiraba al ancho completo: se muestran al menos 6 horas.
+    const MIN_COLUMNAS = 6;
+    while (maxHora - min + 1 < MIN_COLUMNAS) {
+      if (maxHora < 23) maxHora += 1;
+      else if (min > 0) min -= 1;
+      else break;
+    }
     const horas = Array.from({ length: maxHora - min + 1 }, (_, i) => min + i);
 
     // Línea de lectura calculada, nunca fija: solo si hay un único ganador

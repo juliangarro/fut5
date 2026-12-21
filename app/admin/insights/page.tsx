@@ -61,7 +61,8 @@ export default async function InsightsPage({
     <div className="flex flex-col gap-6 px-[22px] pt-[52px] pb-8">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-[32px] font-bold">Estadísticas</h1>
-        <div className="flex items-center gap-3">
+        {/* En el teléfono el selector y Exportar no caben en una fila: se acomodan sin salirse. */}
+        <div className="flex flex-wrap items-center gap-3">
           <div className="flex items-center gap-[5px] rounded-full bg-card p-[5px]">
             {(Object.keys(PERIODOS) as PeriodoKey[]).map((key) => (
               <Link
@@ -69,7 +70,7 @@ export default async function InsightsPage({
                 href={`/admin/insights?periodo=${key}`}
                 aria-current={key === periodoKey ? "true" : undefined}
                 className={cn(
-                  "flex h-10 items-center rounded-full px-4 text-sm font-semibold",
+                  "flex h-10 items-center whitespace-nowrap rounded-full px-4 text-sm font-semibold",
                   key === periodoKey ? "bg-primary text-primary-foreground" : "text-foreground"
                 )}
               >
@@ -122,7 +123,7 @@ export default async function InsightsPage({
       </Card>
 
       <Card className="gap-4 px-6 py-[22px]">
-        <div className="flex items-center justify-between">
+        <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
           <h2 className="text-[19px] font-bold">Clientes recurrentes</h2>
           {datos.proporcionRecurrentesPct !== null && (
             <span className="text-sm text-muted-foreground">

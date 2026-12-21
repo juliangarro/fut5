@@ -265,7 +265,7 @@ export function ColaValidacion({ items, hoy }: { items: ItemCola[]; hoy: string 
         <div className="flex flex-col gap-1">
           <h1 className="text-[32px] font-bold">Comprobantes por validar</h1>
           <p className="text-[15px] text-muted-foreground">
-            Ordenados por el que vence primero. Confirmá para apartar el horario; rechazá y se libera.
+            Primero el que lleva más tiempo esperando. Confirmá la reserva, o rechazala y el horario se libera.
           </p>
         </div>
 

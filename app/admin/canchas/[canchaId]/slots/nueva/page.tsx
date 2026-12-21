@@ -11,7 +11,7 @@ import { Aviso } from "@/components/shared/Aviso";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { formatearColones, formatearDiaCorto, formatearRangoHoras } from "@/lib/formato";
+import { formatearColones, formatearDiaCorto, formatearRangoHoras, etiquetaEstadoSlot, primeraMayuscula } from "@/lib/formato";
 
 export default async function NuevoSlotPage({
   params,
@@ -94,28 +94,41 @@ export default async function NuevoSlotPage({
 
       <section className="flex flex-col gap-3">
       <h2 className="mt-2 text-[19px] font-bold lg:mt-0">Próximos 14 días</h2>
-      <ul className="flex flex-col gap-2">
-        {(slots ?? []).length === 0 && (
-          <li className="text-[15px] text-muted-foreground">Todavía no hay horarios.</li>
-        )}
-        {(slots ?? []).map((slot) => (
-          <li key={slot.id}>
-            <Card className="gap-2 px-4 py-3">
-              <div className="flex items-center justify-between gap-2">
-                <span className="text-[15px]">
-                  {formatearDiaCorto(slot.fecha, hoy)} · {formatearRangoHoras(slot.hora_inicio, slot.hora_fin)} ·{" "}
-                  {formatearColones(slot.precio)}
-                </span>
-                <Badge className="shrink-0" variant={slot.estado === "disponible" ? "outline" : "secondary"}>
-                  {slot.estado}
-                </Badge>
-              </div>
-              <AccionesSlot canchaId={canchaId} slotId={slot.id} estado={slot.estado} precio={slot.precio} />
-            </Card>
-          </li>
-        ))}
-      </ul>
+      {(slots ?? []).length === 0 && <p className="text-[15px] text-muted-foreground">Todavía no hay horarios.</p>}
+      {/* Agrupados por día: en el teléfono eran ~60 tarjetas seguidas, con el día repetido en cada una. */}
+      {agruparPorDia(slots ?? []).map(([fecha, delDia]) => (
+        <div key={fecha} className="flex flex-col gap-2">
+          <h3 className="text-[15px] font-bold text-neutral-800">{primeraMayuscula(formatearDiaCorto(fecha, hoy))}</h3>
+          <ul className="flex flex-col gap-2">
+            {delDia.map((slot) => (
+              <li key={slot.id}>
+                <Card className="gap-2 px-4 py-3">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-[15px]">
+                      {formatearRangoHoras(slot.hora_inicio, slot.hora_fin)} · {formatearColones(slot.precio)}
+                    </span>
+                    <Badge className="shrink-0" variant={slot.estado === "disponible" ? "outline" : "secondary"}>
+                      {etiquetaEstadoSlot(slot.estado)}
+                    </Badge>
+                  </div>
+                  <AccionesSlot canchaId={canchaId} slotId={slot.id} estado={slot.estado} precio={slot.precio} />
+                </Card>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ))}
       </section>
     </div>
   );
+}
+
+function agruparPorDia<T extends { fecha: string }>(slots: T[]): [string, T[]][] {
+  const grupos = new Map<string, T[]>();
+  for (const s of slots) {
+    const lista = grupos.get(s.fecha) ?? [];
+    lista.push(s);
+    grupos.set(s.fecha, lista);
+  }
+  return [...grupos.entries()];
 }
