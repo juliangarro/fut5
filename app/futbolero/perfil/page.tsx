@@ -1,12 +1,11 @@
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
-import { logout } from "@/app/login/actions";
-import { Button } from "@/components/ui/button";
 import { PerfilForm } from "@/components/futbolero/PerfilForm";
 import { FotoPerfil } from "@/components/futbolero/FotoPerfil";
 import Link from "@/components/shared/Enlace";
 import { ChevronRight, Users, Shield } from "lucide-react";
 import { usuarioActual } from "@/lib/supabase/usuario";
+import { BotonCerrarSesion } from "@/components/shared/BotonCerrarSesion";
 
 export default async function PerfilPage() {
   const supabase = await createClient();
@@ -59,11 +58,7 @@ export default async function PerfilPage() {
         }}
       />
 
-      <form action={logout}>
-        <Button type="submit" variant="outline" size="lg" className="w-full">
-          Salir
-        </Button>
-      </form>
+      <BotonCerrarSesion />
     </div>
   );
 }

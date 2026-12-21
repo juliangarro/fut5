@@ -4,6 +4,7 @@ import { SidebarAdmin } from "@/components/admin/SidebarAdmin";
 import { BarraInferior } from "@/components/BarraInferior";
 import { TransicionPantalla } from "@/components/shared/TransicionPantalla";
 import { usuarioActual } from "@/lib/supabase/usuario";
+import { VigiaSesion } from "@/components/shared/VigiaSesion";
 
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {
   const supabase = await createClient();
@@ -33,6 +34,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
 
   return (
     <div className="flex min-h-dvh bg-background">
+      <VigiaSesion />
       <div className="hidden lg:block">
         <SidebarAdmin nombre={nombre} cantidadCanchas={cantidadCanchas} pendientes={pendientes} />
       </div>

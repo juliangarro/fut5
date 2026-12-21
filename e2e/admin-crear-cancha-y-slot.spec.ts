@@ -63,7 +63,7 @@ test.describe("Admin: crear cancha, crear horario, logout", () => {
     await page.getByRole("list").getByRole("link", { name: "Canchas" }).click();
     await page.waitForURL(/\/admin\/canchas(\/|$)/);
     await page.goto("/admin/mas");
-    await page.getByRole("main").getByRole("button", { name: "Salir" }).click();
+    await page.getByRole("main").getByRole("button", { name: "Cerrar sesión" }).click();
     await page.waitForURL(/\/login/);
   });
 });

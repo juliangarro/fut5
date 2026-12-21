@@ -1,7 +1,6 @@
 import Link from "@/components/shared/Enlace";
 import { LandPlot, ChartColumn, Plus, ChevronRight, Star, Store, CalendarDays, Bell, Users } from "lucide-react";
-import { logout } from "@/app/login/actions";
-import { Button } from "@/components/ui/button";
+import { BotonCerrarSesion } from "@/components/shared/BotonCerrarSesion";
 
 const LINKS = [
   { href: "/admin/reservas", label: "Reservas", icono: CalendarDays },
@@ -37,11 +36,9 @@ export default function MasAdminPage() {
           );
         })}
       </ul>
-      <form action={logout} className="mt-2">
-        <Button type="submit" variant="outline" size="lg" className="w-full">
-          Salir
-        </Button>
-      </form>
+      <div className="mt-2">
+        <BotonCerrarSesion />
+      </div>
     </div>
   );
 }

@@ -2,12 +2,10 @@
 
 import Link from "@/components/shared/Enlace";
 import { usePathname } from "next/navigation";
-import { LogOut } from "lucide-react";
-import { logout } from "@/app/login/actions";
-import { Button } from "@/components/ui/button";
 import { Marca } from "@/components/shared/Marca";
 import { Avatar } from "@/components/shared/Avatar";
 import { cn } from "@/lib/utils";
+import { BotonCerrarSesion } from "@/components/shared/BotonCerrarSesion";
 
 export function NavBar({
   links,
@@ -41,12 +39,7 @@ export function NavBar({
       </nav>
       <div className="flex items-center gap-3">
         <Avatar nombre={nombre} />
-        <form action={logout}>
-          <Button type="submit" variant="ghost" size="sm" className="text-muted-foreground">
-            <LogOut className="size-4" />
-            Salir
-          </Button>
-        </form>
+        <BotonCerrarSesion variante="menu" />
       </div>
     </header>
   );

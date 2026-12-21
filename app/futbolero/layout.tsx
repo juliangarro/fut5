@@ -3,6 +3,7 @@ import { NavBar } from "@/components/NavBar";
 import { BarraInferior } from "@/components/BarraInferior";
 import { TransicionPantalla } from "@/components/shared/TransicionPantalla";
 import { usuarioActual } from "@/lib/supabase/usuario";
+import { VigiaSesion } from "@/components/shared/VigiaSesion";
 
 const LINKS = [
   { href: "/futbolero/canchas", label: "Buscar" },
@@ -38,6 +39,7 @@ export default async function FutboleroLayout({ children }: { children: React.Re
 
   return (
     <div className="min-h-dvh bg-background">
+      <VigiaSesion />
       <div className="hidden md:block">
         <NavBar links={LINKS} nombre={nombre} />
       </div>
