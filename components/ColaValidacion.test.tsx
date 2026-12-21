@@ -1,0 +1,78 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { render, screen, waitFor } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+
+const refresh = vi.fn();
+vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh }) }));
+vi.mock("sonner", () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
+
+import { ColaValidacion, type ItemCola } from "./ColaValidacion";
+
+function item(id: string, nombre: string): ItemCola {
+  return {
+    reservaId: id,
+    canchaId: "c1",
+    canchaNombre: "El Sol Norte",
+    futboleroNombre: nombre,
+    futboleroTelefono: null,
+    fecha: "2026-12-26",
+    horaInicio: "11:00:00",
+    horaFin: "12:00:00",
+    monto: 20000,
+    comprobanteUrlFirmada: null,
+    expiraAt: null,
+  };
+}
+
+describe("ColaValidacion", () => {
+  let resolver: (r: Response) => void;
+  const fetchMock = vi.fn(
+    () => new Promise<Response>((r) => {
+      resolver = r;
+    })
+  );
+
+  beforeEach(() => {
+    vi.stubGlobal("fetch", fetchMock);
+  });
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    fetchMock.mockClear();
+    refresh.mockClear();
+  });
+
+  it("al confirmar, saca la reserva de la cola sin esperar al servidor y abre la siguiente", async () => {
+    const user = userEvent.setup();
+    render(<ColaValidacion items={[item("r1", "Ana Jiménez"), item("r2", "Beto Ramírez")]} hoy="2026-12-21" />);
+
+    const confirmar = screen.getByRole("button", { name: "Confirmar reserva" });
+    await user.click(confirmar);
+    // Mientras viaja el pedido el botón queda apagado: un doble toque no manda dos.
+    expect(confirmar).toBeDisabled();
+    await user.click(confirmar);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+
+    resolver(new Response(JSON.stringify({ ok: true }), { status: 200 }));
+    await waitFor(() => expect(screen.queryByText("Ana Jiménez")).not.toBeInTheDocument());
+    expect(screen.getByText("Beto Ramírez")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Confirmar reserva" })).toBeEnabled();
+    expect(refresh).toHaveBeenCalled();
+  });
+
+  it("si el servidor rechaza, la reserva se queda en la cola", async () => {
+    const user = userEvent.setup();
+    render(<ColaValidacion items={[item("r1", "Ana Jiménez")]} hoy="2026-12-21" />);
+    await user.click(screen.getByRole("button", { name: "Confirmar reserva" }));
+    resolver(new Response(JSON.stringify({ error: "Ya no está en revisión." }), { status: 409 }));
+    expect(await screen.findByRole("button", { name: "Confirmar reserva" })).toBeEnabled();
+    expect(screen.getByText("Ana Jiménez")).toBeInTheDocument();
+  });
+
+  it("con la última reserva resuelta muestra que está al día", async () => {
+    const user = userEvent.setup();
+    render(<ColaValidacion items={[item("r1", "Ana Jiménez")]} hoy="2026-12-21" />);
+    await user.click(screen.getByRole("button", { name: "Confirmar reserva" }));
+    resolver(new Response(JSON.stringify({ ok: true }), { status: 200 }));
+    expect(await screen.findByText("No hay comprobantes pendientes")).toBeInTheDocument();
+  });
+});

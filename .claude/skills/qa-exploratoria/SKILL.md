@@ -43,6 +43,15 @@ Seguí el método de `dogfood` (explorar y documentar en la misma pasada, eviden
 - **Dueño:** panel, validar o rechazar un comprobante, reservas (nueva manual), horarios, canchas (crear y editar con datos límite), clientes, reseñas, insights y exportación, perfil, avisos.
 - **En cada pantalla:** `errors` y `console` del navegador; textos raros en cada campo libre (`<script>alert(1)</script>`, `Ñandú 🏟️ "comillas"`, 200 caracteres); doble clic en botones que envían; volver y recargar; estados vacíos y de carga; animaciones y transiciones (grabá un video corto si algo salta); que cada enlace lleve a algo real.
 
+## Alineación y consistencia visual
+
+Julián las nota primero (21 dic: la cabecera "En revisión" era más ancha que las tarjetas de abajo y la barra de pasos no llegaba al borde). Para encontrarlas antes que él:
+
+- **web-design-reviewer** (`.claude/skills/web-design-reviewer/`, de github/awesome-copilot, MIT): el método de inspección visual, arreglo en el código y nueva revisión hasta que no quede nada.
+- **frontend-design** (`.claude/skills/frontend-design/`, de anthropics/skills, Apache 2.0): criterio de diseño al proponer mejoras. Respetá el sistema que ya existe (`app/globals.css`, `design_handoff_dale_cancha/`): las mejoras siguen ese lenguaje, no lo reemplazan.
+- En cada pantalla, en 375–390 px y en 1440 px: los bordes izquierdo y derecho de las tarjetas de una misma columna coinciden; una cabecera de borde a borde en el teléfono pasa a tarjeta con los mismos márgenes en escritorio; los indicadores de pasos y las barras llegan a los dos bordes y sus líneas quedan centradas con los círculos; nada pegado al borde superior ni a la barra fija de abajo; el contenido de una barra fija se alinea con la columna de contenido.
+- Compará con la misma pantalla del otro rol y del otro tamaño: misma separación entre tarjetas, mismos radios, mismos tamaños de título.
+
 Reglas: no leas el código mientras recorrés (el hallazgo sale de lo que se ve); no toques producción; los datos que crees en staging, borralos al terminar o dejalos anotados.
 
 ## Cerrar
