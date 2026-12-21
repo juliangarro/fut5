@@ -7,10 +7,8 @@
 // - Preview (staging): base "fut5-staging" en us-west-2 -> pdx1 (Oregón).
 // Cualquier otro caso cae en iad1, así producción nunca cambia de región por
 // un valor faltante. Ver DECISIONS.md "Región de las funciones por entorno".
-const esPreview = process.env.VERCEL_ENV === "preview";
-
 export const config = {
-  regions: [esPreview ? "pdx1" : "iad1"],
+  regions: process.env.VERCEL_ENV === "preview" ? ["pdx1"] : ["iad1"],
   crons: [
     { path: "/api/cron/expirar-reservas", schedule: "0 9 * * *" },
     { path: "/api/cron/vencer-suscripciones", schedule: "30 9 * * *" },
