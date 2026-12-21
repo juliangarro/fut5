@@ -3,6 +3,7 @@ import { notFound, redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { Avatar } from "@/components/shared/Avatar";
 import { BotonUnirse } from "./BotonUnirse";
+import { usuarioActual } from "@/lib/supabase/usuario";
 
 // Enlace de invitación a un equipo (jugador #N3). Sin sesión, el proxy
 // manda a /login?next=… y vuelve acá después de entrar.
@@ -10,9 +11,7 @@ export default async function UnirsePage({ params }: { params: Promise<{ token: 
   const { token } = await params;
   if (!/^[0-9a-f-]{36}$/i.test(token)) notFound();
   const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  const user = await usuarioActual();
   if (!user) redirect(`/login?next=/futbolero/unirse/${token}`);
 
   const { data } = await supabase.rpc("equipo_por_invitacion", { p_token: token });

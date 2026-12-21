@@ -11,6 +11,7 @@ import { confirmarPago } from "../actions";
 import { formatearColones, formatearDiaCorto, formatearRangoHoras } from "@/lib/formato";
 import { hoyCR, yaEmpezoCR } from "@/lib/fecha";
 import { formatearTelefono } from "@/lib/telefono";
+import { usuarioActual } from "@/lib/supabase/usuario";
 
 export default async function ResumenPagoPage({
   params,
@@ -20,9 +21,7 @@ export default async function ResumenPagoPage({
   const { canchaId, slotId } = await params;
   const supabase = await createClient();
 
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  const user = await usuarioActual();
   if (!user) redirect("/login");
 
   const { data: slot } = await supabase

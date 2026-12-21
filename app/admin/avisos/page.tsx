@@ -3,12 +3,11 @@ import { createClient } from "@/lib/supabase/server";
 import { leerAvisos } from "@/lib/avisos";
 import { BandejaAvisos } from "@/components/shared/BandejaAvisos";
 import { ActivarAvisos } from "@/components/shared/ActivarAvisos";
+import { usuarioActual } from "@/lib/supabase/usuario";
 
 export default async function AvisosPage() {
   const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  const user = await usuarioActual();
   if (!user) redirect("/login");
   const avisos = await leerAvisos(supabase, user.id);
 

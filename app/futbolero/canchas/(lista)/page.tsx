@@ -4,14 +4,13 @@ import { parsearAmenidades } from "@/lib/amenidades";
 import { hoyCR, sumarDiasCR, yaEmpezoCR } from "@/lib/fecha";
 import { Aviso } from "@/components/shared/Aviso";
 import { vencerReservasAlVuelo } from "@/lib/vencerAlVuelo";
+import { usuarioActual } from "@/lib/supabase/usuario";
 
 export default async function CanchasPage() {
   const supabase = await createClient();
   await vencerReservasAlVuelo(supabase);
 
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  const user = await usuarioActual();
 
   let nombre = "";
   if (user) {

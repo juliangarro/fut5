@@ -4,13 +4,12 @@ import { hoyCR, sumarDiasCR, yaEmpezoCR } from "@/lib/fecha";
 import { Card } from "@/components/ui/card";
 import { BotonVolver } from "@/components/shared/BotonVolver";
 import { FormReservaManual } from "./FormReservaManual";
+import { usuarioActual } from "@/lib/supabase/usuario";
 
 // Dueño #N1: reservas que llegan por teléfono o WhatsApp (odd/tasks/fase-1-2.md S9).
 export default async function NuevaReservaManualPage() {
   const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  const user = await usuarioActual();
   if (!user) redirect("/login");
 
   const hoy = hoyCR();

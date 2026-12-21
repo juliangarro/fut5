@@ -7,14 +7,13 @@ import { formatearColones, formatearDiaCorto, formatearRangoHoras } from "@/lib/
 import { BotonVolver } from "@/components/shared/BotonVolver";
 import { EstadoReservaBadge } from "@/components/shared/EstadoReservaBadge";
 import { StatCard } from "@/components/shared/StatCard";
+import { usuarioActual } from "@/lib/supabase/usuario";
 
 // Dueño #11: ficha del cliente con su historial de reservas y pagos.
 export default async function FichaClientePage({ params }: { params: Promise<{ clave: string }> }) {
   const clave = decodeURIComponent((await params).clave);
   const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  const user = await usuarioActual();
   if (!user) redirect("/login");
 
   const { data: clientes } = await supabase.rpc("clientes_de_admin");

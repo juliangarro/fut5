@@ -5,7 +5,15 @@ import type { Database } from "@/lib/types/database";
 const RUTAS_FUTBOLERO = "/futbolero";
 const RUTAS_ADMIN = "/admin";
 
+/**
+ * Id del usuario ya verificado por este middleware, para que las páginas no
+ * vuelvan a preguntarle a Supabase Auth en el mismo pedido (ver
+ * lib/supabase/usuario.ts). Se borra siempre el que mande el navegador.
+ */
+export const ENCABEZADO_USUARIO = "x-dale-usuario";
+
 export async function updateSession(request: NextRequest) {
+  request.headers.delete(ENCABEZADO_USUARIO);
   let response = NextResponse.next({ request });
 
   const supabase = createServerClient<Database>(
@@ -27,10 +35,11 @@ export async function updateSession(request: NextRequest) {
     }
   );
 
-  // IMPORTANTE: no eliminar. auth.getUser() refresca el token si expiró.
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  // IMPORTANTE: no eliminar. getClaims() refresca el token si expiró y
+  // verifica la firma del JWT: con llaves asimétricas lo hace sin ir al
+  // servidor de Auth; con la llave simétrica de siempre, llama a getUser().
+  const { data: datosSesion } = await supabase.auth.getClaims();
+  const user = datosSesion?.claims?.sub ? { id: datosSesion.claims.sub } : null;
 
   const path = request.nextUrl.pathname;
   const esRutaProtegida = path.startsWith(RUTAS_FUTBOLERO) || path.startsWith(RUTAS_ADMIN);
@@ -57,5 +66,12 @@ export async function updateSession(request: NextRequest) {
     }
   }
 
-  return response;
+  if (!user) return response;
+  // Las páginas leen el id verificado de este encabezado en vez de repetir la
+  // consulta a Auth. Se arma la respuesta final con el pedido ya marcado y se
+  // copian las cookies que haya refrescado Supabase.
+  request.headers.set(ENCABEZADO_USUARIO, user.id);
+  const final = NextResponse.next({ request });
+  for (const cookie of response.cookies.getAll()) final.cookies.set(cookie);
+  return final;
 }
