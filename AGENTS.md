@@ -57,6 +57,12 @@ Usá un subagente solo con una razón concreta: exploración amplia, escritores 
 - **Fechas.** `slots.fecha` y `hora_*` están en hora de Costa Rica. En SQL usá `(fecha + hora) at time zone 'America/Costa_Rica'` y en TS `lib/fecha.ts`. Nunca `current_date` (es UTC).
 - **Tipos.** `lib/types/database.ts` está escrito a mano. Actualizalo en el mismo commit que la migración. Sin embeds de PostgREST: se hacen consultas separadas y se unen en TS.
 
+## Navegación y carga
+
+- **Enlaces:** `import Link from "@/components/shared/Enlace"`, nunca `next/link` (ESLint lo frena). Así cada paso entre pantallas anima con la dirección correcta (`lib/transiciones.ts`). Un `router.push` pasa `transitionTypes` a mano.
+- **loading.tsx va al lado de su page.tsx, y si la carpeta tiene subrutas, los dos van en un grupo de rutas** (`clientes/(lista)/page.tsx` + `loading.tsx`). Un loading.tsx en una carpeta con subrutas también se muestra al entrar a cada subruta y corta el prefetch ahí: el detalle de un cliente mostraba primero el esqueleto de la lista.
+- Una barra fija nueva lleva `view-transition-name` propio y su regla en `app/globals.css`. Dos elementos con el mismo nombre en la misma pantalla cancelan la animación.
+
 ## Verificar antes de decir "listo"
 
 - `npx tsc --noEmit`, `npx eslint .` y `npx vitest run`. Si falta el tipo `LayoutProps`, corré antes `npx next typegen`.

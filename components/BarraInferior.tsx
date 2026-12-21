@@ -1,11 +1,11 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/shared/Enlace";
 import { usePathname } from "next/navigation";
 import { Search, Calendar, User, LayoutGrid, ClipboardCheck, Ellipsis, Bell } from "lucide-react";
-import { cn } from "@/lib/utils";
 import { contar } from "@/lib/plural";
 import { entradaActiva } from "@/lib/navegacion";
+import { ContenidoPestaña } from "@/components/shared/EstadoEnlace";
 
 const ICONOS = {
   search: Search,
@@ -43,6 +43,7 @@ export function BarraInferior({
   return (
     <nav
       aria-label="Navegación principal"
+      style={{ viewTransitionName: "barra-inferior" }}
       className="fixed inset-x-0 bottom-0 z-30 flex items-stretch border-t border-border bg-card pt-2.5 pb-[max(26px,env(safe-area-inset-bottom))]"
     >
       {items.map((item) => {
@@ -56,23 +57,26 @@ export function BarraInferior({
             key={item.href}
             href={item.href}
             aria-current={activo ? "page" : undefined}
-            className={cn(
-              "relative flex min-h-12 flex-1 flex-col items-center justify-center gap-1",
-              activo ? "text-terracota-700 font-bold" : "text-neutral-700"
-            )}
+            className="relative flex min-h-12 flex-1 flex-col items-center justify-center"
           >
-            <span className="relative">
-              <Icono className="size-6" />
-              {typeof item.contador === "number" && item.contador > 0 && (
-                <span
-                  aria-label={contar(item.contador, "pendiente")}
-                  className="absolute -top-1.5 -right-2 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-primary px-1 text-[11px] font-bold text-primary-foreground"
-                >
-                  {item.contador}
-                </span>
-              )}
-            </span>
-            <span className="text-xs">{item.label}</span>
+            <ContenidoPestaña
+              activo={activo}
+              className="flex flex-col items-center gap-1 text-neutral-700 motion-safe:transition-transform motion-safe:duration-100 motion-safe:active:scale-95"
+              claseActiva="text-terracota-700 font-bold"
+            >
+              <span className="relative">
+                <Icono className="size-6" />
+                {typeof item.contador === "number" && item.contador > 0 && (
+                  <span
+                    aria-label={contar(item.contador, "pendiente")}
+                    className="absolute -top-1.5 -right-2 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-primary px-1 text-[11px] font-bold text-primary-foreground"
+                  >
+                    {item.contador}
+                  </span>
+                )}
+              </span>
+              <span className="text-xs">{item.label}</span>
+            </ContenidoPestaña>
           </Link>
         );
       })}

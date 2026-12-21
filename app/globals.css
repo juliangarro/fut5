@@ -138,3 +138,88 @@
   :focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
   svg.lucide { stroke-width: 2.75; }  /* verificar en el DOM que lucide-react 1.46 usa la clase "lucide" */
 }
+
+/* ── Transiciones entre pantallas (View Transitions) ─────────────────────
+   Las dispara components/shared/TransicionPantalla.tsx; el tipo de cada
+   paso sale de lib/transiciones.ts. La pantalla vieja se va rápido y la
+   nueva llega un poco más suave, en menos de 300 ms. Las barras fijas no
+   se mueven: son el punto de referencia mientras el contenido cambia. */
+:root {
+  --vt-salida: 130ms;
+  --vt-entrada: 210ms;
+  --vt-movimiento: 260ms;
+  --vt-curva: cubic-bezier(0.2, 0, 0, 1);
+}
+
+/* Los toques durante la animación llegan a la página, no se pierden. */
+::view-transition { pointer-events: none; }
+::view-transition-old(root),
+::view-transition-new(root) { animation-duration: 180ms; }
+
+@keyframes vt-aparecer { from { opacity: 0; } }
+@keyframes vt-desaparecer { to { opacity: 0; } }
+@keyframes vt-entrar { from { translate: var(--vt-dx, 0) var(--vt-dy, 0); } }
+@keyframes vt-salir { to { translate: var(--vt-dx, 0) var(--vt-dy, 0); } }
+@keyframes vt-bajar { to { translate: 0 100%; } }
+@keyframes vt-subir { from { translate: 0 100%; } }
+
+/* Adelante: lo viejo se corre a la izquierda, lo nuevo entra desde la derecha. */
+::view-transition-old(.nav-adelante) {
+  --vt-dx: -28px;
+  animation: var(--vt-salida) ease-in both vt-desaparecer, var(--vt-movimiento) var(--vt-curva) both vt-salir;
+}
+::view-transition-new(.nav-adelante) {
+  --vt-dx: 28px;
+  animation: var(--vt-entrada) ease-out 50ms both vt-aparecer, var(--vt-movimiento) var(--vt-curva) both vt-entrar;
+}
+/* Atrás: el espejo. */
+::view-transition-old(.nav-atras) {
+  --vt-dx: 28px;
+  animation: var(--vt-salida) ease-in both vt-desaparecer, var(--vt-movimiento) var(--vt-curva) both vt-salir;
+}
+::view-transition-new(.nav-atras) {
+  --vt-dx: -28px;
+  animation: var(--vt-entrada) ease-out 50ms both vt-aparecer, var(--vt-movimiento) var(--vt-curva) both vt-entrar;
+}
+/* Lateral (pestañas): funde y sube apenas, sin dirección. */
+::view-transition-old(.nav-lateral) { animation: 110ms ease-in both vt-desaparecer; }
+::view-transition-new(.nav-lateral) {
+  --vt-dy: 6px;
+  animation: 190ms ease-out 40ms both vt-aparecer, var(--vt-movimiento) var(--vt-curva) both vt-entrar;
+}
+/* Hoja de pago: el fondo es la misma cancha; solo un fundido corto. */
+::view-transition-old(.nav-hoja) { animation: 120ms ease-in both vt-desaparecer; }
+::view-transition-new(.nav-hoja) { animation: 120ms ease-out both vt-aparecer; }
+/* El esqueleto de carga se va rápido; el contenido llega con el fundido de la página. */
+::view-transition-old(.esqueleto-sale) { animation: 120ms ease-out both vt-desaparecer; }
+
+/* Barras fijas: quietas si siguen; si aparecen o se van, suben o bajan. */
+::view-transition-group(barra-inferior),
+::view-transition-group(barra-accion),
+::view-transition-group(barra-superior),
+::view-transition-group(barra-lateral) { animation: none; z-index: 10; }
+::view-transition-old(barra-inferior),
+::view-transition-old(barra-accion),
+::view-transition-old(barra-superior),
+::view-transition-old(barra-lateral) { display: none; }
+::view-transition-new(barra-inferior),
+::view-transition-new(barra-accion),
+::view-transition-new(barra-superior),
+::view-transition-new(barra-lateral) { animation: none; }
+::view-transition-old(barra-inferior):only-child,
+::view-transition-old(barra-accion):only-child { display: block; animation: 180ms ease-in both vt-bajar; }
+::view-transition-new(barra-inferior):only-child,
+::view-transition-new(barra-accion):only-child { animation: 240ms var(--vt-curva) both vt-subir; }
+
+/* Movimiento reducido: sin desplazamientos, solo fundidos cortos. */
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-old(*),
+  ::view-transition-new(*) { --vt-dx: 0px !important; --vt-dy: 0px !important; }
+  ::view-transition-old(barra-inferior):only-child,
+  ::view-transition-old(barra-accion):only-child { animation: 100ms ease-in both vt-desaparecer; }
+  ::view-transition-new(barra-inferior):only-child,
+  ::view-transition-new(barra-accion):only-child { animation: 100ms ease-out both vt-aparecer; }
+}
+
+/* Indicador de "abriendo…" en un enlace (components/shared/EstadoEnlace.tsx). */
+.pendiente { animation: vt-aparecer 150ms ease-out 120ms both; }

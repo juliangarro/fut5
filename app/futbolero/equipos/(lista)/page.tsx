@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/shared/Enlace";
 import { redirect } from "next/navigation";
 import { Shield } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
@@ -6,7 +6,7 @@ import { BotonVolver } from "@/components/shared/BotonVolver";
 import { EmptyState } from "@/components/shared/EmptyState";
 import { Avatar } from "@/components/shared/Avatar";
 import { Card } from "@/components/ui/card";
-import { CrearEquipoForm } from "./CrearEquipoForm";
+import { CrearEquipoForm } from "../CrearEquipoForm";
 
 // Jugador #11a (odd/tasks/fase-1-2.md S13).
 export default async function EquiposPage() {

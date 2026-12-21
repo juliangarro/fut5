@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/shared/Enlace";
 import { formatearPuntaje } from "@/lib/formato";
 import { redirect } from "next/navigation";
 import { ImageOff, LandPlot } from "lucide-react";
@@ -45,7 +45,7 @@ export default async function CanchasAdminPage() {
               : null;
             return (
               <li key={cancha.id}>
-                <Card className="flex-row flex-wrap items-center gap-3 rounded-fila bg-background px-4 py-3.5 shadow-none">
+                <Card className="flex-row flex-wrap items-center gap-3 rounded-fila bg-card px-4 py-3.5 shadow-none">
                   <div className="flex size-14 shrink-0 items-center justify-center overflow-hidden rounded-thumb bg-muted">
                     {fotoUrl ? (
                       // eslint-disable-next-line @next/next/no-img-element
@@ -54,11 +54,12 @@ export default async function CanchasAdminPage() {
                       <ImageOff className="size-5 text-muted-foreground" />
                     )}
                   </div>
-                  <div className="min-w-0 flex-1">
-                    <p className="truncate font-bold text-[17px]">{cancha.nombre}</p>
+                  {/* Con un ancho mínimo, en el teléfono los botones bajan a otra línea y el nombre se lee entero. */}
+                  <div className="min-w-[10rem] flex-1">
+                    <p className="font-bold text-[17px] break-words">{cancha.nombre}</p>
                     <p className="text-sm text-muted-foreground">{cancha.rating_promedio > 0 ? `★ ${formatearPuntaje(cancha.rating_promedio)}` : "Sin reseñas"}</p>
                   </div>
-                  <div className="flex gap-2">
+                  <div className="ml-auto flex gap-2">
                     <Button
                       variant="outline"
                       size="sm"

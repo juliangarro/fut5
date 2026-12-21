@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/shared/Enlace";
 import { ClipboardCheck, CircleCheck, Plus, LandPlot } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 import { vencerReservasAlVuelo } from "@/lib/vencerAlVuelo";
@@ -141,8 +141,12 @@ export default async function AdminDashboard() {
                     <FotoCancha url={fotoUrl} alt={cancha.nombre} className="h-14 w-[72px] shrink-0 rounded-thumb" />
                     <div className="flex min-w-[10rem] flex-1 flex-col gap-0.5">
                       <p className="text-[17px] font-bold">{cancha.nombre}</p>
+                      {/* Dos líneas fijas: en una sola, el corte cambiaba según la cantidad de horarios. */}
                       <p className="text-sm text-muted-foreground">
-                        {cancha.rating_promedio > 0 ? `★ ${formatearPuntaje(cancha.rating_promedio)}` : "Sin reseñas"} · {horarios} horario{horarios === 1 ? "" : "s"} esta semana
+                        {cancha.rating_promedio > 0 ? `★ ${formatearPuntaje(cancha.rating_promedio)}` : "Sin reseñas"}
+                      </p>
+                      <p className="text-sm text-muted-foreground">
+                        {horarios} horario{horarios === 1 ? "" : "s"} esta semana
                       </p>
                     </div>
                     <div className="flex gap-2">

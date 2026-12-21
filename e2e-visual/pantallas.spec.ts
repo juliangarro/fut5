@@ -12,12 +12,33 @@ const dinamico = (page: Page) => [
   page.getByText(/e2e-/),
   page.locator("time"),
   page.getByText(/Vence/),
+  // "N horarios esta semana" cambia con la hora del día en que corre.
+  page.getByText(/esta semana/),
   // Botón de Next.js en modo dev: puede mostrar avisos que no son del diseño.
   page.locator("nextjs-portal"),
 ];
 
+// El sufijo al azar de los nombres sembrados cambia de ancho según sus letras
+// y a veces parte el nombre en dos líneas: la máscara tapa el texto pero no
+// el cambio de alto. Se fija el sufijo antes de capturar.
+async function fijarSufijos(page: Page) {
+  await page.evaluate(() => {
+    const patron = /(E2E |e2e-[a-z]+-)[0-9a-f]{8}/g;
+    const caminante = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    for (let n = caminante.nextNode(); n; n = caminante.nextNode()) {
+      if (n.nodeValue && patron.test(n.nodeValue)) n.nodeValue = n.nodeValue.replace(patron, "$100000000");
+      patron.lastIndex = 0;
+    }
+    for (const campo of document.querySelectorAll<HTMLInputElement>("input, textarea")) {
+      if (patron.test(campo.value)) campo.value = campo.value.replace(patron, "$100000000");
+      patron.lastIndex = 0;
+    }
+  });
+}
+
 async function captura(page: Page, nombre: string) {
   await page.waitForLoadState("networkidle");
+  await fijarSufijos(page);
   await expect(page).toHaveScreenshot(`${nombre}.png`, { fullPage: true, mask: dinamico(page) });
 }
 

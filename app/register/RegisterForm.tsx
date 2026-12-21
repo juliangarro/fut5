@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/shared/Enlace";
 import { useActionState } from "react";
 import { registrar } from "./actions";
 import { enviarSinReiniciar } from "@/lib/forms/enviarSinReiniciar";

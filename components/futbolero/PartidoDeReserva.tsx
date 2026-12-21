@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/shared/Enlace";
 import type { createClient } from "@/lib/supabase/server";
 import { resumenAsistencia } from "@/lib/equipos";
 import { Card } from "@/components/ui/card";

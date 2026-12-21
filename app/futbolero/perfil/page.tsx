@@ -4,7 +4,7 @@ import { logout } from "@/app/login/actions";
 import { Button } from "@/components/ui/button";
 import { PerfilForm } from "@/components/futbolero/PerfilForm";
 import { FotoPerfil } from "@/components/futbolero/FotoPerfil";
-import Link from "next/link";
+import Link from "@/components/shared/Enlace";
 import { ChevronRight, Users, Shield } from "lucide-react";
 
 export default async function PerfilPage() {

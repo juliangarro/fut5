@@ -1,6 +1,7 @@
 import { createClient } from "@/lib/supabase/server";
 import { NavBar } from "@/components/NavBar";
 import { BarraInferior } from "@/components/BarraInferior";
+import { TransicionPantalla } from "@/components/shared/TransicionPantalla";
 
 const LINKS = [
   { href: "/futbolero/canchas", label: "Buscar" },
@@ -42,7 +43,7 @@ export default async function FutboleroLayout({ children }: { children: React.Re
         <NavBar links={LINKS} nombre={nombre} />
       </div>
       <main className="pb-[calc(84px+env(safe-area-inset-bottom))] md:mx-auto md:max-w-5xl md:pb-8">
-        {children}
+        <TransicionPantalla por="ruta">{children}</TransicionPantalla>
       </main>
       <div className="md:hidden">
         <BarraInferior items={itemsBarra} ocultarEnSubrutas />

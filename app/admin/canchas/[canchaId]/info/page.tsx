@@ -5,7 +5,7 @@ import { SelectorCancha } from "@/components/admin/SelectorCancha";
 import { FotosCanchaUploader } from "@/components/admin/FotosCanchaUploader";
 import { InfoCanchaForm } from "./InfoCanchaForm";
 import { Card } from "@/components/ui/card";
-import { BotonVolver } from "@/components/shared/BotonVolver";
+import { BotonVolverAtras } from "@/components/shared/BotonVolverAtras";
 
 export default async function InfoCanchaPage({
   params,
@@ -38,7 +38,8 @@ export default async function InfoCanchaPage({
     <div className="flex max-w-lg flex-col gap-5 px-[22px] pt-[52px] pb-8">
       <div className="flex flex-col gap-3">
         <div className="flex items-center gap-3">
-          <BotonVolver href="/admin" aria-label="Volver al panel" />
+          {/* Vuelve a donde estaba (Panel, Mis canchas, Horarios o Más); entrando directo, a Mis canchas. */}
+            <BotonVolverAtras href="/admin/canchas" aria-label="Volver" />
           <h1 className="text-[28px] font-bold">Información de la cancha</h1>
         </div>
         <SelectorCancha

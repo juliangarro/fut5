@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/shared/Enlace";
 import { usePathname } from "next/navigation";
 import { LogOut } from "lucide-react";
 import { logout } from "@/app/login/actions";
@@ -19,7 +19,7 @@ export function NavBar({
   const pathname = usePathname();
 
   return (
-    <header className="flex items-center justify-between bg-card px-6 py-3.5">
+    <header className="flex items-center justify-between bg-card px-6 py-3.5" style={{ viewTransitionName: "barra-superior" }}>
       <Marca tamaño="sm" />
       <nav className="flex gap-1.5">
         {links.map((link) => {
