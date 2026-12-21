@@ -1,0 +1,27 @@
+# TEMPORAL: pruebas completas + recorrido de usabilidad con capturas. Solo en
+# esta rama de prueba; no se mergea. Base LOCAL de Supabase, nunca producción.
+name: Verificar insights
+on:
+  push:
+    branches: [claude/verificar-insights]
+    paths-ignore: ["e2e-recorrido/capturas/**", "e2e-visual/**.png"]
+permissions:
+  contents: read
+jobs:
+  verificar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx --yes supabase@2 start || (npx --yes supabase@2 stop --no-backup && sleep 5 && npx --yes supabase@2 start)
+      - run: npx playwright install --with-deps chromium
+      - name: Sembrar datos de staging en la base local
+        if: always()
+        run: psql postgresql://postgres:postgres@127.0.0.1:54322/postgres -v ON_ERROR_STOP=1 -f scripts/staging/seed.sql
+      - name: Insights
+        run: npx playwright test -c playwright.recorrido.config.ts e2e-recorrido/insights.spec.ts --project escritorio
