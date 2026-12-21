@@ -3,6 +3,14 @@
 Ver SPEC.md 10.7. Registro breve de decisiones no cubiertas explícitamente por
 SPEC.md, para que el siguiente agente no tenga que re-descubrir el contexto.
 
+## 2026-12-20 — Graphify como mapa del código para Claude Code
+
+**Qué:** el repo trae la configuración de [Graphify](https://github.com/Graphify-Labs/graphify) para Claude Code: una sección en `CLAUDE.md` y hooks en `.claude/settings.json` que, antes de un grep o de leer un archivo, le recuerdan al agente consultar `graphify-out/graph.json`. Los hooks no hacen nada si `graphify` no está instalado. El mapa se arma en local, solo del código (AST con tree-sitter, sin LLM ni API), y no se commitea (`graphify-out/` en `.gitignore`). `.graphifyignore` saca `scripts/staging/schema.sql`, que es generado y duplica todas las migraciones. No se commitea el skill `/graphify` (52 KB de instrucciones que se cargarían en cada sesión): para armar o actualizar el mapa alcanza la CLI.
+
+**Por qué:** las sesiones de la Fase 1-2 pierden tiempo recorriendo archivos para seguir flujos como reserva → slot → aporte. En la prueba, `graphify importers lib/fecha.ts` y `graphify query` devolvieron en menos de un segundo el mapa de triggers y funciones de reservas con archivo y línea.
+
+**Pendiente:** el mapa no une las llamadas `.from()`/`.rpc()` de TypeScript con las tablas y funciones SQL, no ve RLS ni los tests pgTAP, y atribuye mal algunos `insert` de seed. Para "qué toca la tabla X" sigue haciendo falta `rg`. Está anotado en `CLAUDE.md`.
+
 ## 2026-12-20 — El comprobante subido ya no vence
 
 **Qué:** la migración 28 deja de fijar `expira_at` al subir el comprobante y `expirar_reservas_vencidas()` solo vence reservas `creada` (sin comprobante). Una reserva en `pendiente_validacion` queda con el horario apartado hasta que el dueño la confirme o la rechace; el rechazo libera el horario. Las pendientes que ya existían quedaron sin vencimiento. La app dejó de mostrar "Vence a las…" al jugador y al dueño. `configuracion.ventana_retencion_minutos` ya no se usa.
