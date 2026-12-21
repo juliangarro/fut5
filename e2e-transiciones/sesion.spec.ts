@@ -13,12 +13,34 @@ const RESPUESTA_MAX_MS = 250;
 
 const esEscritorio = (page: Page) => (page.viewportSize()?.width ?? 0) >= 1024;
 
-/** Toca y devuelve cuánto tardó en verse `señal` (la respuesta visible al toque). */
+/**
+ * Toca y devuelve cuánto tardó en verse `señal`, medido dentro del navegador
+ * desde el pointerdown hasta que el texto aparece (sin contar el tiempo que
+ * Playwright tarda en preparar el clic). El resultado se guarda en
+ * sessionStorage porque la pantalla puede navegar justo después.
+ */
 async function tocarYMedir(page: Page, tocar: () => Promise<void>, señal: string) {
-  const t0 = Date.now();
+  await page.evaluate((s) => {
+    sessionStorage.removeItem("medida-toque");
+    let t0: number | null = null;
+    document.addEventListener("pointerdown", () => (t0 = performance.now()), { capture: true, once: true });
+    const obs = new MutationObserver(() => {
+      if (t0 != null && document.body.innerText.includes(s)) {
+        sessionStorage.setItem("medida-toque", String(Math.round(performance.now() - t0)));
+        obs.disconnect();
+      }
+    });
+    obs.observe(document.body, { subtree: true, childList: true, characterData: true });
+  }, señal);
   await tocar();
-  await page.getByText(señal).first().waitFor({ state: "visible", timeout: 5_000 });
-  return Date.now() - t0;
+  await expect.poll(() => page.evaluate(() => sessionStorage.getItem("medida-toque")), { timeout: 5_000 }).not.toBeNull();
+  return Number(await page.evaluate(() => sessionStorage.getItem("medida-toque")));
+}
+
+/** Espera a que la pantalla termine de cargar: sin esqueletos ni pedidos en curso. */
+async function asentar(page: Page) {
+  await page.waitForLoadState("networkidle").catch(() => {});
+  await page.waitForFunction(() => !document.querySelector('main [aria-busy="true"]'), undefined, { timeout: 15_000 });
 }
 
 async function entrar(page: Page, correo: string, destino: RegExp) {
@@ -28,6 +50,7 @@ async function entrar(page: Page, correo: string, destino: RegExp) {
   const ms = await tocarYMedir(page, () => page.getByRole("button", { name: "Entrar" }).click(), "Entrando…");
   expect(ms, "Entrar responde al toque").toBeLessThan(RESPUESTA_MAX_MS);
   await page.waitForURL(destino, { timeout: 15_000 });
+  await asentar(page);
 }
 
 /** Botón de cerrar sesión visible según el tamaño de pantalla y el rol. */
@@ -36,11 +59,13 @@ async function botonCerrarSesion(page: Page, rol: "jugadora" | "dueño") {
     if (esEscritorio(page)) return page.getByRole("banner").getByRole("button", { name: "Cerrar sesión" });
     await page.getByRole("link", { name: "Perfil" }).last().click();
     await page.waitForURL(/\/futbolero\/perfil/);
+    await asentar(page);
     return page.getByRole("main").getByRole("button", { name: "Cerrar sesión" });
   }
   if (esEscritorio(page)) return page.getByRole("complementary").getByRole("button", { name: "Cerrar sesión" });
   await page.getByRole("link", { name: "Más" }).last().click();
   await page.waitForURL(/\/admin\/mas/);
+  await asentar(page);
   return page.getByRole("main").getByRole("button", { name: "Cerrar sesión" });
 }
 
