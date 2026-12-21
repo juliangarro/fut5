@@ -1,1 +1,12 @@
-[]
+[
+  {
+    "pantalla": "buscar",
+    "tipo": "texto cortado",
+    "detalle": "· Santo Domingo · Sintética, techada"
+  },
+  {
+    "pantalla": "volver-a-buscar",
+    "tipo": "texto cortado",
+    "detalle": "· Santo Domingo · Sintética, techada"
+  }
+]
