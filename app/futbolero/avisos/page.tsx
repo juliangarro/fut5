@@ -4,6 +4,7 @@ import { leerAvisos } from "@/lib/avisos";
 import { BandejaAvisos } from "@/components/shared/BandejaAvisos";
 import { ActivarAvisos } from "@/components/shared/ActivarAvisos";
 import { usuarioActual } from "@/lib/supabase/usuario";
+import { AvisosLeidos } from "@/components/shared/AvisosLeidos";
 
 export default async function AvisosPage() {
   const supabase = await createClient();
@@ -16,6 +17,7 @@ export default async function AvisosPage() {
       <h1 className="text-2xl font-bold lg:text-[32px]">Avisos</h1>
       <ActivarAvisos />
       <BandejaAvisos avisos={avisos} />
+      <AvisosLeidos />
     </div>
   );
 }

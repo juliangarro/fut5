@@ -7,6 +7,7 @@ import { Avatar } from "@/components/shared/Avatar";
 import { cn } from "@/lib/utils";
 import { contar } from "@/lib/plural";
 import { entradaActiva, rutaParaPestaña } from "@/lib/navegacion";
+import { useContadorAvisos } from "@/components/shared/AvisosLeidos";
 import { BotonCerrarSesion } from "@/components/shared/BotonCerrarSesion";
 
 export function NavBar({
@@ -25,6 +26,8 @@ export function NavBar({
   // cancha, Amigos o Mis equipos ninguna pestaña quedaba activa.
   const hrefs = links.map((l) => l.href);
   const pestañaActiva = entradaActiva(hrefs, rutaParaPestaña(pathname, alias), hrefs[0]);
+  const esAvisos = (href: string) => href.endsWith("/avisos");
+  const contadorAvisos = useContadorAvisos(links.find((l) => esAvisos(l.href))?.contador);
 
   return (
     <header className="flex items-center justify-between bg-card px-6 py-3.5" style={{ viewTransitionName: "barra-superior" }}>
@@ -32,6 +35,7 @@ export function NavBar({
       <nav className="flex gap-1.5">
         {links.map((link) => {
           const activo = pestañaActiva === link.href;
+          const contador = esAvisos(link.href) ? contadorAvisos : link.contador;
           return (
             <Link
               key={link.href}
@@ -43,15 +47,15 @@ export function NavBar({
               )}
             >
               {link.label}
-              {typeof link.contador === "number" && link.contador > 0 && (
+              {typeof contador === "number" && contador > 0 && (
                 <span
-                  aria-label={contar(link.contador, "aviso nuevo", "avisos nuevos")}
+                  aria-label={contar(contador, "aviso nuevo", "avisos nuevos")}
                   className={cn(
                     "flex h-[22px] min-w-[22px] items-center justify-center rounded-full px-1.5 text-[13px] font-bold",
                     activo ? "bg-background text-terracota-800" : "bg-primary text-primary-foreground"
                   )}
                 >
-                  {link.contador}
+                  {contador}
                 </span>
               )}
             </Link>
