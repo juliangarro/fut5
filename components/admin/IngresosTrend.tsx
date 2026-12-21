@@ -73,9 +73,9 @@ export function IngresosTrend({ datos }: { datos: { etiqueta: string; monto: num
           return (
             <g key={d.etiqueta}>
               <path d={pathBarraRedondeadaArriba(x, y, ANCHO_BARRA, altoBarra, RADIO)} className={clasePorMagnitud(d.monto, max)}>
-                <title>
-                  {d.etiqueta}: {formatearColones(d.monto)}
-                </title>
+                {/* Un solo texto: con varios nodos ({a}: {b}) el navegador los junta
+                    dentro de <title> y React falla al hidratar (error #418). */}
+                <title>{`${d.etiqueta}: ${formatearColones(d.monto)}`}</title>
               </path>
               {d.monto > 0 && (
                 <text x={x + ANCHO_BARRA / 2} y={y - 6} textAnchor="middle" className="fill-neutral-800 text-[12px]">
