@@ -6,6 +6,7 @@ import { Search, Calendar, User, LayoutGrid, ClipboardCheck, Ellipsis, Bell } fr
 import { contar } from "@/lib/plural";
 import { entradaActiva } from "@/lib/navegacion";
 import { ContenidoPestaña } from "@/components/shared/EstadoEnlace";
+import { useContadorAvisos } from "@/components/shared/AvisosLeidos";
 
 const ICONOS = {
   search: Search,
@@ -35,6 +36,8 @@ export function BarraInferior({
   ocultarEnSubrutas?: boolean;
 }) {
   const pathname = usePathname();
+  const esAvisos = (href: string) => href.endsWith("/avisos");
+  const contadorAvisos = useContadorAvisos(items.find((i) => esAvisos(i.href))?.contador);
 
   if (ocultarEnSubrutas && !items.some((item) => item.href === pathname)) {
     return null;
@@ -52,6 +55,7 @@ export function BarraInferior({
         const mas = hrefs.find((h) => h.endsWith("/mas"));
         const activo = entradaActiva(hrefs, pathname, raiz, mas) === item.href;
         const Icono = ICONOS[item.icono];
+        const contador = esAvisos(item.href) ? contadorAvisos : item.contador;
         return (
           <Link
             key={item.href}
@@ -66,12 +70,12 @@ export function BarraInferior({
             >
               <span className="relative">
                 <Icono className="size-6" />
-                {typeof item.contador === "number" && item.contador > 0 && (
+                {typeof contador === "number" && contador > 0 && (
                   <span
-                    aria-label={contar(item.contador, "pendiente")}
+                    aria-label={contar(contador, "pendiente")}
                     className="absolute -top-1.5 -right-2 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-primary px-1 text-[11px] font-bold text-primary-foreground"
                   >
-                    {item.contador}
+                    {contador}
                   </span>
                 )}
               </span>
