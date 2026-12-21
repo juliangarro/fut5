@@ -14,6 +14,9 @@ const dinamico = (page: Page) => [
   page.getByText(/Vence/),
   // "N horarios esta semana" cambia con la hora del día en que corre.
   page.getByText(/esta semana/),
+  // La fecha de hoy en el panel del dueño ("Lunes 21 de diciembre"): sin
+  // máscara, la captura fallaba cada día aunque el diseño no cambiara.
+  page.getByText(/^(lunes|martes|miércoles|jueves|viernes|sábado|domingo) \d{1,2} de /i),
   // Botón de Next.js en modo dev: puede mostrar avisos que no son del diseño.
   page.locator("nextjs-portal"),
 ];
