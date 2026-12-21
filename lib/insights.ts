@@ -39,6 +39,15 @@ type ReservaCruda = {
 type SlotCrudo = { id: string; fecha: string; hora_inicio: string; cancha_id: string };
 type CalificacionCruda = { puntaje: number; created_at: string };
 
+/**
+ * Cambio porcentual contra el período anterior. Sin base (anterior en 0) no
+ * hay porcentaje honesto: devuelve undefined y la tarjeta no muestra el cambio.
+ */
+export function variacionPorcentual(actual: number, anterior: number): number | undefined {
+  if (anterior === 0) return undefined;
+  return ((actual - anterior) / anterior) * 100;
+}
+
 export type DatosInsights = {
   ingresos: number;
   ingresosPeriodoAnterior: number;

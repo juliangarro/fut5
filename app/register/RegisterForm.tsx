@@ -2,6 +2,7 @@
 
 import Link from "@/components/shared/Enlace";
 import { useActionState } from "react";
+import { useSearchParams } from "next/navigation";
 import { registrar } from "./actions";
 import { enviarSinReiniciar } from "@/lib/forms/enviarSinReiniciar";
 import { Input } from "@/components/ui/input";
@@ -14,6 +15,8 @@ import { cn } from "@/lib/utils";
 
 export function RegisterForm() {
   const [state, formAction, pending] = useActionState(registrar, undefined);
+  const next = useSearchParams().get("next") ?? "";
+  const login = next ? `/login?next=${encodeURIComponent(next)}` : "/login";
 
   if (state && "exitoRequiereConfirmacion" in state) {
     return (
@@ -22,7 +25,7 @@ export function RegisterForm() {
         <Aviso tono="exito">
           Te mandamos un enlace para confirmar tu cuenta. Abrilo desde este mismo teléfono o computadora.
         </Aviso>
-        <Link href="/login" className="text-center font-semibold text-terracota-700">
+        <Link href={login} className="text-center font-semibold text-terracota-700">
           Volver a entrar
         </Link>
       </div>
@@ -31,11 +34,12 @@ export function RegisterForm() {
 
   return (
     <div className="mx-auto flex min-h-dvh w-full max-w-sm flex-col gap-6 px-[22px] pt-[26px] pb-8">
-      <BotonVolver href="/login" aria-label="Volver" />
+      <BotonVolver href={login} aria-label="Volver" />
 
       <h1 className="text-[30px] font-bold tracking-[-0.02em]">Creá tu cuenta</h1>
 
       <form action={formAction} onSubmit={enviarSinReiniciar(formAction)} className="flex flex-col gap-5">
+        <input type="hidden" name="next" value={next} />
         <div className="flex flex-col gap-1.5">
           <Label htmlFor="nombre" className="text-[14px]">
             Nombre

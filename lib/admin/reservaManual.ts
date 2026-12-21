@@ -1,3 +1,6 @@
+import { sumarDiasCR } from "@/lib/fecha";
+import { formatearFechaLarga } from "@/lib/formato";
+
 export type DatosReservaManual = {
   slotId: string;
   clienteNombre: string;
@@ -17,4 +20,18 @@ export function validarReservaManual(formData: FormData): { datos: DatosReservaM
   if (!Number.isFinite(monto) || monto < 0) return { error: "Monto inválido." };
 
   return { datos: { slotId, clienteNombre, clienteTelefono: telefono || null, monto } };
+}
+
+/** Días hacia adelante que muestra la agenda del dueño ("Próximos 14 días"). */
+export const DIAS_AGENDA = 14;
+
+/**
+ * Aviso después de agregar una reserva manual. Si la fecha queda fuera de la
+ * agenda visible, el dueño veía "Reserva agregada" sobre una lista vacía.
+ */
+export function avisoReservaCreada(fecha: string, hoy: string): string {
+  const base = "Reserva agregada. El horario ya no está disponible en la app.";
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(fecha)) return base;
+  if (fecha <= sumarDiasCR(hoy, DIAS_AGENDA)) return base;
+  return `Reserva agregada para el ${formatearFechaLarga(fecha)}. Queda después de los próximos ${DIAS_AGENDA} días, por eso no aparece en esta lista.`;
 }

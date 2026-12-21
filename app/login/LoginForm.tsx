@@ -61,7 +61,10 @@ export function LoginForm() {
         </Link>
         <p className="text-neutral-800">
           ¿No tenés cuenta?{" "}
-          <Link href="/register" className="font-semibold text-terracota-700">
+          <Link
+            href={next ? `/register?next=${encodeURIComponent(next)}` : "/register"}
+            className="font-semibold text-terracota-700"
+          >
             Creala acá
           </Link>
         </p>

@@ -20,7 +20,10 @@ export default async function PerfilNegocioPage() {
     <div className="flex max-w-lg flex-col gap-5 px-5 pt-[52px] pb-6 lg:px-0 lg:pt-0">
       <h1 className="text-2xl font-bold lg:text-[32px]">Mi negocio</h1>
       {negocio && !negocio.verificado && (
-        <Aviso tono="atencion">Tu negocio todavía no está verificado por Dale Cancha.</Aviso>
+        <Aviso tono="info">
+          Dale Cancha todavía no verificó tu negocio. Mientras tanto, tus canchas se
+          publican y reciben reservas con normalidad.
+        </Aviso>
       )}
       <Card className="px-5 py-5">
         <NegocioForm inicial={negocio} />

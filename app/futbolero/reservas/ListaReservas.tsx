@@ -8,6 +8,7 @@ import { EstadoReservaBadge } from "@/components/shared/EstadoReservaBadge";
 import { EmptyState } from "@/components/shared/EmptyState";
 import { formatearDiaCorto, formatearRangoHoras } from "@/lib/formato";
 import { cn } from "@/lib/utils";
+import { separarPorPartido } from "@/lib/ordenReservas";
 import type { EstadoReserva } from "@/lib/types/database";
 
 export type ReservaConDatos = {
@@ -66,8 +67,7 @@ function FilaReserva({ reserva, hoy }: { reserva: ReservaConDatos; hoy: string }
 
 export function ListaReservas({ reservas, hoy }: { reservas: ReservaConDatos[]; hoy: string }) {
   const [tab, setTab] = useState<"activas" | "pasadas">("activas");
-  const activas = reservas.filter((r) => r.activa);
-  const pasadas = reservas.filter((r) => !r.activa);
+  const { activas, pasadas } = separarPorPartido(reservas);
 
   return (
     <div className="flex flex-col gap-5">

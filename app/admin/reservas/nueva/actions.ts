@@ -33,9 +33,13 @@ export async function crearReservaManual(_prev: { error: string } | undefined, f
     return { error: "No se pudo guardar la reserva." };
   }
 
+  // La fecha va en el aviso: si queda fuera de los próximos 14 días, la
+  // lista no la muestra y el dueño veía "Reserva agregada" sobre una lista vacía.
+  const { data: slot } = await supabase.from("slots").select("fecha").eq("id", r.datos.slotId).maybeSingle();
+
   revalidatePath("/admin/reservas");
   revalidatePath("/admin");
-  redirect("/admin/reservas?creada=1");
+  redirect(`/admin/reservas?creada=${slot?.fecha ?? "1"}`);
 }
 
 export async function cancelarReservaManual(reservaId: string) {

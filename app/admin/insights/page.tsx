@@ -1,7 +1,7 @@
 import Link from "@/components/shared/Enlace";
 import { Download, Lock } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
-import { calcularInsights, PERIODOS, type PeriodoKey } from "@/lib/insights";
+import { calcularInsights, PERIODOS, variacionPorcentual, type PeriodoKey } from "@/lib/insights";
 import { calcularInsightsPro } from "@/lib/insightsPro";
 import { nivelDeAcceso } from "@/lib/suscripciones";
 import { StatCard } from "@/components/shared/StatCard";
@@ -23,11 +23,6 @@ const ETIQUETAS_PERIODO: Record<PeriodoKey, string> = {
 // getDay(): 0=domingo..6=sábado — mismo orden que usan lib/insights.ts
 // (heatmap) y lib/insightsPro.ts (tendenciasDemanda).
 const DIAS_LARGOS_DOM = ["domingo", "lunes", "martes", "miércoles", "jueves", "viernes", "sábado"];
-
-function calcularDelta(actual: number, anterior: number): number | undefined {
-  if (anterior === 0) return actual > 0 ? 100 : undefined;
-  return ((actual - anterior) / anterior) * 100;
-}
 
 export default async function InsightsPage({
   searchParams,
@@ -55,7 +50,7 @@ export default async function InsightsPage({
     calcularInsights(supabase, canchaIds, dias),
     esPro ? calcularInsightsPro(supabase, canchaIds, dias) : Promise.resolve(null),
   ]);
-  const deltaIngresos = calcularDelta(datos.ingresos, datos.ingresosPeriodoAnterior);
+  const deltaIngresos = variacionPorcentual(datos.ingresos, datos.ingresosPeriodoAnterior);
 
   // Insights Pro (plan-monetizacion-admin.md sección 2/3): el dashboard
   // base de arriba es gratis para todos — esto es lo único gateado detrás

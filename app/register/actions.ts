@@ -3,6 +3,7 @@
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
+import { destinoSeguro } from "@/lib/destinoSeguro";
 import { VERSION_LEGAL } from "@/lib/legal";
 import type { RolUsuario } from "@/lib/types/database";
 
@@ -16,6 +17,8 @@ export async function registrar(_prevState: EstadoRegistro, formData: FormData):
   const nombre = String(formData.get("nombre") ?? "").trim();
   const rol = String(formData.get("rol") ?? "futbolero") as RolUsuario;
   const acepta = formData.get("acepta_terminos") === "on";
+  // Quien llega desde una invitación o un cobro grupal vuelve ahí al terminar.
+  const destino = destinoSeguro(String(formData.get("next") ?? ""), rol);
 
   if (!email || !password || !nombre) {
     return { error: "Completá todos los campos." };
@@ -40,7 +43,7 @@ export async function registrar(_prevState: EstadoRegistro, formData: FormData):
     password,
     options: {
       data: { nombre, rol, consentimiento_version: VERSION_LEGAL },
-      emailRedirectTo: `${origen}/auth/callback?next=${rol === "admin_cancha" ? "/admin" : "/futbolero"}`,
+      emailRedirectTo: `${origen}/auth/callback?next=${encodeURIComponent(destino)}`,
     },
   });
 
@@ -55,5 +58,5 @@ export async function registrar(_prevState: EstadoRegistro, formData: FormData):
     return { exitoRequiereConfirmacion: true };
   }
 
-  redirect(rol === "admin_cancha" ? "/admin" : "/futbolero");
+  redirect(destino);
 }
