@@ -72,7 +72,7 @@ export function ListaCanchas({
           <span className="text-[19px] font-bold">Dale Cancha</span>
           <Avatar nombre={nombre} />
         </div>
-        <div className="flex h-[50px] items-center gap-2 rounded-full bg-background px-4 md:bg-card">
+        <div className="flex h-[50px] items-center gap-2 rounded-full bg-background px-4 focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-ring md:bg-card">
           <Search className="size-[18px] shrink-0 text-neutral-600" />
           <label htmlFor="buscar-canchas" className="sr-only">
             Buscar

@@ -117,8 +117,12 @@ FOCO_JS = r"""
 () => {
   const el = document.activeElement;
   if (!el || el === document.body) return null;
-  const cs = getComputedStyle(el);
-  const marca = (cs.outlineStyle !== "none" && parseFloat(cs.outlineWidth) > 0) || (cs.boxShadow && cs.boxShadow !== "none");
+  // La marca puede estar en el elemento o en su contenedor (focus-within), como el buscador.
+  const marca = [el, el.parentElement, el.parentElement?.parentElement].some((n) => {
+    if (!n) return false;
+    const cs = getComputedStyle(n);
+    return (cs.outlineStyle !== "none" && parseFloat(cs.outlineWidth) > 0) || (cs.boxShadow && cs.boxShadow !== "none");
+  });
   return marca ? null : `sin foco visible con el teclado en "${(el.getAttribute("aria-label") || el.textContent || el.tagName).trim().slice(0, 40)}"`;
 }
 """
