@@ -11,8 +11,9 @@ export function BotonCopiar({ texto }: { texto: string }) {
   async function copiar() {
     try {
       await navigator.clipboard.writeText(texto);
+      // El botón ya dice "Copiado" (y lo anuncia). Un aviso aparte tapaba
+      // "Ya pagué, adjuntar comprobante" en un teléfono (QA a 375 px, 21 dic).
       setCopiado(true);
-      toast.success("Número copiado");
       setTimeout(() => setCopiado(false), 2000);
     } catch {
       toast.error("No se pudo copiar. Copiá el número manualmente.");
