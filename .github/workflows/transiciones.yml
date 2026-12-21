@@ -18,6 +18,13 @@ on:
 permissions:
   contents: write
 
+# Un push y una corrida a mano sobre la misma rama corrían a la vez y se
+# pisaban al publicar en evidencia/transiciones (el check quedaba en rojo
+# aunque las pruebas pasaran). Así corren una tras otra.
+concurrency:
+  group: transiciones-${{ github.ref }}
+  cancel-in-progress: false
+
 jobs:
   transiciones:
     runs-on: ubuntu-latest
@@ -53,6 +60,8 @@ jobs:
           git fetch origin evidencia/transiciones:evidencia/transiciones 2>/dev/null \
             && git worktree add "$destino" evidencia/transiciones \
             || { git worktree add --detach "$destino" && git -C "$destino" checkout --orphan evidencia/transiciones && git -C "$destino" rm -rfq .; }
+          # Vercel no debe intentar desplegar esta rama: solo tiene videos y capturas.
+          printf '{\n  "git": { "deploymentEnabled": false }\n}\n' > "$destino/vercel.json"
           rm -rf "$destino/$carpeta" && mkdir -p "$destino/$carpeta"
           cp test-results/transiciones/medidas.json "$destino/$carpeta/" 2>/dev/null || true
           for video in test-results/transiciones/*/video.webm; do
