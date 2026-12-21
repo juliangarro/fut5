@@ -29,7 +29,7 @@ test.describe("Admin: dashboard de estadísticas no explota sin datos", () => {
     await expect(page.getByText("Ingresos confirmados", { exact: true })).toBeVisible();
     await expect(page.getByText("Ocupación", { exact: true })).toBeVisible();
     await expect(page.getByText("Tasa de cancelación")).toBeVisible();
-    await expect(page.getByText("Rating promedio")).toBeVisible();
+    await expect(page.getByText("Calificación promedio")).toBeVisible();
     await expect(page.getByText("Ocupación por día y hora")).toBeVisible();
     await expect(page.getByText("Ingresos por semana")).toBeVisible();
 

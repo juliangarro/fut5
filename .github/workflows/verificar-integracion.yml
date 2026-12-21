@@ -19,11 +19,11 @@ jobs:
       - run: npm ci
       - run: npx --yes supabase@2 start || (npx --yes supabase@2 stop --no-backup && sleep 5 && npx --yes supabase@2 start)
       - run: npx playwright install --with-deps chromium
-      - name: E2E
-        run: npm run test:e2e
       - name: Visuales (solo comparar)
-        if: always()
         run: npm run test:visual
+      - name: E2E
+        if: always()
+        run: npm run test:e2e
       - uses: actions/upload-artifact@v4
         if: always()
         with:
