@@ -124,7 +124,7 @@ export default async function AdminDashboard() {
           <div className="flex flex-1 flex-col gap-4 rounded-panel bg-card px-6 py-[22px]">
             <div className="flex items-center justify-between">
               <h2 className="text-[19px] font-bold">Mis canchas</h2>
-              <Link href="/admin/canchas" className="text-sm font-semibold text-terracota-700">
+              <Link href="/admin/canchas" className="-my-2 inline-block py-2 text-sm font-semibold text-terracota-700">
                 Ver todas
               </Link>
             </div>

@@ -28,7 +28,7 @@ export function InvitarEquipo({ nombre, url, esCapitan, equipoId }: { nombre: st
       {esCapitan && (
         <button
           type="button"
-          className="self-start text-[14px] text-terracota-700 underline"
+          className="-my-2 self-start py-2 text-[14px] text-terracota-700 underline"
           disabled={pending}
           onClick={() =>
             startTransition(async () => {

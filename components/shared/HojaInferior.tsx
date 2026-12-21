@@ -63,7 +63,7 @@ export function HojaInferior({
             {/* Sin este botón, en escritorio no había forma visible de salir de la hoja. */}
             <DialogPrimitive.Close
               aria-label="Cerrar"
-              className="-mt-1 -mr-2 flex size-10 shrink-0 items-center justify-center rounded-full text-neutral-700 hover:bg-muted focus-visible:outline-2 focus-visible:outline-ring"
+              className="-mt-1 -mr-2 flex size-10 shrink-0 items-center justify-center rounded-full text-neutral-700 hover:bg-muted focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-ring"
             >
               <X className="size-5" aria-hidden="true" />
             </DialogPrimitive.Close>

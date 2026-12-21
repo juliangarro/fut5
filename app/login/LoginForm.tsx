@@ -56,7 +56,7 @@ export function LoginForm() {
       </form>
 
       <div className="flex flex-col items-center gap-3 text-[15px]">
-        <Link href="/recuperar" className="font-semibold text-terracota-700">
+        <Link href="/recuperar" className="-my-2 inline-block py-2 font-semibold text-terracota-700">
           ¿Olvidaste tu contraseña?
         </Link>
         <p className="text-neutral-800">

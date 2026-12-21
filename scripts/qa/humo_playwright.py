@@ -15,7 +15,10 @@ Contra staging, la app ya está corriendo y no hace falta with_server.py:
 Recorre las mismas rutas que scripts/qa/humo.sh en 390x844 y 1440x900, con
 sesiones abiertas por scripts/qa/sesion.mjs (sin contraseñas), y anota
 respuestas 5xx, errores de la página y de consola, desborde horizontal y
-redirecciones a /login. Nunca contra producción.
+redirecciones a /login. Suma los chequeos de diseño del skill
+web-design-reviewer que no dependen de criterio: contraste de texto (WCAG AA),
+botones chicos para el dedo en teléfono, texto recortado, imágenes sin alt y
+foco visible con el teclado. Nunca contra producción.
 """
 import json
 import os
@@ -52,6 +55,77 @@ SHARE = os.environ.get("QA_VERCEL_SHARE", "")
 TAMANOS = {"telefono": (390, 844), "escritorio": (1440, 900)}
 
 hallazgos = []
+
+# Chequeos de diseño (skill web-design-reviewer). Devuelve una lista de textos.
+DISENO_JS = r"""
+(telefono) => {
+  const out = [];
+  const visible = (el) => {
+    const cs = getComputedStyle(el);
+    if (cs.display === "none" || cs.visibility === "hidden" || Number(cs.opacity) === 0) return false;
+    const r = el.getBoundingClientRect();
+    return r.width > 2 && r.height > 2;
+  };
+  const rgba = (c) => { const m = c.match(/[\d.]+/g) || [0, 0, 0, 0]; return m.map(Number).concat([1]).slice(0, 4); };
+  const lum = ([r, g, b]) => { const f = (v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }; return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b); };
+  const fondo = (el) => {
+    const capas = [];
+    for (let n = el; n; n = n.parentElement) {
+      const cs = getComputedStyle(n);
+      if (cs.backgroundImage && cs.backgroundImage !== "none") return null; // imagen o degradé: no se puede medir
+      const c = rgba(cs.backgroundColor);
+      if (c[3] > 0) { capas.push(c); if (c[3] >= 1) break; }
+    }
+    let res = [255, 255, 255];
+    for (const c of capas.reverse()) res = res.map((v, i) => v * (1 - c[3]) + c[i] * c[3]);
+    return res;
+  };
+  const texto = (el) => [...el.childNodes].some((n) => n.nodeType === 3 && n.nodeValue.trim().length > 1);
+  const nombre = (el) => (el.getAttribute("aria-label") || el.textContent || el.tagName).trim().replace(/\s+/g, " ").slice(0, 40);
+  const vistos = new Set();
+  for (const el of document.querySelectorAll("body *")) {
+    if (!visible(el) || el.closest("nextjs-portal, .sr-only, [aria-hidden=true]")) continue;
+    const cs = getComputedStyle(el);
+    if (texto(el)) {
+      const fg = rgba(cs.color); const bg = fondo(el);
+      if (bg && fg[3] >= 0.99 && !el.closest("button:disabled, [aria-disabled=true], input:disabled")) {
+        const a = lum(fg), b = lum(bg); const ratio = (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+        const px = parseFloat(cs.fontSize); const grande = px >= 24 || (px >= 18.66 && Number(cs.fontWeight) >= 700);
+        const minimo = grande ? 3 : 4.5;
+        const clave = "c" + nombre(el);
+        if (ratio < minimo && !vistos.has(clave)) { vistos.add(clave); out.push(`contraste ${ratio.toFixed(2)}:1 (mínimo ${minimo}) en "${nombre(el)}"`); }
+      }
+      if ((cs.textOverflow === "ellipsis" || cs.overflow === "hidden" || cs.overflowX === "hidden") && el.scrollWidth > el.clientWidth + 1 && !el.matches("input, textarea, select")) {
+        out.push(`texto recortado: "${nombre(el)}"`);
+      }
+    }
+    if (telefono && el.matches("a[href], button, [role=button], input:not([type=hidden]), select, textarea, summary")) {
+      const r = el.getBoundingClientRect();
+      const enParrafo = el.matches("a") && el.closest("p, li") && cs.display === "inline";
+      const clave = "t" + nombre(el);
+      if (!enParrafo && (r.width < 24 || r.height < 24) && !el.closest("label") && !vistos.has(clave)) {
+        vistos.add(clave); out.push(`blanco táctil de ${Math.round(r.width)}×${Math.round(r.height)} px (mínimo 24) en "${nombre(el)}"`);
+      }
+    }
+  }
+  for (const img of document.querySelectorAll("img")) if (visible(img) && !img.hasAttribute("alt")) out.push(`imagen sin alt: ${img.src.slice(0, 80)}`);
+  return out.slice(0, 8);
+}
+"""
+
+FOCO_JS = r"""
+() => {
+  const el = document.activeElement;
+  if (!el || el === document.body) return null;
+  // La marca puede estar en el elemento o en su contenedor (focus-within), como el buscador.
+  const marca = [el, el.parentElement, el.parentElement?.parentElement].some((n) => {
+    if (!n) return false;
+    const cs = getComputedStyle(n);
+    return (cs.outlineStyle !== "none" && parseFloat(cs.outlineWidth) > 0) || (cs.boxShadow && cs.boxShadow !== "none");
+  });
+  return marca ? null : `sin foco visible con el teclado en "${(el.getAttribute("aria-label") || el.textContent || el.tagName).trim().slice(0, 40)}"`;
+}
+"""
 
 
 def anotar(rol, tam, ruta, que):
@@ -104,6 +178,12 @@ with sync_playwright() as p:
                     errores[:] = [e for e in errores if "status of 404" not in e]
                 for e in errores[:3]:
                     anotar(rol, tam, ruta, e[:300])
+                for que in page.evaluate(DISENO_JS, tam == "telefono"):
+                    anotar(rol, tam, ruta, que)
+                page.keyboard.press("Tab")
+                sin_foco = page.evaluate(FOCO_JS)
+                if sin_foco:
+                    anotar(rol, tam, ruta, sin_foco)
             ctx.close()
         if estado and not os.environ.get(f"QA_ESTADO_{rol.upper()}"):
             Path(estado).unlink(missing_ok=True)
