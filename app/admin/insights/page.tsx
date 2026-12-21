@@ -42,19 +42,25 @@ export default async function InsightsPage({
   const user = await usuarioActual();
   if (!user) return null;
 
-  const { data: canchas } = await supabase.from("canchas").select("id").eq("admin_id", user.id);
+  // nivelDeAcceso no depende de las canchas, y el dashboard base y el Pro
+  // tampoco dependen entre sí: todo lo que puede ir en paralelo, va.
+  const [{ data: canchas }, nivel] = await Promise.all([
+    supabase.from("canchas").select("id").eq("admin_id", user.id),
+    nivelDeAcceso(supabase, user.id),
+  ]);
   const canchaIds = (canchas ?? []).map((c) => c.id);
+  const esPro = nivel !== "gratis";
 
-  const datos = await calcularInsights(supabase, canchaIds, dias);
+  const [datos, datosPro] = await Promise.all([
+    calcularInsights(supabase, canchaIds, dias),
+    esPro ? calcularInsightsPro(supabase, canchaIds, dias) : Promise.resolve(null),
+  ]);
   const deltaIngresos = calcularDelta(datos.ingresos, datos.ingresosPeriodoAnterior);
 
   // Insights Pro (plan-monetizacion-admin.md sección 2/3): el dashboard
   // base de arriba es gratis para todos — esto es lo único gateado detrás
   // de nivelDeAcceso. Sin fila en `suscripciones` = 'gratis', mismo
   // criterio que el resto del gating (lib/suscripciones.ts).
-  const nivel = await nivelDeAcceso(supabase, user.id);
-  const esPro = nivel !== "gratis";
-  const datosPro = esPro ? await calcularInsightsPro(supabase, canchaIds, dias) : null;
 
   return (
     <div className="flex flex-col gap-6 px-[22px] pt-[52px] pb-8">

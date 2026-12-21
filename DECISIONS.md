@@ -3,6 +3,14 @@
 Ver SPEC.md 10.7. Registro breve de decisiones no cubiertas explícitamente por
 SPEC.md, para que el siguiente agente no tenga que re-descubrir el contexto.
 
+## 2026-12-21 — Región de las funciones por entorno
+
+**Qué:** `vercel.ts` reemplaza a `vercel.json` (los crons pasaron tal cual) y elige la región de las funciones con `VERCEL_ENV`: los previews (staging) corren en `pdx1` (Oregón), junto a la base de staging (us-west-2); producción sigue en `iad1` (Virginia), junto a la base de producción (us-east-1). Además, las pantallas del dueño hacen en paralelo las consultas que no dependen entre sí (Validaciones, Reservas, Estadísticas) y `staleTimes.dynamic` es 30 s en `next.config.ts`.
+
+**Por qué:** QA midió al dueño en staging entre 1 y 3 s por pantalla y 7,3 s la primera carga, con la base respondiendo en menos de 2 ms por consulta (pg_stat_statements). El tiempo se iba en la red: cada consulta cruzaba de Virginia a Oregón (unos 70 ms ida y vuelta), y una pantalla hacía hasta 10 seguidas, más la verificación de sesión.
+
+**A vigilar:** si producción cambia de región en Supabase, hay que cambiar `iad1` acá. Si staging se recrea en us-east-1, `pdx1` deja de tener sentido. En el plan Hobby se elige una sola región por despliegue, que es lo que hace este archivo.
+
 ## 2026-12-21 — Transiciones entre pantallas: View Transitions + esqueletos, sin Motion
 
 **Qué:** cada cambio de pantalla responde en el acto y se anima con la View Transitions API del navegador, vía `<ViewTransition>` de React (sin flag en Next 16). `lib/transiciones.ts` decide el tipo (adelante, atrás, lateral, hoja) y `components/shared/Enlace.tsx` lo pone en cada `<Link>`; ESLint prohíbe importar `next/link` directo. Las barras fijas (inferior, superior, lateral, de acción) llevan `view-transition-name` y no se mueven. Toda pantalla con datos tiene su loading.tsx con la forma real; las páginas con subrutas viven en grupos `(lista)`, `(panel)`, `(detalle)` y `(pago)`. "Continuar" precarga completa la hoja de pago. Los esqueletos usan un tono translúcido (`bg-foreground/[0.08]`) y la ilustración verde en el lugar de la foto: con `bg-muted` casi no se veían y cada carga parecía un destello en blanco. Plan y medición en `odd/tasks/transiciones.md`.

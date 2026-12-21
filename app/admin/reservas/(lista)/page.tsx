@@ -26,13 +26,16 @@ export default async function AgendaPage({
   const { rango: rangoParam, cancha, creada, cancelada } = await searchParams;
   const rango = rangoParam === "pasados" ? "pasados" : "proximos";
   const supabase = await createClient();
-  await vencerReservasAlVuelo(supabase);
   const user = await usuarioActual();
   if (!user) redirect("/login");
 
   const hoy = hoyCR();
   const { desde, hasta } = RANGOS[rango];
-  const { data: canchas } = await supabase.from("canchas").select("id, nombre").eq("admin_id", user.id).order("nombre");
+  // En paralelo: vencer solo cambia reservas, que cargarAgenda lee después.
+  const [, { data: canchas }] = await Promise.all([
+    vencerReservasAlVuelo(supabase),
+    supabase.from("canchas").select("id, nombre").eq("admin_id", user.id).order("nombre"),
+  ]);
   const filas = await cargarAgenda(supabase, user.id, sumarDiasCR(hoy, desde), sumarDiasCR(hoy, hasta), cancha ?? null);
   const grupos = agruparPorFecha(filas);
   if (rango === "pasados") grupos.reverse();
