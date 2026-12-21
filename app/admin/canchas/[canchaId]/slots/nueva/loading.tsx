@@ -6,7 +6,7 @@ export default function CargandoHorarios() {
     <PantallaCarga className="grid max-w-lg grid-cols-1 gap-5 px-[22px] pt-[52px] pb-8 lg:max-w-5xl lg:grid-cols-2 lg:items-start lg:gap-x-8">
       <div className="flex flex-col gap-5">
         <div className="flex flex-col gap-3">
-          <TituloCarga volver={{ href: "/admin", etiqueta: "Volver al panel" }} accion />
+          <TituloCarga volver={{ href: "/admin/canchas", etiqueta: "Volver", atras: true }} accion />
           <Skeleton className="h-11 w-full rounded-full" />
         </div>
         <Skeleton className="h-[300px] w-full rounded-panel" />

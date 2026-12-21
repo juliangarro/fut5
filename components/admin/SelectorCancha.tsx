@@ -26,7 +26,9 @@ export function SelectorCancha({
   return (
     <Select
       value={canchaActualId}
-      onValueChange={(id) => router.push(`/admin/canchas/${id}/${sufijoRuta}`)}
+      // replace: cambiar de cancha no apila historial, así "Volver" regresa a
+      // la pantalla desde la que se entró y no a la cancha anterior.
+      onValueChange={(id) => router.replace(`/admin/canchas/${id}/${sufijoRuta}`, { transitionTypes: ["nav-lateral"] })}
     >
       <SelectTrigger className="w-full sm:w-72">
         <SelectValue>

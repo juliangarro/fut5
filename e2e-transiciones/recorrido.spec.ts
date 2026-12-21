@@ -51,20 +51,38 @@ async function asentar(page: Page) {
 
 async function revisar(page: Page, info: TestInfo, hallazgos: Hallazgo[], n: number, pantalla: string) {
   await asentar(page);
-  const { roto, ancho, ventana } = await page.evaluate(() => {
+  const { roto, cortados, ancho, ventana } = await page.evaluate(() => {
     const texto = document.body.innerText;
     const patrones = [/&amp;|&lt;|&gt;|&quot;|&#\d+;/, /\\u[0-9a-f]{4}/i, /\bundefined\b/, /\bNaN\b/, /\[object Object\]/];
     const roto = patrones.flatMap((p) => {
       const m = texto.match(p);
       return m ? [texto.slice(Math.max(0, (m.index ?? 0) - 40), (m.index ?? 0) + 40).replace(/\s+/g, " ")] : [];
     });
-    return { roto, ancho: document.documentElement.scrollWidth - window.innerWidth, ventana: window.innerWidth };
+    // Texto cortado con "…": elementos con ellipsis cuyo contenido no entra,
+    // y selectores nativos cuyo texto elegido no cabe (la flecha ocupa ~36 px).
+    const cortados: string[] = [];
+    for (const el of Array.from(document.querySelectorAll<HTMLElement>("main *, header *"))) {
+      const estilo = getComputedStyle(el);
+      if (estilo.textOverflow === "ellipsis" && el.scrollWidth > el.clientWidth + 1 && el.offsetParent)
+        cortados.push(el.innerText.trim().slice(0, 60));
+    }
+    const lienzo = document.createElement("canvas").getContext("2d")!;
+    for (const sel of Array.from(document.querySelectorAll<HTMLSelectElement>("main select"))) {
+      if (!sel.offsetParent) continue;
+      const estilo = getComputedStyle(sel);
+      lienzo.font = `${estilo.fontWeight} ${estilo.fontSize} ${estilo.fontFamily}`;
+      const texto = sel.selectedOptions[0]?.text ?? "";
+      const libre = sel.clientWidth - parseFloat(estilo.paddingLeft) - parseFloat(estilo.paddingRight) - 20;
+      if (lienzo.measureText(texto).width > libre) cortados.push(`selector "${texto}"`);
+    }
+    return { roto, cortados, ancho: document.documentElement.scrollWidth - window.innerWidth, ventana: window.innerWidth };
   });
   // En un teléfono, si algo se sale por el costado, el navegador agranda la
   // ventana para que quepa (y la pantalla se puede correr de lado).
   const esperado = page.viewportSize()?.width ?? ventana;
   if (ventana > esperado + 1) hallazgos.push({ pantalla, tipo: "desborde horizontal", detalle: `la ventana creció de ${esperado}px a ${ventana}px` });
   for (const r of roto) hallazgos.push({ pantalla, tipo: "texto roto", detalle: r });
+  for (const c of cortados) hallazgos.push({ pantalla, tipo: "texto cortado", detalle: c });
   if (ancho > 1) hallazgos.push({ pantalla, tipo: "desborde horizontal", detalle: `${ancho}px más ancho que la pantalla` });
   const nombre = `${String(n).padStart(2, "0")}-${pantalla}.png`;
   await page.screenshot({ path: path.join(carpeta(info), nombre), fullPage: true });
@@ -246,6 +264,13 @@ test.describe("recorrido completo", () => {
     if (telefono) await ir("/admin/mas", "mas-de-vuelta");
     await ir("/admin/canchas", "canchas");
     await ir(`/admin/canchas/${NORTE}/info`, "info-cancha");
+    // "Volver" regresa a donde se estaba (Mis canchas), no siempre al Panel.
+    actual.pantalla = "info-volver";
+    await page.locator('main a[aria-label="Volver"]').first().click();
+    await page.waitForURL(/\/admin\/canchas$/, { timeout: 10_000 }).catch(() =>
+      hallazgos.push({ pantalla: "info-volver", tipo: "volver", detalle: `desde Información volvió a ${new URL(page.url()).pathname}, no a Mis canchas` })
+    );
+    await ver("canchas-tras-volver");
     if (telefono) await ir("/admin/mas", "mas-otra-vez");
     await ir("/admin/clientes", "clientes");
     const cliente = page.locator('main a[href^="/admin/clientes/"]:visible').first();

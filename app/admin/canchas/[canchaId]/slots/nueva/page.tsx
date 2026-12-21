@@ -6,7 +6,7 @@ import { CrearSlotForm } from "@/components/CrearSlotForm";
 import { ReglasHorario } from "@/components/admin/ReglasHorario";
 import { AccionesSlot } from "@/components/admin/AccionesSlot";
 import { SelectorCancha } from "@/components/admin/SelectorCancha";
-import { BotonVolver } from "@/components/shared/BotonVolver";
+import { BotonVolverAtras } from "@/components/shared/BotonVolverAtras";
 import { Aviso } from "@/components/shared/Aviso";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -67,7 +67,8 @@ export default async function NuevoSlotPage({
       <div className="flex flex-col gap-3">
         <div className="flex items-center justify-between gap-3">
           <div className="flex items-center gap-3">
-            <BotonVolver href="/admin" aria-label="Volver al panel" />
+            {/* Vuelve a donde estaba (Panel, Mis canchas, Horarios o Más); entrando directo, a Mis canchas. */}
+            <BotonVolverAtras href="/admin/canchas" aria-label="Volver" />
             <h1 className="text-[24px] font-bold">Horarios — {cancha.nombre}</h1>
           </div>
           <Button variant="outline" size="sm" nativeButton={false} render={<Link href={`/admin/canchas/${canchaId}/info`} />}>

@@ -54,11 +54,12 @@ export default async function CanchasAdminPage() {
                       <ImageOff className="size-5 text-muted-foreground" />
                     )}
                   </div>
-                  <div className="min-w-0 flex-1">
-                    <p className="truncate font-bold text-[17px]">{cancha.nombre}</p>
+                  {/* Con un ancho mínimo, en el teléfono los botones bajan a otra línea y el nombre se lee entero. */}
+                  <div className="min-w-[10rem] flex-1">
+                    <p className="font-bold text-[17px] break-words">{cancha.nombre}</p>
                     <p className="text-sm text-muted-foreground">{cancha.rating_promedio > 0 ? `★ ${formatearPuntaje(cancha.rating_promedio)}` : "Sin reseñas"}</p>
                   </div>
-                  <div className="flex gap-2">
+                  <div className="ml-auto flex gap-2">
                     <Button
                       variant="outline"
                       size="sm"

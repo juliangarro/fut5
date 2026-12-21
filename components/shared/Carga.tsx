@@ -1,6 +1,7 @@
 import { ViewTransition } from "react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { BotonVolver } from "@/components/shared/BotonVolver";
+import { BotonVolverAtras } from "@/components/shared/BotonVolverAtras";
 import { CanchaIlustracion } from "@/components/CanchaIlustracion";
 import { cn } from "@/lib/utils";
 
@@ -39,7 +40,8 @@ export function TituloCarga({
 }: {
   /** Texto fijo; sin texto, va un esqueleto (el título sale de la base). */
   titulo?: string;
-  volver?: { href: string; etiqueta: string };
+  /** `atras`: vuelve a la pantalla anterior (BotonVolverAtras), como la página real. */
+  volver?: { href: string; etiqueta: string; atras?: boolean };
   /** Reserva el lugar de un botón a la derecha. */
   accion?: boolean;
   className?: string;
@@ -47,7 +49,12 @@ export function TituloCarga({
   return (
     <div className="flex items-center justify-between gap-3">
       <div className="flex min-w-0 items-center gap-3">
-        {volver && <BotonVolver href={volver.href} aria-label={volver.etiqueta} />}
+        {volver &&
+          (volver.atras ? (
+            <BotonVolverAtras href={volver.href} aria-label={volver.etiqueta} />
+          ) : (
+            <BotonVolver href={volver.href} aria-label={volver.etiqueta} />
+          ))}
         {titulo ? (
           <h1 className={cn("text-2xl font-bold lg:text-[32px]", className)}>{titulo}</h1>
         ) : (
