@@ -47,9 +47,22 @@ function useTextoVence(expiraAt: string | null): string {
   return minutos <= 0 ? "venciendo…" : `vence en ${minutos} min`;
 }
 
-function ItemExpandido({ item, hoy }: { item: ItemCola; hoy: string }) {
+function ItemExpandido({
+  item,
+  hoy,
+  onResuelto,
+}: {
+  item: ItemCola;
+  hoy: string;
+  /** Saca la fila de la cola apenas el servidor confirma, sin esperar el refresh. */
+  onResuelto: (reservaId: string) => void;
+}) {
   const router = useRouter();
-  const [pending, startTransition] = useTransition();
+  const [refrescando, startTransition] = useTransition();
+  // Mientras viaja el pedido los botones quedan apagados: sin esto, un doble
+  // toque mandaba dos confirmaciones.
+  const [enviando, setEnviando] = useState(false);
+  const pending = enviando || refrescando;
   const [dialogoRechazo, setDialogoRechazo] = useState(false);
   const [comprobanteAbierto, setComprobanteAbierto] = useState(false);
   const [motivo, setMotivo] = useState("");
@@ -57,14 +70,22 @@ function ItemExpandido({ item, hoy }: { item: ItemCola; hoy: string }) {
 
   async function confirmar() {
     setError(null);
-    const res = await fetch(`/api/reservas/${item.reservaId}/confirmar`, { method: "POST" });
-    const json = await res.json();
-    if (!res.ok) {
-      toast.error(json.error ?? "Error al confirmar.");
-      return;
+    setEnviando(true);
+    try {
+      const res = await fetch(`/api/reservas/${item.reservaId}/confirmar`, { method: "POST" });
+      const json = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        toast.error(json.error ?? "Error al confirmar.");
+        return;
+      }
+      toast.success("Reserva confirmada");
+      onResuelto(item.reservaId);
+      startTransition(() => router.refresh());
+    } catch {
+      toast.error("No se pudo confirmar. Revisá tu conexión e intentá de nuevo.");
+    } finally {
+      setEnviando(false);
     }
-    toast.success("Reserva confirmada");
-    startTransition(() => router.refresh());
   }
 
   async function rechazar() {
@@ -73,19 +94,27 @@ function ItemExpandido({ item, hoy }: { item: ItemCola; hoy: string }) {
       return;
     }
     setError(null);
-    const res = await fetch(`/api/reservas/${item.reservaId}/rechazar`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ motivo }),
-    });
-    const json = await res.json();
-    if (!res.ok) {
-      toast.error(json.error ?? "Error al rechazar.");
-      return;
+    setEnviando(true);
+    try {
+      const res = await fetch(`/api/reservas/${item.reservaId}/rechazar`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ motivo }),
+      });
+      const json = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        toast.error(json.error ?? "Error al rechazar.");
+        return;
+      }
+      toast.success("Reserva rechazada");
+      setDialogoRechazo(false);
+      onResuelto(item.reservaId);
+      startTransition(() => router.refresh());
+    } catch {
+      toast.error("No se pudo rechazar. Revisá tu conexión e intentá de nuevo.");
+    } finally {
+      setEnviando(false);
     }
-    toast.success("Reserva rechazada");
-    setDialogoRechazo(false);
-    startTransition(() => router.refresh());
   }
 
   return (
@@ -224,7 +253,15 @@ function FilaColapsada({ item, hoy, onAbrir }: { item: ItemCola; hoy: string; on
   );
 }
 
-export function ColaValidacion({ items, hoy }: { items: ItemCola[]; hoy: string }) {
+export function ColaValidacion({ items: itemsServidor, hoy }: { items: ItemCola[]; hoy: string }) {
+  // Las reservas ya confirmadas o rechazadas salen de la cola al instante;
+  // el refresh del servidor llega después y las quita igual.
+  const [resueltos, setResueltos] = useState<ReadonlySet<string>>(() => new Set());
+  const items = useMemo(
+    () => itemsServidor.filter((i) => !resueltos.has(i.reservaId)),
+    [itemsServidor, resueltos]
+  );
+  const marcarResuelto = (reservaId: string) => setResueltos((prev) => new Set(prev).add(reservaId));
   const canchas = useMemo(() => {
     const vistas = new Map<string, string>();
     for (const item of items) vistas.set(item.canchaId, item.canchaNombre);
@@ -298,7 +335,7 @@ export function ColaValidacion({ items, hoy }: { items: ItemCola[]; hoy: string 
         )}
       </div>
 
-      {expandido && <ItemExpandido key={expandido.reservaId} item={expandido} hoy={hoy} />}
+      {expandido && <ItemExpandido key={expandido.reservaId} item={expandido} hoy={hoy} onResuelto={marcarResuelto} />}
 
       {resto.length > 0 && (
         <ul className="flex flex-col gap-3">
