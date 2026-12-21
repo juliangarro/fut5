@@ -3,13 +3,15 @@
 Ver SPEC.md 10.7. Registro breve de decisiones no cubiertas explícitamente por
 SPEC.md, para que el siguiente agente no tenga que re-descubrir el contexto.
 
-## 2026-12-21 — Región de las funciones por entorno
+## 2026-12-21 — Dueño: consultas en paralelo; la región de staging queda como está
 
-**Qué:** `vercel.ts` reemplaza a `vercel.json` (los crons pasaron tal cual) y elige la región de las funciones con `VERCEL_ENV`: los previews (staging) corren en `pdx1` (Oregón), junto a la base de staging (us-west-2); producción sigue en `iad1` (Virginia), junto a la base de producción (us-east-1). Además, las pantallas del dueño hacen en paralelo las consultas que no dependen entre sí (Validaciones, Reservas, Estadísticas) y `staleTimes.dynamic` es 30 s en `next.config.ts`.
+**Qué:** Validaciones, Reservas y Estadísticas hacen en paralelo las consultas que no dependen entre sí (Validaciones pasó de 10 idas y vueltas seguidas a 5), y `staleTimes.dynamic` es 30 s en `next.config.ts` para volver a una pestaña sin esperar.
 
-**Por qué:** QA midió al dueño en staging entre 1 y 3 s por pantalla y 7,3 s la primera carga, con la base respondiendo en menos de 2 ms por consulta (pg_stat_statements). El tiempo se iba en la red: cada consulta cruzaba de Virginia a Oregón (unos 70 ms ida y vuelta), y una pantalla hacía hasta 10 seguidas, más la verificación de sesión.
+**Por qué:** QA midió al dueño en staging entre 1 y 3 s por pantalla y 7,3 s la primera carga, con la base respondiendo en menos de 2 ms por consulta (pg_stat_statements). El tiempo se va en la red: las funciones corren en `iad1` (Virginia) y la base de staging está en us-west-2 (Oregón), unos 70 ms por ida y vuelta. Producción no tiene ese cruce: su base está en us-east-1, junto a `iad1`.
 
-**A vigilar:** si producción cambia de región en Supabase, hay que cambiar `iad1` acá. Si staging se recrea en us-east-1, `pdx1` deja de tener sentido. En el plan Hobby se elige una sola región por despliegue, que es lo que hace este archivo.
+**Descartado:** elegir la región por entorno con `vercel.ts`. Vercel lee `vercel.ts` de forma estática: con `process.env.VERCEL_ENV` adentro de `regions` el despliegue falla ("regions should NOT have fewer than 1 items") o queda en `iad1`, y en `buildCommand` lo rechaza ("Dynamic values found in static properties"). Cambiar la región del proyecto entero movería también producción.
+
+**A vigilar:** para que staging se parezca a producción hay dos caminos, los dos de Julián: un proyecto de Vercel aparte para staging fijado en Oregón, o recrear la base de staging en us-east-1.
 
 ## 2026-12-21 — Transiciones entre pantallas: View Transitions + esqueletos, sin Motion
 
