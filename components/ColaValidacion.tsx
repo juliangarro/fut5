@@ -281,8 +281,8 @@ export function ColaValidacion({ items: itemsServidor, hoy }: { items: ItemCola[
 
   if (items.length === 0) {
     return (
-      <div className="flex flex-col gap-5 px-[22px] pt-[52px]">
-        <h1 className="text-[32px] font-bold">Comprobantes por validar</h1>
+      <div className="flex flex-col gap-5 px-5 pt-[52px] lg:px-0 lg:pt-0">
+        <h1 className="text-2xl font-bold lg:text-[32px]">Comprobantes por validar</h1>
         <EmptyState
           icono={CircleCheckBig}
           titulo="No hay comprobantes pendientes"
@@ -297,10 +297,10 @@ export function ColaValidacion({ items: itemsServidor, hoy }: { items: ItemCola[
   const resto = filtrados.filter((i) => i.reservaId !== expandido?.reservaId);
 
   return (
-    <div className="flex flex-col gap-5 px-[22px] pt-[52px] pb-8">
+    <div className="flex flex-col gap-5 px-5 pt-[52px] pb-8 lg:px-0 lg:pt-0">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div className="flex flex-col gap-1">
-          <h1 className="text-[32px] font-bold">Comprobantes por validar</h1>
+          <h1 className="text-2xl font-bold lg:text-[32px]">Comprobantes por validar</h1>
           <p className="text-[15px] text-muted-foreground">
             Primero el que lleva más tiempo esperando. Confirmá la reserva, o rechazala y el horario se libera.
           </p>
