@@ -1,0 +1,272 @@
+[
+  {
+    "paso": "inicio",
+    "consola": [],
+    "url": "http://127.0.0.1:3100/"
+  },
+  {
+    "paso": "registro",
+    "consola": [],
+    "url": "http://127.0.0.1:3100/register"
+  },
+  {
+    "paso": "registro-sin-terminos",
+    "consola": [],
+    "url": "http://127.0.0.1:3100/register"
+  },
+  {
+    "paso": "recuperar",
+    "consola": [],
+    "url": "http://127.0.0.1:3100/recuperar"
+  },
+  {
+    "paso": "recuperar-enviado",
+    "consola": [],
+    "url": "http://127.0.0.1:3100/recuperar"
+  },
+  {
+    "paso": "terminos",
+    "consola": [],
+    "url": "http://127.0.0.1:3100/legal/terminos"
+  },
+  {
+    "paso": "privacidad",
+    "consola": [],
+    "url": "http://127.0.0.1:3100/legal/privacidad"
+  },
+  {
+    "paso": "404",
+    "consola": [
+      "error: Failed to load resource: the server responded with a status of 404 (Not Found)"
+    ],
+    "url": "http://127.0.0.1:3100/no-existe"
+  },
+  {
+    "paso": "caro-amigos",
+    "consola": [],
+    "url": "http://127.0.0.1:3100/futbolero/amigos"
+  },
+  {
+    "paso": "ana-buscar",
+    "consola": [],
+    "url": "http://127.0.0.1:3100/futbolero/canchas"
+  },
+  {
+    "paso": "ana-buscar-filtros",
+    "consola": [],
+    "url": "http://127.0.0.1:3100/futbolero/canchas"
+  },
+  {
+    "paso": "ana-buscar-sin-resultados",
+    "consola": [],
+    "url": "http://127.0.0.1:3100/futbolero/canchas"
+  },
+  {
+    "paso": "ana-detalle-cancha",
+    "consola": [],
+    "url": "http://127.0.0.1:3100/futbolero/canchas/5ea90000-0000-4000-8000-0000000000c1"
+  },
+  {
+    "paso": "ana-politica-cancelacion",
+    "consola": [],
+    "url": "http://127.0.0.1:3100/futbolero/canchas/5ea90000-0000-4000-8000-0000000000c1"
+  },
+  {
+    "paso": "ana-pago",
+    "consola": [],
+    "error": "locator.click: Test timeout of 600000ms exceeded.\nCall log:\n\u001b[2m  - waiting for getByRole('button', { name: /^2[01]:00/ }).first()\u001b[22m\n\u001b[2m    - locator resolved to <button disabled type=\"button\" aria-pressed=\"false\" class=\"flex min-h-12 min-w-[100px] flex-col items-center justify-center gap-0.5 rounded-slot px-3 py-2 cursor-not-allowed bg-neutral-200 text-neutral-800\">…</button>\u001b[22m\n\u001b[2m  - attempting click action\u001b[22m\n\u001b[2m    2 × waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2",
+    "url": "http://127.0.0.1:3100/futbolero/canchas/5ea90000-0000-4000-8000-0000000000c1"
+  },
+  {
+    "paso": "ana-pago-cerrar",
+    "consola": [],
+    "error": "locator.click: Target page, context or browser has been closed",
+    "url": "http://127.0.0.1:3100/futbolero/canchas/5ea90000-0000-4000-8000-0000000000c1"
+  },
+  {
+    "paso": "ana-comprobante",
+    "consola": [],
+    "error": "locator.click: Target page, context or browser has been closed",
+    "url": "http://127.0.0.1:3100/futbolero/canchas/5ea90000-0000-4000-8000-0000000000c1"
+  },
+  {
+    "paso": "ana-comprobante-cerrar",
+    "consola": [],
+    "error": "locator.click: Target page, context or browser has been closed",
+    "url": "http://127.0.0.1:3100/futbolero/canchas/5ea90000-0000-4000-8000-0000000000c1"
+  },
+  {
+    "paso": "ana-reserva-creada-cobro-grupal",
+    "consola": [],
+    "error": "page.waitForTimeout: Target page, context or browser has been closed",
+    "url": "http://127.0.0.1:3100/futbolero/canchas/5ea90000-0000-4000-8000-0000000000c1"
+  },
+  {
+    "paso": "ana-subir-comprobante",
+    "consola": [],
+    "error": "locator.setInputFiles: Target page, context or browser has been closed",
+    "url": "http://127.0.0.1:3100/futbolero/canchas/5ea90000-0000-4000-8000-0000000000c1"
+  },
+  {
+    "paso": "ana-mis-reservas",
+    "consola": [],
+    "error": "page.goto: Target page, context or browser has been closed",
+    "url": "http://127.0.0.1:3100/futbolero/canchas/5ea90000-0000-4000-8000-0000000000c1"
+  },
+  {
+    "paso": "ana-mis-reservas-pasadas",
+    "consola": [],
+    "error": "locator.click: Target page, context or browser has been closed",
+    "url": "http://127.0.0.1:3100/futbolero/canchas/5ea90000-0000-4000-8000-0000000000c1"
+  },
+  {
+    "paso": "ana-reserva-pasada",
+    "consola": [],
+    "error": "locator.click: Target page, context or browser has been closed",
+    "url": "http://127.0.0.1:3100/futbolero/canchas/5ea90000-0000-4000-8000-0000000000c1"
+  },
+  {
+    "paso": "ana-amigos",
+    "consola": [],
+    "error": "page.goto: Target page, context or browser has been closed",
+    "url": "http://127.0.0.1:3100/futbolero/canchas/5ea90000-0000-4000-8000-0000000000c1"
+  },
+  {
+    "paso": "ana-equipos",
+    "consola": [],
+    "error": "page.goto: Target page, context or browser has been closed",
+    "url": "http://127.0.0.1:3100/futbolero/canchas/5ea90000-0000-4000-8000-0000000000c1"
+  },
+  {
+    "paso": "ana-equipo-detalle",
+    "consola": [],
+    "error": "page.goto: Target page, context or browser has been closed",
+    "url": "http://127.0.0.1:3100/futbolero/canchas/5ea90000-0000-4000-8000-0000000000c1"
+  },
+  {
+    "paso": "ana-jugador-beto",
+    "consola": [],
+    "error": "page.goto: Target page, context or browser has been closed",
+    "url": "http://127.0.0.1:3100/futbolero/canchas/5ea90000-0000-4000-8000-0000000000c1"
+  },
+  {
+    "paso": "ana-avisos",
+    "consola": [],
+    "error": "page.goto: Target page, context or browser has been closed",
+    "url": "http://127.0.0.1:3100/futbolero/canchas/5ea90000-0000-4000-8000-0000000000c1"
+  },
+  {
+    "paso": "ana-perfil",
+    "consola": [],
+    "error": "page.goto: Target page, context or browser has been closed",
+    "url": "http://127.0.0.1:3100/futbolero/canchas/5ea90000-0000-4000-8000-0000000000c1"
+  },
+  {
+    "paso": "dueno-panel",
+    "consola": [],
+    "error": "browserContext.clearCookies: Target page, context or browser has been closed",
+    "url": "http://127.0.0.1:3100/futbolero/canchas/5ea90000-0000-4000-8000-0000000000c1"
+  },
+  {
+    "paso": "dueno-validaciones",
+    "consola": [],
+    "error": "page.goto: Target page, context or browser has been closed",
+    "url": "http://127.0.0.1:3100/futbolero/canchas/5ea90000-0000-4000-8000-0000000000c1"
+  },
+  {
+    "paso": "dueno-aprobar",
+    "consola": [],
+    "error": "locator.click: Target page, context or browser has been closed",
+    "url": "http://127.0.0.1:3100/futbolero/canchas/5ea90000-0000-4000-8000-0000000000c1"
+  },
+  {
+    "paso": "dueno-reservas",
+    "consola": [],
+    "error": "page.goto: Target page, context or browser has been closed",
+    "url": "http://127.0.0.1:3100/futbolero/canchas/5ea90000-0000-4000-8000-0000000000c1"
+  },
+  {
+    "paso": "dueno-reservas-pasadas",
+    "consola": [],
+    "error": "page.goto: Target page, context or browser has been closed",
+    "url": "http://127.0.0.1:3100/futbolero/canchas/5ea90000-0000-4000-8000-0000000000c1"
+  },
+  {
+    "paso": "dueno-reserva-manual",
+    "consola": [],
+    "error": "page.goto: Target page, context or browser has been closed",
+    "url": "http://127.0.0.1:3100/futbolero/canchas/5ea90000-0000-4000-8000-0000000000c1"
+  },
+  {
+    "paso": "dueno-horarios",
+    "consola": [],
+    "error": "page.goto: Target page, context or browser has been closed",
+    "url": "http://127.0.0.1:3100/futbolero/canchas/5ea90000-0000-4000-8000-0000000000c1"
+  },
+  {
+    "paso": "dueno-horario-suelto",
+    "consola": [],
+    "error": "locator.click: Target page, context or browser has been closed",
+    "url": "http://127.0.0.1:3100/futbolero/canchas/5ea90000-0000-4000-8000-0000000000c1"
+  },
+  {
+    "paso": "dueno-canchas",
+    "consola": [],
+    "error": "page.goto: Target page, context or browser has been closed",
+    "url": "http://127.0.0.1:3100/futbolero/canchas/5ea90000-0000-4000-8000-0000000000c1"
+  },
+  {
+    "paso": "dueno-cancha-info",
+    "consola": [],
+    "error": "page.goto: Target page, context or browser has been closed",
+    "url": "http://127.0.0.1:3100/futbolero/canchas/5ea90000-0000-4000-8000-0000000000c1"
+  },
+  {
+    "paso": "dueno-nueva-cancha",
+    "consola": [],
+    "error": "page.goto: Target page, context or browser has been closed",
+    "url": "http://127.0.0.1:3100/futbolero/canchas/5ea90000-0000-4000-8000-0000000000c1"
+  },
+  {
+    "paso": "dueno-insights",
+    "consola": [],
+    "error": "page.goto: Target page, context or browser has been closed",
+    "url": "http://127.0.0.1:3100/futbolero/canchas/5ea90000-0000-4000-8000-0000000000c1"
+  },
+  {
+    "paso": "dueno-clientes",
+    "consola": [],
+    "error": "page.goto: Target page, context or browser has been closed",
+    "url": "http://127.0.0.1:3100/futbolero/canchas/5ea90000-0000-4000-8000-0000000000c1"
+  },
+  {
+    "paso": "dueno-cliente-ana",
+    "consola": [],
+    "error": "page.goto: Target page, context or browser has been closed",
+    "url": "http://127.0.0.1:3100/futbolero/canchas/5ea90000-0000-4000-8000-0000000000c1"
+  },
+  {
+    "paso": "dueno-resenas",
+    "consola": [],
+    "error": "page.goto: Target page, context or browser has been closed",
+    "url": "http://127.0.0.1:3100/futbolero/canchas/5ea90000-0000-4000-8000-0000000000c1"
+  },
+  {
+    "paso": "dueno-perfil",
+    "consola": [],
+    "error": "page.goto: Target page, context or browser has been closed",
+    "url": "http://127.0.0.1:3100/futbolero/canchas/5ea90000-0000-4000-8000-0000000000c1"
+  },
+  {
+    "paso": "dueno-avisos",
+    "consola": [],
+    "error": "page.goto: Target page, context or browser has been closed",
+    "url": "http://127.0.0.1:3100/futbolero/canchas/5ea90000-0000-4000-8000-0000000000c1"
+  },
+  {
+    "paso": "dueno-mas",
+    "consola": [],
+    "error": "page.goto: Target page, context or browser has been closed",
+    "url": "http://127.0.0.1:3100/futbolero/canchas/5ea90000-0000-4000-8000-0000000000c1"
+  }
+]
