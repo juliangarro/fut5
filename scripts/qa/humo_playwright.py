@@ -7,10 +7,15 @@ Se corre a través del ayudante del skill, que levanta y apaga la app:
       --server "npx next start -p 3001" --port 3001 --timeout 60 \
       -- python3 scripts/qa/humo_playwright.py http://localhost:3001 qa-output/playwright
 
+Contra staging, la app ya está corriendo y no hace falta with_server.py:
+
+    QA_VERCEL_SHARE=... QA_TOKEN_ANA=... QA_TOKEN_DUENO=... \
+      python3 scripts/qa/humo_playwright.py https://<preview>.vercel.app qa-output/playwright
+
 Recorre las mismas rutas que scripts/qa/humo.sh en 390x844 y 1440x900, con
-sesiones abiertas por scripts/qa/sesion-local.mjs (sin contraseñas), y
-anota respuestas 5xx, errores de la página y de consola, desborde horizontal
-y redirecciones a /login. Solo contra la app y el Supabase LOCALES.
+sesiones abiertas por scripts/qa/sesion.mjs (sin contraseñas), y anota
+respuestas 5xx, errores de la página y de consola, desborde horizontal y
+redirecciones a /login. Nunca contra producción.
 """
 import json
 import os
@@ -42,6 +47,8 @@ RUTAS = {
 # Rutas que a propósito responden 404 (la página igual muestra su mensaje).
 RUTAS_404 = {"/ruta-que-no-existe", "/pago/token-invalido", "/futbolero/unirse/token-invalido"}
 CUENTAS = {"jugadora": "ana@staging.test", "dueno": "dueno@staging.test"}
+TOKENS = {"jugadora": os.environ.get("QA_TOKEN_ANA", ""), "dueno": os.environ.get("QA_TOKEN_DUENO", "")}
+SHARE = os.environ.get("QA_VERCEL_SHARE", "")
 TAMANOS = {"telefono": (390, 844), "escritorio": (1440, 900)}
 
 hallazgos = []
@@ -56,8 +63,14 @@ def anotar(rol, tam, ruta, que):
 def estado_de(rol):
     if rol not in CUENTAS:
         return None
+    reusar = os.environ.get(f"QA_ESTADO_{rol.upper()}", "")
+    if reusar and Path(reusar).exists():
+        return reusar
     archivo = OUT / f"estado-{rol}.json"
-    subprocess.run(["node", "scripts/qa/sesion-local.mjs", CUENTAS[rol], str(archivo), APP], check=True)
+    cmd = ["node", "scripts/qa/sesion.mjs", CUENTAS[rol], str(archivo), APP]
+    if TOKENS[rol]:
+        cmd.append(TOKENS[rol])
+    subprocess.run(cmd, check=True)
     return str(archivo)
 
 
@@ -69,6 +82,8 @@ with sync_playwright() as p:
             ctx = browser.new_context(viewport={"width": ancho, "height": alto}, storage_state=estado,
                                       locale="es-CR", timezone_id="America/Costa_Rica")
             page = ctx.new_page()
+            if SHARE:
+                page.goto(SHARE)
             errores = []
             page.on("pageerror", lambda e: errores.append(f"página: {e}"))
             page.on("console", lambda m: errores.append(f"consola: {m.text}") if m.type == "error" else None)
@@ -90,7 +105,7 @@ with sync_playwright() as p:
                 for e in errores[:3]:
                     anotar(rol, tam, ruta, e[:300])
             ctx.close()
-        if estado:
+        if estado and not os.environ.get(f"QA_ESTADO_{rol.upper()}"):
             Path(estado).unlink(missing_ok=True)
     browser.close()
 

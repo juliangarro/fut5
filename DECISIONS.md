@@ -5,7 +5,7 @@ SPEC.md, para que el siguiente agente no tenga que re-descubrir el contexto.
 
 ## 2026-12-21 — QA exploratoria con agent-browser y webapp-testing
 
-**Qué:** el repo trae dos herramientas de pruebas como usuario final: agent-browser (CLI de Vercel Labs, dependencia de desarrollo fijada, con su método `dogfood`) y el skill webapp-testing de Anthropic (Playwright en Python). El skill propio `qa-exploratoria` dice cómo usarlas en Dale Cancha, y `scripts/qa/` tiene un humo automático (todas las rutas, 3 roles, teléfono y escritorio) que también corre en CI contra el Supabase local. Las cuentas de prueba entran con un acceso de un solo uso (`scripts/qa/sesion-local.mjs`), sin contraseñas.
+**Qué:** el repo trae dos herramientas de pruebas como usuario final: agent-browser (CLI de Vercel Labs, dependencia de desarrollo fijada, con su método `dogfood`) y el skill webapp-testing de Anthropic (Playwright en Python). El skill propio `qa-exploratoria` dice cómo usarlas en Dale Cancha, y `scripts/qa/` tiene un humo automático (todas las rutas, 3 roles, teléfono y escritorio) que también corre en CI contra el Supabase local. Las cuentas de prueba entran con un acceso de un solo uso (`scripts/qa/sesion.mjs`), sin contraseñas.
 
 **Por qué:** Julián pidió (20 dic) no volver a pedirle una revisión sin haber probado el sitio completo, y delegar esa revisión en herramientas usadas por la comunidad.
 

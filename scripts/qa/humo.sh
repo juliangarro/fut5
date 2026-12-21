@@ -5,11 +5,13 @@
 # página, errores de consola, desborde horizontal y redirecciones a /login.
 #
 # No reemplaza el recorrido exploratorio (skill qa-exploratoria): encuentra
-# solo lo que se ve sin criterio. Corre contra la app LOCAL con el seed de
-# staging (scripts/staging/seed.sql) ya cargado.
+# solo lo que se ve sin criterio.
 #
 # Uso: bash scripts/qa/humo.sh [url-de-la-app] [carpeta-de-salida]
-# Necesita las variables del Supabase local (ver scripts/qa/sesion-local.mjs).
+# - Local: app y Supabase locales con el seed de staging cargado.
+# - Staging: la URL del preview, más QA_VERCEL_SHARE (enlace temporal de
+#   Vercel para pasar la protección), QA_TOKEN_ANA y QA_TOKEN_DUENO (hashes de
+#   scripts/qa/acceso-un-uso.sql). Ver scripts/qa/sesion.mjs.
 set -u
 cd "$(dirname "$0")/../.."
 export PATH="$PWD/node_modules/.bin:$PATH"
@@ -50,6 +52,9 @@ recorrer() { # $1 rol, $2 archivo de estado o "", rutas...
     local flags=(--session "$sesion")
     [ -n "$estado" ] && flags+=(--state "$estado")
     agent-browser "${flags[@]}" open "about:blank" >/dev/null
+    if [ -n "${QA_VERCEL_SHARE:-}" ]; then
+      agent-browser --session "$sesion" open "$QA_VERCEL_SHARE" >/dev/null 2>&1
+    fi
     agent-browser --session "$sesion" set viewport "$ancho" "$alto" >/dev/null
     for ruta in "${rutas[@]}"; do
       local archivo
@@ -93,14 +98,17 @@ recorrer() { # $1 rol, $2 archivo de estado o "", rutas...
   echo
 } > "$REPORTE"
 
-node scripts/qa/sesion-local.mjs ana@staging.test "$OUT/estado-ana.json" "$APP" || exit 1
-node scripts/qa/sesion-local.mjs dueno@staging.test "$OUT/estado-dueno.json" "$APP" || exit 1
+node scripts/qa/sesion.mjs ana@staging.test "$OUT/estado-ana.json" "$APP" ${QA_TOKEN_ANA:-} || exit 1
+node scripts/qa/sesion.mjs dueno@staging.test "$OUT/estado-dueno.json" "$APP" ${QA_TOKEN_DUENO:-} || exit 1
 
 recorrer visitante "" "${VISITANTE[@]}"
 recorrer jugadora "$OUT/estado-ana.json" "${JUGADORA[@]}"
 recorrer dueno "$OUT/estado-dueno.json" "${DUENO[@]}"
 
-rm -f "$OUT"/estado-*.json "$OUT/ultimo-error.txt"
+# QA_CONSERVAR_ESTADO=1 deja las sesiones para que webapp-testing las reuse
+# (en staging cada acceso sirve una sola vez).
+[ "${QA_CONSERVAR_ESTADO:-}" = 1 ] || rm -f "$OUT"/estado-*.json
+rm -f "$OUT/ultimo-error.txt"
 TOTAL=$(( (${#VISITANTE[@]} + ${#JUGADORA[@]} + ${#DUENO[@]}) * 2 ))
 [ "$HALLAZGOS" -eq 0 ] && echo "Sin hallazgos." >> "$REPORTE"
 printf '\n%s pantallas recorridas, %s hallazgos. Capturas en %s/capturas.\n' "$TOTAL" "$HALLAZGOS" "$OUT" >> "$REPORTE"

@@ -31,7 +31,7 @@ Regla del humano (20 dic): **nunca se le pide una revisión sin antes haber prob
 
 Cuentas del seed: `dueno@staging.test` (dueño, 2 canchas), `ana@staging.test` (jugadora con equipo y amigos), `beto@staging.test`, `caro@staging.test`.
 
-- **Local:** sin contraseñas. `node scripts/qa/sesion-local.mjs ana@staging.test /tmp/ana.json` canjea un acceso de un solo uso y guarda el estado; después `agent-browser --session ana --state /tmp/ana.json open http://localhost:3000/futbolero`.
+- **Local:** sin contraseñas. `node scripts/qa/sesion.mjs ana@staging.test /tmp/ana.json` canjea un acceso de un solo uso y guarda el estado; después `agent-browser --session ana --state /tmp/ana.json open http://localhost:3000/futbolero`.
 - **Staging:** el agente no escribe contraseñas. Si el humano no dejó una sesión abierta (por ejemplo, un archivo de estado guardado con `agent-browser state save`), probá sin sesión lo que se pueda y reportá el resto como "no probado funcionalmente", con el motivo.
 
 ## El recorrido

@@ -1,10 +1,13 @@
-# Humo de QA como usuario final: levanta la base LOCAL de Supabase (nunca
-# producción ni staging) con el seed de staging, construye la app y la
-# recorre con agent-browser (scripts/qa/humo.sh) y con webapp-testing
-# (scripts/qa/humo_playwright.py): visitante, jugadora y dueño, en teléfono
-# y escritorio. Los hallazgos salen como avisos del job y en el artefacto
-# "qa-humo" (reportes y capturas). No falla por un hallazgo, solo si las
-# herramientas no corren.
+# Humo de QA como usuario final con agent-browser (scripts/qa/humo.sh) y
+# webapp-testing (scripts/qa/humo_playwright.py): visitante, jugadora y
+# dueño, en teléfono y escritorio. Nunca contra producción.
+# - local (push y a mano): Supabase LOCAL con el seed de staging y la app
+#   construida acá.
+# - staging (a mano): el preview de Vercel contra fut5-staging. Pide el
+#   enlace temporal de Vercel y los hashes de scripts/qa/acceso-un-uso.sql
+#   (de un solo uso, vencen en 1 hora).
+# Los hallazgos salen como avisos del job y en el artefacto "qa-humo-*". No
+# falla por un hallazgo, solo si las herramientas no corren.
 name: QA exploratoria (humo)
 
 on:
@@ -14,12 +17,34 @@ on:
       - ".claude/skills/qa-exploratoria/**"
       - ".github/workflows/qa-exploratoria.yml"
   workflow_dispatch:
+    inputs:
+      objetivo:
+        description: "local o staging"
+        type: choice
+        options: [local, staging]
+        default: local
+      url:
+        description: "staging: URL del preview (https://...vercel.app)"
+        required: false
+      vercel_share:
+        description: "staging: enlace temporal de Vercel (_vercel_share)"
+        required: false
+      anon_key:
+        description: "staging: anon key pública de fut5-staging"
+        required: false
+      token_ana:
+        description: "staging: hash de acceso de ana@staging.test"
+        required: false
+      token_dueno:
+        description: "staging: hash de acceso de dueno@staging.test"
+        required: false
 
 permissions:
   contents: read
 
 jobs:
   humo:
+    if: github.event_name == 'push' || inputs.objetivo == 'local'
     runs-on: ubuntu-latest
     timeout-minutes: 40
     steps:
@@ -65,6 +90,58 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: qa-humo
+          name: qa-humo-local
           path: qa-output/
           retention-days: 14
+
+  staging:
+    if: github.event_name == 'workflow_dispatch' && inputs.objetivo == 'staging'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      NEXT_PUBLIC_SUPABASE_URL: https://acbcakqdlsguhktzbqin.supabase.co
+      NEXT_PUBLIC_SUPABASE_ANON_KEY: ${{ inputs.anon_key }}
+      QA_URL: ${{ inputs.url }}
+      QA_VERCEL_SHARE: ${{ inputs.vercel_share }}
+      QA_TOKEN_ANA: ${{ inputs.token_ana }}
+      QA_TOKEN_DUENO: ${{ inputs.token_dueno }}
+    steps:
+      - name: Ocultar el enlace y los accesos en los registros
+        run: |
+          echo "::add-mask::$QA_VERCEL_SHARE"
+          echo "::add-mask::$QA_TOKEN_ANA"
+          echo "::add-mask::$QA_TOKEN_DUENO"
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: agent-browser (Chrome for Testing)
+        run: npx agent-browser install --with-deps
+      - name: Humo con agent-browser
+        run: |
+          # Cada acceso sirve una vez: agent-browser los canjea y
+          # webapp-testing reusa los archivos de estado que deja este paso.
+          QA_CONSERVAR_ESTADO=1 bash scripts/qa/humo.sh "$QA_URL" qa-output/agent-browser
+      - name: webapp-testing (Playwright para Python)
+        run: |
+          python3 -m pip install --quiet playwright
+          python3 -m playwright install --with-deps chromium
+      - name: Humo con webapp-testing
+        env:
+          QA_ESTADO_JUGADORA: qa-output/agent-browser/estado-ana.json
+          QA_ESTADO_DUENO: qa-output/agent-browser/estado-dueno.json
+        run: python3 scripts/qa/humo_playwright.py "$QA_URL" qa-output/playwright
+      - name: Resumen
+        if: always()
+        run: cat qa-output/*/reporte.md >> "$GITHUB_STEP_SUMMARY" 2>/dev/null || true
+      - name: Borrar archivos de sesión
+        if: always()
+        run: rm -f qa-output/*/estado-*.json qa-output/agent-browser/estado-*.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: qa-humo-staging
+          path: qa-output/
+          retention-days: 7
