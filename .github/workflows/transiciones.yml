@@ -1,7 +1,10 @@
 # Medición de transiciones entre pantallas (npm run test:transiciones) y
 # comparación con las capturas base (sin regenerarlas). Levanta la base
-# LOCAL de Supabase, nunca producción. No sube nada a la rama: los videos,
-# la tabla de tiempos y las diferencias visuales quedan como artefactos.
+# LOCAL de Supabase, nunca producción. No toca la rama que se mide: los
+# videos (mp4 y gif), la tabla de tiempos y las diferencias visuales van a
+# la rama aparte `evidencia/transiciones`, en una carpeta por rama medida,
+# para poder verlos en GitHub y enlazarlos desde el PR. Esa rama se puede
+# borrar cuando ya no haga falta.
 name: Transiciones
 
 on:
@@ -13,7 +16,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   transiciones:
@@ -37,8 +40,28 @@ jobs:
       - name: Resultado de la comparación visual
         if: always()
         run: echo "Comparación visual con las capturas base → ${{ steps.visual.outcome }}" >> "$GITHUB_STEP_SUMMARY"
-      - uses: actions/upload-artifact@v4
+      - name: Publicar videos y tiempos en evidencia/transiciones
         if: always()
-        with:
-          name: transiciones
-          path: test-results/
+        run: |
+          set -e
+          command -v ffmpeg >/dev/null || { sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg; }
+          destino="$RUNNER_TEMP/evidencia"
+          carpeta="${GITHUB_REF_NAME//\//-}"
+          git fetch origin evidencia/transiciones:evidencia/transiciones 2>/dev/null \
+            && git worktree add "$destino" evidencia/transiciones \
+            || { git worktree add --detach "$destino" && git -C "$destino" checkout --orphan evidencia/transiciones && git -C "$destino" rm -rfq .; }
+          rm -rf "$destino/$carpeta" && mkdir -p "$destino/$carpeta"
+          cp test-results/transiciones/medidas.json "$destino/$carpeta/" 2>/dev/null || true
+          for video in test-results/transiciones/*/video.webm; do
+            [ -f "$video" ] || continue
+            case "$video" in *futbolero*) nombre=jugador ;; *) nombre=dueno ;; esac
+            ffmpeg -loglevel error -y -i "$video" -c:v libx264 -pix_fmt yuv420p -movflags +faststart "$destino/$carpeta/$nombre.mp4"
+            ffmpeg -loglevel error -y -i "$video" -vf "fps=12,scale=280:-1:flags=lanczos,split[a][b];[a]palettegen[p];[b][p]paletteuse" "$destino/$carpeta/$nombre.gif"
+          done
+          find test-results -name '*-diff.png' -exec cp {} "$destino/$carpeta/" \; || true
+          cd "$destino"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git diff --cached --quiet || git commit -qm "evidencia: $carpeta ($GITHUB_SHA)"
+          git push origin evidencia/transiciones || { git pull -q --rebase origin evidencia/transiciones && git push origin evidencia/transiciones; }
