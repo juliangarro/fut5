@@ -101,8 +101,8 @@ export default async function AdminDashboard() {
           label="Reservas hoy"
           value={String(datos.reservasHoy)}
           delta={datos.reservasHoyDeltaAyer ?? undefined}
-          caption="vs. ayer"
-          unidadDelta="pts"
+          caption="que ayer"
+          unidadDelta="cantidad"
         />
         <StatCard label="Ingresos hoy" value={formatearColones(datos.ingresosHoy)} detalle="confirmados" />
         <StatCard label="Ocupación (7 días)" value={`${datos.ocupacionSemana.toFixed(0)}%`} />
