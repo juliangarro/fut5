@@ -1,0 +1,44 @@
+# Medición de transiciones entre pantallas (npm run test:transiciones) y
+# comparación con las capturas base (sin regenerarlas). Levanta la base
+# LOCAL de Supabase, nunca producción. No sube nada a la rama: los videos,
+# la tabla de tiempos y las diferencias visuales quedan como artefactos.
+name: Transiciones
+
+on:
+  push:
+    paths:
+      - "e2e-transiciones/**"
+      - "playwright.transiciones.config.ts"
+      - ".github/workflows/transiciones.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  transiciones:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx --yes supabase@2 start || (npx --yes supabase@2 stop --no-backup && sleep 5 && npx --yes supabase@2 start)
+      - run: npx playwright install --with-deps chromium
+      - name: Comparar con las capturas base (sin actualizar)
+        id: visual
+        continue-on-error: true
+        run: npm run test:visual
+      - name: Medir transiciones
+        run: npm run test:transiciones
+      - name: Resultado de la comparación visual
+        if: always()
+        run: echo "Comparación visual con las capturas base → ${{ steps.visual.outcome }}" >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: transiciones
+          path: test-results/

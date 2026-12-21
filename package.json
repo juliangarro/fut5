@@ -11,7 +11,8 @@
     "test:run": "vitest run",
     "test:db": "supabase test db",
     "test:e2e": "playwright test",
-    "test:visual": "playwright test -c playwright.visual.config.ts"
+    "test:visual": "playwright test -c playwright.visual.config.ts",
+    "test:transiciones": "playwright test -c playwright.transiciones.config.ts"
   },
   "dependencies": {
     "@base-ui/react": "^1.8.0",
