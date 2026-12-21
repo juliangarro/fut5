@@ -1,5 +1,5 @@
 import type { LucideIcon } from "lucide-react";
-import Link from "next/link";
+import Link from "@/components/shared/Enlace";
 import { Button } from "@/components/ui/button";
 
 export function EmptyState({

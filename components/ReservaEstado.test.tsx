@@ -25,6 +25,8 @@ vi.mock("@/lib/supabase/client", () => ({
 
 vi.mock("next/navigation", () => ({
   useRouter: () => ({ refresh: mockRefresh, push: vi.fn(), back: vi.fn(), replace: vi.fn() }),
+  // Los enlaces (components/shared/Enlace.tsx) leen la ruta para elegir la transición.
+  usePathname: () => "/futbolero/reservas/r1",
 }));
 
 vi.mock("sonner", () => ({

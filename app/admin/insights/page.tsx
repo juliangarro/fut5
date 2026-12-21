@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/shared/Enlace";
 import { Download, Lock } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 import { calcularInsights, PERIODOS, type PeriodoKey } from "@/lib/insights";

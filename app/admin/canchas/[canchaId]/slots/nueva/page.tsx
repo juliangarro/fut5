@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/shared/Enlace";
 import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { hoyCR, sumarDiasCR, yaEmpezoCR } from "@/lib/fecha";
