@@ -181,7 +181,7 @@ export function ReservaEstado({
             <Icono className="size-[26px] text-background" aria-hidden="true" />
           </div>
           <div className="flex flex-col gap-1">
-            <p className={cn("text-[22px] font-bold", tono.cabeceraTexto)}>{ETIQUETA_ESTADO_RESERVA[reserva.estado]}</p>
+            <h1 className={cn("text-[22px] font-bold", tono.cabeceraTexto)}>{ETIQUETA_ESTADO_RESERVA[reserva.estado]}</h1>
             <p className={cn("text-[15px]", tono.cabeceraTexto)}>{queSigue(reserva, yaEmpezoCR(slot.fecha, slot.hora_fin))}</p>
           </div>
         </div>

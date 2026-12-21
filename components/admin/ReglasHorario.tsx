@@ -8,6 +8,7 @@ import { DIAS_SEMANA, describirDias } from "@/lib/admin/reglasHorario";
 import { formatearColones, formatearRangoHoras } from "@/lib/formato";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { SelectNativo } from "@/components/ui/select-nativo";
 import { Button } from "@/components/ui/button";
 import { Aviso } from "@/components/shared/Aviso";
 import { BotonConConfirmacion } from "@/components/shared/BotonConConfirmacion";
@@ -96,11 +97,11 @@ export function ReglasHorario({ canchaId, reglas }: { canchaId: string; reglas: 
           </div>
           <div className="flex flex-col gap-1.5">
             <Label htmlFor="regla_duracion">Cada horario dura</Label>
-            <select id="regla_duracion" name="duracion" defaultValue="60" className="h-11 rounded-fila border border-border bg-background px-3 text-base">
+            <SelectNativo id="regla_duracion" name="duracion" defaultValue="60">
               <option value="60">60 min</option>
               <option value="90">90 min</option>
               <option value="120">120 min</option>
-            </select>
+            </SelectNativo>
           </div>
           <div className="flex flex-col gap-1.5">
             <Label htmlFor="regla_precio">Precio (₡)</Label>

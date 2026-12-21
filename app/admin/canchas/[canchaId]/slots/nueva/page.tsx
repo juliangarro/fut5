@@ -65,10 +65,13 @@ export default async function NuevoSlotPage({
       <div className="flex flex-col gap-5">
       <div className="flex flex-col gap-3">
         <div className="flex items-center justify-between gap-3">
-          <div className="flex items-center gap-3">
+          <div className="flex min-w-0 items-center gap-3">
             {/* Vuelve a donde estaba (Panel, Mis canchas, Horarios o Más); entrando directo, a Mis canchas. */}
             <BotonVolverAtras href="/admin/canchas" aria-label="Volver" />
-            <h1 className="text-[24px] font-bold">Horarios — {cancha.nombre}</h1>
+            {/* El nombre ya está en el selector de abajo; en el título no cabía al lado del botón en un teléfono de 360–390 px. */}
+            <h1 className="text-[24px] font-bold">
+              Horarios<span className="sr-only"> — {cancha.nombre}</span>
+            </h1>
           </div>
           <Button variant="outline" size="sm" nativeButton={false} render={<Link href={`/admin/canchas/${canchaId}/info`} />}>
             Info de la cancha

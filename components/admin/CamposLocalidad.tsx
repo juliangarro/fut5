@@ -1,6 +1,7 @@
 import { PROVINCIAS } from "@/lib/localidad";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { SelectNativo } from "@/components/ui/select-nativo";
 
 /** Provincia + cantón de la cancha (odd/tasks/fase-1-2.md S4). Lo usan para filtrar los jugadores. */
 export function CamposLocalidad({ provincia, canton }: { provincia?: string | null; canton?: string | null }) {
@@ -8,11 +9,10 @@ export function CamposLocalidad({ provincia, canton }: { provincia?: string | nu
     <div className="grid grid-cols-2 gap-3">
       <div className="flex flex-col gap-1.5">
         <Label htmlFor="provincia">Provincia</Label>
-        <select
+        <SelectNativo
           id="provincia"
           name="provincia"
           defaultValue={provincia ?? ""}
-          className="h-11 rounded-fila border border-border bg-background px-3 text-base"
         >
           <option value="">Elegí…</option>
           {PROVINCIAS.map((p) => (
@@ -20,7 +20,7 @@ export function CamposLocalidad({ provincia, canton }: { provincia?: string | nu
               {p}
             </option>
           ))}
-        </select>
+        </SelectNativo>
       </div>
       <div className="flex flex-col gap-1.5">
         <Label htmlFor="canton">Cantón</Label>

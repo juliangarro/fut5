@@ -5,11 +5,10 @@ import { actualizarPerfil } from "@/app/futbolero/perfil/actions";
 import { POSICIONES, type DatosPerfil } from "@/lib/perfil";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { SelectNativo } from "@/components/ui/select-nativo";
 import { Button } from "@/components/ui/button";
 import { Aviso } from "@/components/shared/Aviso";
 import { enviarSinReiniciar } from "@/lib/forms/enviarSinReiniciar";
-
-const CLASE_SELECT = "h-11 rounded-fila border border-border bg-background px-3 text-base";
 
 export function PerfilForm({ inicial }: { inicial: DatosPerfil }) {
   const [state, formAction, pending] = useActionState(actualizarPerfil, undefined);
@@ -26,21 +25,21 @@ export function PerfilForm({ inicial }: { inicial: DatosPerfil }) {
       </div>
       <div className="flex flex-col gap-1.5">
         <Label htmlFor="posicion">Posición en la que jugás</Label>
-        <select id="posicion" name="posicion" defaultValue={inicial.posicion ?? ""} className={CLASE_SELECT}>
+        <SelectNativo id="posicion" name="posicion" defaultValue={inicial.posicion ?? ""}>
           <option value="">Sin definir</option>
           {POSICIONES.map((p) => (
             <option key={p.valor} value={p.valor}>
               {p.etiqueta}
             </option>
           ))}
-        </select>
+        </SelectNativo>
       </div>
       <div className="flex flex-col gap-1.5">
         <Label htmlFor="visibilidad_perfil">¿Quién ve tu perfil?</Label>
-        <select id="visibilidad_perfil" name="visibilidad_perfil" defaultValue={inicial.visibilidad_perfil} className={CLASE_SELECT}>
+        <SelectNativo id="visibilidad_perfil" name="visibilidad_perfil" defaultValue={inicial.visibilidad_perfil}>
           <option value="amigos">Solo mis amigos</option>
           <option value="publico">Cualquier jugador</option>
-        </select>
+        </SelectNativo>
       </div>
 
       <label className="flex items-center gap-3 text-[15px]">

@@ -4,14 +4,13 @@ import { useActionState, useMemo, useState } from "react";
 import { crearReservaManual } from "./actions";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { SelectNativo } from "@/components/ui/select-nativo";
 import { Button } from "@/components/ui/button";
 import { Aviso } from "@/components/shared/Aviso";
 import { formatearColones, formatearDiaCorto, formatearRangoHoras } from "@/lib/formato";
 import { enviarSinReiniciar } from "@/lib/forms/enviarSinReiniciar";
 
 type SlotLibre = { id: string; cancha_id: string; fecha: string; hora_inicio: string; hora_fin: string; precio: number };
-
-const CLASE_SELECT = "h-11 rounded-fila border border-border bg-background px-3 text-base";
 
 export function FormReservaManual({
   canchas,
@@ -33,33 +32,32 @@ export function FormReservaManual({
       {canchas.length > 1 && (
         <div className="flex flex-col gap-1.5">
           <Label htmlFor="cancha">Cancha</Label>
-          <select
+          <SelectNativo
             id="cancha"
             value={canchaId}
             onChange={(e) => {
               setCanchaId(e.target.value);
               setSlotId("");
             }}
-            className={CLASE_SELECT}
           >
             {canchas.map((c) => (
               <option key={c.id} value={c.id}>
                 {c.nombre}
               </option>
             ))}
-          </select>
+          </SelectNativo>
         </div>
       )}
       <div className="flex flex-col gap-1.5">
         <Label htmlFor="slot_id">Horario libre</Label>
-        <select id="slot_id" name="slot_id" required value={slotId} onChange={(e) => setSlotId(e.target.value)} className={CLASE_SELECT}>
+        <SelectNativo id="slot_id" name="slot_id" required value={slotId} onChange={(e) => setSlotId(e.target.value)}>
           <option value="">{delaCancha.length ? "Elegí un horario…" : "No hay horarios libres en los próximos 30 días"}</option>
           {delaCancha.map((s) => (
             <option key={s.id} value={s.id}>
               {formatearDiaCorto(s.fecha, hoyISO)} · {formatearRangoHoras(s.hora_inicio, s.hora_fin)} · {formatearColones(s.precio)}
             </option>
           ))}
-        </select>
+        </SelectNativo>
       </div>
       <div className="flex flex-col gap-1.5">
         <Label htmlFor="cliente_nombre">Nombre del cliente</Label>

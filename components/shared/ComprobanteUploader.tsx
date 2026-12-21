@@ -170,7 +170,7 @@ export function ComprobanteUploader({
         <Aviso tono="error">{error}</Aviso>
       ) : (
         <Aviso tono="exito">
-          Si se corta la señal lo reintentamos solo. No pierdas la imagen: queda guardada acá.
+          Si se corta la señal, lo reintentamos solo y la imagen no se pierde.
         </Aviso>
       )}
 
