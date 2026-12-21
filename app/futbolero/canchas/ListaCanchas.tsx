@@ -66,6 +66,8 @@ export function ListaCanchas({
   return (
     <div className="flex flex-col gap-4">
       <div className="flex flex-col gap-3.5 rounded-b-header bg-card px-5 pt-[52px] pb-4 md:rounded-none md:bg-transparent md:pt-6 md:pb-0">
+        {/* La pantalla no tenía título: un lector de pantalla no sabía dónde estaba. */}
+        <h1 className="sr-only">Buscar canchas</h1>
         <div className="flex items-center justify-between md:hidden">
           <span className="text-[19px] font-bold">Dale Cancha</span>
           <Avatar nombre={nombre} />

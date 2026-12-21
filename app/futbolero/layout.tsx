@@ -4,13 +4,7 @@ import { BarraInferior } from "@/components/BarraInferior";
 import { TransicionPantalla } from "@/components/shared/TransicionPantalla";
 import { usuarioActual } from "@/lib/supabase/usuario";
 import { VigiaSesion } from "@/components/shared/VigiaSesion";
-
-const LINKS = [
-  { href: "/futbolero/canchas", label: "Buscar" },
-  { href: "/futbolero/reservas", label: "Mis reservas" },
-  { href: "/futbolero/avisos", label: "Avisos" },
-  { href: "/futbolero/perfil", label: "Perfil" },
-];
+import { ALIAS_FUTBOLERO } from "@/lib/navegacion";
 
 
 export default async function FutboleroLayout({ children }: { children: React.ReactNode }) {
@@ -41,7 +35,11 @@ export default async function FutboleroLayout({ children }: { children: React.Re
     <div className="min-h-dvh bg-background">
       <VigiaSesion />
       <div className="hidden md:block">
-        <NavBar links={LINKS} nombre={nombre} />
+        <NavBar
+          links={itemsBarra.map(({ href, label, contador }) => ({ href, label, contador }))}
+          nombre={nombre}
+          alias={ALIAS_FUTBOLERO}
+        />
       </div>
       <main className="pb-[calc(84px+env(safe-area-inset-bottom))] md:mx-auto md:max-w-5xl md:pb-8">
         <TransicionPantalla por="ruta">{children}</TransicionPantalla>

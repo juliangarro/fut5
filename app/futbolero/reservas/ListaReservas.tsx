@@ -25,7 +25,7 @@ function ListaVacia({ activas }: { activas: boolean }) {
   return (
     <EmptyState
       icono={CalendarSearch}
-      titulo={activas ? "No tenés reservas activas" : "Todavía no tenés reservas pasadas"}
+      titulo={activas ? "No tenés reservas activas" : "Todavía no hay nada en tu historial"}
       descripcion={activas ? "Buscá una cancha y elegí un horario." : undefined}
       accion={activas ? { texto: "Buscar una cancha", href: "/futbolero/canchas" } : undefined}
     />
@@ -84,8 +84,10 @@ export function ListaReservas({ reservas, hoy }: { reservas: ReservaConDatos[]; 
               <TabsTrigger value="activas" className="flex-1">
                 Activas
               </TabsTrigger>
+              {/* "Pasadas" mostraba también reservas rechazadas o canceladas de días
+                  que todavía no llegaron. */}
               <TabsTrigger value="pasadas" className="flex-1">
-                Pasadas
+                Historial
               </TabsTrigger>
             </TabsList>
             <TabsContent value="activas" className="pt-4">
