@@ -5,6 +5,7 @@ import { crearPartido } from "@/app/futbolero/equipos/actions";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { SelectNativo } from "@/components/ui/select-nativo";
 import { Aviso } from "@/components/shared/Aviso";
 import { enviarSinReiniciar } from "@/lib/forms/enviarSinReiniciar";
 
@@ -15,13 +16,13 @@ export function AsociarEquipoForm({ reservaId, equipos }: { reservaId: string; e
       <div className="grid grid-cols-[1fr_auto] gap-3">
         <div className="flex flex-col gap-1.5">
           <Label htmlFor="equipo_id">Equipo</Label>
-          <select id="equipo_id" name="equipo_id" required className="h-11 rounded-fila border border-border bg-background px-3 text-base">
+          <SelectNativo id="equipo_id" name="equipo_id" required>
             {equipos.map((e) => (
               <option key={e.id} value={e.id}>
                 {e.nombre}
               </option>
             ))}
-          </select>
+          </SelectNativo>
         </div>
         <div className="flex w-24 flex-col gap-1.5">
           <Label htmlFor="cupo">Jugadores</Label>
