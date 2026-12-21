@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/shared/Enlace";
 import { useEffect, useRef, useState } from "react";
 import { Aviso } from "@/components/shared/Aviso";
 import { Button } from "@/components/ui/button";
