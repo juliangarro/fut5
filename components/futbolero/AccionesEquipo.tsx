@@ -80,6 +80,9 @@ export function BotonQuitarMiembro({ equipoId, userId, texto }: { equipoId: stri
     <BotonConConfirmacion
       size="sm"
       variant="ghost"
+      // El botón fantasma tiene relleno propio: sin esto, "Quitar" quedaba más
+      // adentro que "Organiza" en la misma columna.
+      className="-mr-2.5"
       cargando={pending}
       titulo={salir ? "¿Salir del equipo?" : "¿Quitar a esta persona del equipo?"}
       descripcion={salir ? "Para volver vas a necesitar el enlace de invitación." : "Deja de ver los partidos del equipo. Puede volver con el enlace."}
