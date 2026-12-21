@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/shared/Enlace";
 import { LandPlot, ChartColumn, Plus, ChevronRight, Star, Store, CalendarDays, Bell, Users } from "lucide-react";
 import { logout } from "@/app/login/actions";
 import { Button } from "@/components/ui/button";

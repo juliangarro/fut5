@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/shared/Enlace";
 import { Bell } from "lucide-react";
 import { EmptyState } from "@/components/shared/EmptyState";
 import { formatearFechaLarga, formatearHoraDeTimestamp } from "@/lib/formato";

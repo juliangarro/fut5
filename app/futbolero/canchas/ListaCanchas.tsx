@@ -98,7 +98,8 @@ export function ListaCanchas({
               }}
               className={CLASE_SELECT}
             >
-              <option value="">Todas las provincias</option>
+              {/* Texto corto: "Todas las provincias" no cabía en el teléfono. */}
+              <option value="">Provincia</option>
               {PROVINCIAS.map((p) => (
                 <option key={p} value={p}>
                   {p}
@@ -115,7 +116,7 @@ export function ListaCanchas({
               className={CLASE_SELECT}
               disabled={cantones.length === 0}
             >
-              <option value="">Todos los cantones</option>
+              <option value="">Cantón</option>
               {cantones.map((c) => (
                 <option key={c} value={c}>
                   {c}

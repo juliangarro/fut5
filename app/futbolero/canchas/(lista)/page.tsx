@@ -1,5 +1,5 @@
 import { createClient } from "@/lib/supabase/server";
-import { ListaCanchas } from "./ListaCanchas";
+import { ListaCanchas } from "../ListaCanchas";
 import { parsearAmenidades } from "@/lib/amenidades";
 import { hoyCR, sumarDiasCR, yaEmpezoCR } from "@/lib/fecha";
 import { Aviso } from "@/components/shared/Aviso";

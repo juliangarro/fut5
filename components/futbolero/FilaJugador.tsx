@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/shared/Enlace";
 import { Avatar } from "@/components/shared/Avatar";
 
 export function FilaJugador({

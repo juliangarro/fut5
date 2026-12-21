@@ -2,10 +2,11 @@
 
 import { useMemo, useState } from "react";
 import { primerDiaConLugar } from "@/lib/primerDiaConLugar";
-import Link from "next/link";
+import Link from "@/components/shared/Enlace";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { Button } from "@/components/ui/button";
 import { BarraAccionInferior } from "@/components/shared/BarraAccionInferior";
+import { CargandoEnlace } from "@/components/shared/EstadoEnlace";
 import { formatearColones, formatearRangoHoras } from "@/lib/formato";
 import { franjaDeHora, ETIQUETA_FRANJA, type Franja } from "@/lib/franjas";
 import { sumarDiasCR } from "@/lib/fecha";
@@ -187,9 +188,12 @@ export function SlotPicker({
               size="lg"
               className="flex-1"
               nativeButton={false}
-              render={<Link href={`/futbolero/canchas/${canchaId}/reservar/${slotSeleccionado.id}`} />}
+              // Precarga completa al elegir el horario: al tocar "Continuar",
+              // la hoja de pago sube sin esperar al servidor. La página no
+              // escribe nada, así que precargarla no reserva el horario.
+              render={<Link href={`/futbolero/canchas/${canchaId}/reservar/${slotSeleccionado.id}`} prefetch />}
             >
-              Continuar
+              <CargandoEnlace>Continuar</CargandoEnlace>
             </Button>
           }
         />

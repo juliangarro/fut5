@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/shared/Enlace";
 import { usePathname } from "next/navigation";
 import { LayoutGrid, ClipboardCheck, Calendar, LandPlot, ChartColumn, LogOut, Star, Store, CalendarDays, Bell, Users } from "lucide-react";
 import { logout } from "@/app/login/actions";
@@ -37,7 +37,10 @@ export function SidebarAdmin({
   const pathname = usePathname();
 
   return (
-    <aside className="sticky top-0 flex h-dvh w-[252px] shrink-0 flex-col gap-[26px] bg-card px-[18px] py-[26px]">
+    <aside
+      className="sticky top-0 flex h-dvh w-[252px] shrink-0 flex-col gap-[26px] bg-card px-[18px] py-[26px]"
+      style={{ viewTransitionName: "barra-lateral" }}
+    >
       <Marca tamaño="sm" />
 
       <nav className="flex flex-col gap-1.5">

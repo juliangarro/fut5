@@ -1,0 +1,87 @@
+# Medición de transiciones entre pantallas (npm run test:transiciones) y
+# comparación con las capturas base (sin regenerarlas). Levanta la base
+# LOCAL de Supabase, nunca producción. No toca la rama que se mide: los
+# videos (mp4 y gif), la tabla de tiempos y las diferencias visuales van a
+# la rama aparte `evidencia/transiciones`, en una carpeta por rama medida,
+# para poder verlos en GitHub y enlazarlos desde el PR. Esa rama se puede
+# borrar cuando ya no haga falta.
+name: Transiciones
+
+on:
+  push:
+    paths:
+      - "e2e-transiciones/**"
+      - "playwright.transiciones.config.ts"
+      - ".github/workflows/transiciones.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+# Un push y una corrida a mano sobre la misma rama corrían a la vez y se
+# pisaban al publicar en evidencia/transiciones (el check quedaba en rojo
+# aunque las pruebas pasaran). Así corren una tras otra.
+concurrency:
+  group: transiciones-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  transiciones:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx --yes supabase@2 start || (npx --yes supabase@2 stop --no-backup && sleep 5 && npx --yes supabase@2 start)
+      - run: npx playwright install --with-deps chromium
+      - name: Comparar con las capturas base (sin actualizar)
+        id: visual
+        continue-on-error: true
+        run: npm run test:visual
+      # Después de comparar capturas: los datos de staging cambiarían esas pantallas.
+      - name: Cargar las cuentas y canchas ficticias de staging en la base local
+        run: psql "postgresql://postgres:postgres@127.0.0.1:54322/postgres" -v ON_ERROR_STOP=1 -f scripts/staging/seed.sql
+      - name: Medir transiciones y recorrer la app
+        run: npm run test:transiciones
+      - name: Resultado de la comparación visual
+        if: always()
+        run: echo "Comparación visual con las capturas base → ${{ steps.visual.outcome }}" >> "$GITHUB_STEP_SUMMARY"
+      - name: Publicar videos y tiempos en evidencia/transiciones
+        if: always()
+        run: |
+          set -e
+          command -v ffmpeg >/dev/null || { sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg; }
+          destino="$RUNNER_TEMP/evidencia"
+          carpeta="${GITHUB_REF_NAME//\//-}"
+          git fetch origin evidencia/transiciones:evidencia/transiciones 2>/dev/null \
+            && git worktree add "$destino" evidencia/transiciones \
+            || { git worktree add --detach "$destino" && git -C "$destino" checkout --orphan evidencia/transiciones && git -C "$destino" rm -rfq .; }
+          # Vercel no debe intentar desplegar esta rama: solo tiene videos y capturas.
+          printf '{\n  "git": { "deploymentEnabled": false }\n}\n' > "$destino/vercel.json"
+          rm -rf "$destino/$carpeta" && mkdir -p "$destino/$carpeta"
+          cp test-results/transiciones/medidas.json "$destino/$carpeta/" 2>/dev/null || true
+          for video in test-results/transiciones/*/video.webm; do
+            [ -f "$video" ] || continue
+            dir=$(basename "$(dirname "$video")")
+            case "$dir" in
+              transiciones-*futbolero*) nombre=transiciones-jugador ;;
+              transiciones-*) nombre=transiciones-dueno ;;
+              *) nombre="recorrido-$(echo "$dir" | sed -E 's/^recorrido-recorrido-completo-//' | tr -c 'a-zA-Z0-9\n' '-' | cut -c1-50)" ;;
+            esac
+            ffmpeg -loglevel error -y -i "$video" -c:v libx264 -pix_fmt yuv420p -movflags +faststart "$destino/$carpeta/$nombre.mp4"
+            case "$nombre" in transiciones-*)
+              ffmpeg -loglevel error -y -i "$video" -vf "fps=12,scale=280:-1:flags=lanczos,split[a][b];[a]palettegen[p];[b][p]paletteuse" "$destino/$carpeta/$nombre.gif" ;;
+            esac
+          done
+          [ -d test-results/recorrido ] && cp -r test-results/recorrido "$destino/$carpeta/recorrido"
+          find test-results -name '*-diff.png' -exec cp {} "$destino/$carpeta/" \; || true
+          cd "$destino"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git diff --cached --quiet || git commit -qm "evidencia: $carpeta ($GITHUB_SHA)"
+          git push origin evidencia/transiciones || { git pull -q --rebase origin evidencia/transiciones && git push origin evidencia/transiciones; }

@@ -1,13 +1,13 @@
 import { BotonEnviar } from "@/components/shared/BotonEnviar";
 import { notFound, redirect } from "next/navigation";
-import Link from "next/link";
+import Link from "@/components/shared/Enlace";
 import { createClient } from "@/lib/supabase/server";
 import { Button } from "@/components/ui/button";
 import { HojaInferior } from "@/components/shared/HojaInferior";
 import { FondoDetalleCancha } from "@/components/shared/FondoDetalleCancha";
 import { Aviso } from "@/components/shared/Aviso";
-import { BotonCopiar } from "./BotonCopiar";
-import { confirmarPago } from "./actions";
+import { BotonCopiar } from "../BotonCopiar";
+import { confirmarPago } from "../actions";
 import { formatearColones, formatearDiaCorto, formatearRangoHoras } from "@/lib/formato";
 import { hoyCR, yaEmpezoCR } from "@/lib/fecha";
 import { formatearTelefono } from "@/lib/telefono";
