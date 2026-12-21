@@ -35,10 +35,24 @@ Seguí el protocolo ODD de [gentle-ai](https://github.com/Gentleman-Programming/
 
 Usá un subagente solo con una razón concreta: exploración amplia, escritores en paralelo o un verificador independiente. Una revisión de seguridad de migraciones la hace alguien que no escribió el código. En la Fase 1-2 encontró 2 críticos y 1 alto que los tests del autor no cubrían.
 
+## Ciclo de trabajo
+
+Todo cambio pasa por este ciclo completo antes de decir "listo" o pedirle algo a Julián. "Listo" es: integrado en `feat/fase-1-2-autonomo`, CI y despliegue de Vercel en verde, y probado en staging real. Una copia local, un seed o un CI verde solos no alcanzan.
+
+1. **Alcance completo.** Antes de empezar, listá todos los flujos que toca el cambio, incluidos los de sesión (entrar, salir, sesión vencida, Atrás después de salir, cambio de rol) y los estados de carga y error. Lo que quede fuera, decilo.
+2. **Probar donde vive el usuario.** En staging real, con sesión de cada rol que toca el cambio, en teléfono y escritorio (skill `qa-exploratoria`). Medí velocidad ahí, no en local.
+3. **Probar como Julián.** Lentitud entre pantallas, transiciones bruscas, botones que no responden, textos cortados o desbordados, caracteres especiales y XSS, textos o enlaces que prometen algo que la app no hace. Revisá también que el flujo cumpla el requerimiento, no solo que no dé error.
+4. **Arreglar y repetir.** Cada hallazgo: qué vio el usuario, causa, arreglo y la prueba repetida en staging que confirma que quedó. Si es rendimiento, números de antes y después.
+5. **Integrar.** Con CI y Vercel en verde, mergeá el PR en `feat/fase-1-2-autonomo` sin consultar y verificá el redespliegue de staging. Solo `main` y producción esperan la orden de Julián.
+6. **Vigilar después.** Revisá las fallas de GitHub y Vercel después de cada merge; una falla posterior reabre el ciclo.
+7. **Reportar.** Progreso específico por frente (hecho, falta, números), corto. Al terminar, un solo reporte. Preguntá solo decisiones que únicamente él puede tomar.
+8. **Producción.** Cuando Julián dé la orden de promover, el mismo ciclo en producción: plan de migraciones y respaldo antes, verificación de cada flujo después y plan para revertir.
+9. **Aprender.** Cada vez que Julián encuentre algo que se pasó, agregá acá la regla que lo habría evitado.
+
 ## Reglas que no se negocian
 
 - **Nunca** corras una migración ni escribas datos en el Supabase de producción sin que el humano lo pida en ese momento. Producción y `.env.local` apuntan al único proyecto real. Revisá TESTING.md §0.
-- **Nunca** hagas push ni merge a `main`: cada push a `main` despliega a producción. Trabajá en ramas, y la PR la revisa y mergea el humano.
+- **Nunca** hagas push ni merge a `main`: cada push a `main` despliega a producción. Trabajá en ramas que salen de `feat/fase-1-2-autonomo` y vuelven ahí por PR (paso 5 del ciclo); el PR a `main` lo revisa y mergea el humano.
 - La autorización vive en Postgres: RLS para saber de quién es la fila y triggers para saber qué transición es válida. Una validación en una route o en la UI es una segunda capa, nunca la única. Cualquier cosa que el cliente de Supabase pueda hacer desde el navegador, asumí que alguien la va a hacer.
 - Los comprobantes son datos financieros. Van en un bucket privado y se leen con URLs firmadas. No se loguean.
 - No metas secretos al repo. Toda variable nueva va a `.env.example`, sin valor, con una línea que diga para qué sirve.
