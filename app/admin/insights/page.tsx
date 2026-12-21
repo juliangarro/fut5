@@ -12,6 +12,7 @@ import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { formatearColones, formatearPuntaje } from "@/lib/formato";
 import { cn } from "@/lib/utils";
+import { usuarioActual } from "@/lib/supabase/usuario";
 
 const ETIQUETAS_PERIODO: Record<PeriodoKey, string> = {
   "7": "7 días",
@@ -33,9 +34,7 @@ export default async function InsightsPage({
   const dias = PERIODOS[periodoKey];
 
   const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  const user = await usuarioActual();
   if (!user) return null;
 
   const { data: canchas } = await supabase.from("canchas").select("id").eq("admin_id", user.id);

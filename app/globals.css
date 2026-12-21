@@ -223,3 +223,12 @@
 
 /* Indicador de "abriendo…" en un enlace (components/shared/EstadoEnlace.tsx). */
 .pendiente { animation: vt-aparecer 150ms ease-out 120ms both; }
+
+/* Cargas completas (cerrar sesión, entrar desde un enlace): fundido suave
+   entre documentos en vez de un corte en blanco. Navegadores sin soporte
+   simplemente cargan la página como siempre. */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition {
+    navigation: auto;
+  }
+}

@@ -1,17 +1,15 @@
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
-import { logout } from "@/app/login/actions";
-import { Button } from "@/components/ui/button";
 import { PerfilForm } from "@/components/futbolero/PerfilForm";
 import { FotoPerfil } from "@/components/futbolero/FotoPerfil";
 import Link from "@/components/shared/Enlace";
 import { ChevronRight, Users, Shield } from "lucide-react";
+import { usuarioActual } from "@/lib/supabase/usuario";
+import { BotonCerrarSesion } from "@/components/shared/BotonCerrarSesion";
 
 export default async function PerfilPage() {
   const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  const user = await usuarioActual();
   if (!user) redirect("/login");
 
   const { data: perfil } = await supabase
@@ -21,7 +19,7 @@ export default async function PerfilPage() {
     .single();
 
   const nombre = perfil?.nombre ?? "";
-  const email = perfil?.email ?? user.email ?? "";
+  const email = perfil?.email ?? "";
   const fotoUrl = perfil?.foto_path
     ? supabase.storage.from("avatares").getPublicUrl(perfil.foto_path).data.publicUrl
     : null;
@@ -60,11 +58,7 @@ export default async function PerfilPage() {
         }}
       />
 
-      <form action={logout}>
-        <Button type="submit" variant="outline" size="lg" className="w-full">
-          Salir
-        </Button>
-      </form>
+      <BotonCerrarSesion />
     </div>
   );
 }

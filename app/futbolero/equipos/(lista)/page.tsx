@@ -7,13 +7,12 @@ import { EmptyState } from "@/components/shared/EmptyState";
 import { Avatar } from "@/components/shared/Avatar";
 import { Card } from "@/components/ui/card";
 import { CrearEquipoForm } from "../CrearEquipoForm";
+import { usuarioActual } from "@/lib/supabase/usuario";
 
 // Jugador #11a (odd/tasks/fase-1-2.md S13).
 export default async function EquiposPage() {
   const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  const user = await usuarioActual();
   if (!user) redirect("/login");
 
   const { data: equipos } = await supabase.from("equipos").select("id, nombre, descripcion, imagen_path, capitan_id").order("nombre");

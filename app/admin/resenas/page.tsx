@@ -1,13 +1,12 @@
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { ListaResenas } from "@/components/shared/ListaResenas";
+import { usuarioActual } from "@/lib/supabase/usuario";
 
 // Dueño #3: ver las reseñas que dejan los jugadores en sus canchas.
 export default async function ResenasAdminPage() {
   const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  const user = await usuarioActual();
   if (!user) redirect("/login");
 
   const { data: canchas } = await supabase.from("canchas").select("id, nombre").eq("admin_id", user.id);

@@ -9,13 +9,12 @@ import { FotoCancha } from "@/components/shared/FotoCancha";
 import { StatCard } from "@/components/shared/StatCard";
 import { formatearColones, formatearDiaCorto, formatearFechaLarga, formatearHora, formatearPuntaje } from "@/lib/formato";
 import { hoyCR } from "@/lib/fecha";
+import { usuarioActual } from "@/lib/supabase/usuario";
 
 export default async function AdminDashboard() {
   const supabase = await createClient();
   await vencerReservasAlVuelo(supabase);
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  const user = await usuarioActual();
   if (!user) return null;
 
   const [{ data: perfil }, { data: canchas }, datos] = await Promise.all([

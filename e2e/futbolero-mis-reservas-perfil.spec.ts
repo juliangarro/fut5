@@ -19,7 +19,7 @@ test.describe("Futbolero: mis reservas (vacío) y perfil", () => {
     await page.goto("/futbolero/perfil");
     await expect(page.getByText(email)).toBeVisible();
 
-    await page.getByRole("main").getByRole("button", { name: "Salir" }).click();
+    await page.getByRole("main").getByRole("button", { name: "Cerrar sesión" }).click();
     await page.waitForURL(/\/login/);
 
     // Ruta protegida, ya sin sesión: debe volver a /login, no mostrar contenido.

@@ -5,14 +5,13 @@ import { BotonVolver } from "@/components/shared/BotonVolver";
 import { EmptyState } from "@/components/shared/EmptyState";
 import { FilaJugador } from "@/components/futbolero/FilaJugador";
 import { BotonAmistad } from "@/components/futbolero/BotonAmistad";
+import { usuarioActual } from "@/lib/supabase/usuario";
 
 // Jugador #3 (odd/tasks/fase-1-2.md S12): buscar amigos, enviar y aceptar solicitudes.
 export default async function AmigosPage({ searchParams }: { searchParams: Promise<{ q?: string }> }) {
   const { q = "" } = await searchParams;
   const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  const user = await usuarioActual();
   if (!user) redirect("/login");
 
   const foto = (path: string | null) => (path ? supabase.storage.from("avatares").getPublicUrl(path).data.publicUrl : null);

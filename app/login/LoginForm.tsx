@@ -15,6 +15,7 @@ export function LoginForm() {
   const searchParams = useSearchParams();
   const errorUrl = searchParams.get("error");
   const next = searchParams.get("next") ?? "";
+  const sesionCerrada = searchParams.get("sesion") === "cerrada";
   const [state, formAction, pending] = useActionState(login, undefined);
 
   return (
@@ -27,6 +28,10 @@ export function LoginForm() {
       </div>
 
       {errorUrl === "link_invalido" && <Aviso tono="atencion">Ese enlace ya no es válido o expiró.</Aviso>}
+      {sesionCerrada && !next && <Aviso tono="exito">Cerraste sesión. Cuando quieras, entrá de nuevo.</Aviso>}
+      {next && !sesionCerrada && !errorUrl && (
+        <Aviso tono="info">Entrá a tu cuenta para seguir donde estabas.</Aviso>
+      )}
 
       <form action={formAction} onSubmit={enviarSinReiniciar(formAction)} className="flex flex-col gap-5">
         <input type="hidden" name="next" value={next} />

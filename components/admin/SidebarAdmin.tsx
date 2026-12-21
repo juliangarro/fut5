@@ -2,14 +2,13 @@
 
 import Link from "@/components/shared/Enlace";
 import { usePathname } from "next/navigation";
-import { LayoutGrid, ClipboardCheck, Calendar, LandPlot, ChartColumn, LogOut, Star, Store, CalendarDays, Bell, Users } from "lucide-react";
-import { logout } from "@/app/login/actions";
+import { LayoutGrid, ClipboardCheck, Calendar, LandPlot, ChartColumn, Star, Store, CalendarDays, Bell, Users } from "lucide-react";
 import { Marca } from "@/components/shared/Marca";
 import { Avatar } from "@/components/shared/Avatar";
-import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { contar } from "@/lib/plural";
 import { entradaActiva } from "@/lib/navegacion";
+import { BotonCerrarSesion } from "@/components/shared/BotonCerrarSesion";
 
 const ITEMS = [
   { href: "/admin", label: "Panel", icono: LayoutGrid },
@@ -87,12 +86,7 @@ export function SidebarAdmin({
             </p>
           </div>
         </div>
-        <form action={logout}>
-          <Button type="submit" variant="ghost" size="sm" className="w-full justify-start text-muted-foreground">
-            <LogOut className="size-4" />
-            Salir
-          </Button>
-        </form>
+        <BotonCerrarSesion variante="menu" className="w-full justify-start" />
       </div>
     </aside>
   );

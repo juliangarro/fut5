@@ -13,6 +13,7 @@ import { BotonCancelarManual } from "../BotonCancelarManual";
 import { BotonAsistencia } from "../BotonAsistencia";
 import { CalendarDays } from "lucide-react";
 import { buttonVariants } from "@/components/ui/button";
+import { usuarioActual } from "@/lib/supabase/usuario";
 
 const RANGOS = { proximos: { desde: 0, hasta: DIAS_AGENDA, texto: `Próximos ${DIAS_AGENDA} días` }, pasados: { desde: -14, hasta: -1, texto: "Últimos 14 días" } } as const;
 
@@ -27,9 +28,7 @@ export default async function AgendaPage({
   const rango = rangoParam === "pasados" ? "pasados" : "proximos";
   const supabase = await createClient();
   await vencerReservasAlVuelo(supabase);
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  const user = await usuarioActual();
   if (!user) redirect("/login");
 
   const hoy = hoyCR();

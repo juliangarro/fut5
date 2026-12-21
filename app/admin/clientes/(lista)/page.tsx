@@ -6,13 +6,12 @@ import { clientesQueDejaronDeVenir, tasaAusencia } from "@/lib/admin/clientes";
 import { hoyCR } from "@/lib/fecha";
 import { formatearColones, formatearFechaLarga } from "@/lib/formato";
 import { EmptyState } from "@/components/shared/EmptyState";
+import { usuarioActual } from "@/lib/supabase/usuario";
 
 // Dueño #6, #11 y #5 (odd/tasks/fase-1-2.md S15).
 export default async function ClientesPage() {
   const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  const user = await usuarioActual();
   if (!user) redirect("/login");
 
   const [{ data: clientes }, { data: equipos }] = await Promise.all([
