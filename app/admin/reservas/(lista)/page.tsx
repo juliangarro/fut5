@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { vencerReservasAlVuelo } from "@/lib/vencerAlVuelo";
 import { agruparPorFecha, cargarAgenda } from "@/lib/admin/agenda";
+import { avisoReservaCreada, DIAS_AGENDA } from "@/lib/admin/reservaManual";
 import { hoyCR, sumarDiasCR, yaEmpezoCR } from "@/lib/fecha";
 import { formatearColones, formatearDiaCorto, formatearRangoHoras, primeraMayuscula } from "@/lib/formato";
 import { EstadoReservaBadge } from "@/components/shared/EstadoReservaBadge";
@@ -14,7 +15,7 @@ import { CalendarDays } from "lucide-react";
 import { buttonVariants } from "@/components/ui/button";
 import { usuarioActual } from "@/lib/supabase/usuario";
 
-const RANGOS = { proximos: { desde: 0, hasta: 14, texto: "Próximos 14 días" }, pasados: { desde: -14, hasta: -1, texto: "Últimos 14 días" } } as const;
+const RANGOS = { proximos: { desde: 0, hasta: DIAS_AGENDA, texto: `Próximos ${DIAS_AGENDA} días` }, pasados: { desde: -14, hasta: -1, texto: "Últimos 14 días" } } as const;
 
 // Dueño #12: todas las reservas activas y su estado. La columna "confirmó
 // x horas antes" queda pendiente (DECISIÓN D1 en odd/tasks/fase-1-2.md).
@@ -49,7 +50,7 @@ export default async function AgendaPage({
         </Link>
       </div>
 
-      {creada === "1" && <Aviso tono="exito">Reserva agregada. El horario ya no está disponible en la app.</Aviso>}
+      {creada && <Aviso tono="exito">{avisoReservaCreada(creada, hoy)}</Aviso>}
       {cancelada === "1" && <Aviso tono="exito">Reserva cancelada. El horario vuelve a estar libre en la app.</Aviso>}
 
       <nav className="flex flex-col gap-2 text-[15px]" aria-label="Filtros de agenda">

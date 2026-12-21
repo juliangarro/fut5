@@ -6,6 +6,7 @@ import { EmptyState } from "@/components/shared/EmptyState";
 import { FilaJugador } from "@/components/futbolero/FilaJugador";
 import { BotonAmistad } from "@/components/futbolero/BotonAmistad";
 import { usuarioActual } from "@/lib/supabase/usuario";
+import { Button } from "@/components/ui/button";
 
 // Jugador #3 (odd/tasks/fase-1-2.md S12): buscar amigos, enviar y aceptar solicitudes.
 export default async function AmigosPage({ searchParams }: { searchParams: Promise<{ q?: string }> }) {
@@ -41,8 +42,14 @@ export default async function AmigosPage({ searchParams }: { searchParams: Promi
           defaultValue={q}
           type="search"
           placeholder="Buscá por nombre"
+          minLength={2}
           className="h-full w-full bg-transparent text-base outline-none"
         />
+        {/* Sin botón, la búsqueda solo arrancaba con Enter y en escritorio
+            parecía no hacer nada. */}
+        <Button type="submit" size="sm" className="shrink-0">
+          Buscar
+        </Button>
       </form>
 
       {resultados && (

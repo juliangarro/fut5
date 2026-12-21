@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "@/components/shared/Enlace";
 import { useEffect, useRef, useState } from "react";
 import { Aviso } from "@/components/shared/Aviso";
 import { Button } from "@/components/ui/button";
@@ -55,10 +56,13 @@ function Cargando() {
 
 function LinkNoEncontrado() {
   return (
-    <div className="mx-auto max-w-md px-5 pt-16">
+    <div className="mx-auto flex max-w-md flex-col items-center gap-5 px-5 pt-16">
       <Aviso tono="error">
         Este link ya no está disponible. Pedile al organizador que te comparta uno nuevo.
       </Aviso>
+      <Link href="/" className="font-semibold text-terracota-700">
+        Ir al inicio
+      </Link>
     </div>
   );
 }

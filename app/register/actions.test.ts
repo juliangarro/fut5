@@ -53,4 +53,31 @@ describe("registrar", () => {
     const res = await registrar(undefined, form({ ...base, password: "123", acepta_terminos: "on" }));
     expect(res && "error" in res && res.error).toMatch(/8 caracteres/);
   });
+
+  test("con next (invitación o pago) vuelve ahí al crear la cuenta, y lo manda en el enlace del correo", async () => {
+    const signUp = vi.fn(async () => ({ data: { session: { access_token: "t" }, user: { id: "u1" } }, error: null }));
+    const mock = crearSupabaseMock({});
+    Object.assign(mock.auth, { signUp });
+    mockCreateClient.mockReturnValue(mock);
+    await expect(
+      registrar(undefined, form({ ...base, acepta_terminos: "on", next: "/futbolero/unirse/abc" }))
+    ).rejects.toThrow("REDIRECT:/futbolero/unirse/abc");
+    expect(signUp).toHaveBeenCalledWith(
+      expect.objectContaining({
+        options: expect.objectContaining({
+          emailRedirectTo: "https://app.test/auth/callback?next=%2Ffutbolero%2Funirse%2Fabc",
+        }),
+      })
+    );
+  });
+
+  test("un next externo se ignora y va al panel del rol", async () => {
+    const signUp = vi.fn(async () => ({ data: { session: { access_token: "t" }, user: { id: "u1" } }, error: null }));
+    const mock = crearSupabaseMock({});
+    Object.assign(mock.auth, { signUp });
+    mockCreateClient.mockReturnValue(mock);
+    await expect(
+      registrar(undefined, form({ ...base, acepta_terminos: "on", next: "//evil.com" }))
+    ).rejects.toThrow("REDIRECT:/futbolero");
+  });
 });

@@ -48,3 +48,8 @@ next-env.d.ts
 
 # graphify: mapa del código generado en local (graphify update .), no se commitea
 graphify-out/
+
+# QA exploratoria (agent-browser / webapp-testing): reportes, capturas y videos
+dogfood-output/
+qa-output/
+__pycache__/

@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { rangoPeriodo } from "./insights";
+import { rangoPeriodo, variacionPorcentual } from "./insights";
 
 describe("rangoPeriodo", () => {
   test("período de 7 días sin cruzar mes", () => {
@@ -33,5 +33,18 @@ describe("rangoPeriodo", () => {
     const alMediodia = rangoPeriodo(7, new Date("2026-09-18T12:00:00Z"));
     const casiMedianoche = rangoPeriodo(7, new Date("2026-09-18T23:59:00Z"));
     expect(alMediodia).toEqual(casiMedianoche);
+  });
+});
+
+describe("variacionPorcentual", () => {
+  test("compara contra el período anterior", () => {
+    expect(variacionPorcentual(150, 100)).toBe(50);
+    expect(variacionPorcentual(50, 100)).toBe(-50);
+  });
+
+  test("sin ingresos en el período anterior no hay porcentaje que mostrar", () => {
+    // De ₡0 a ₡115.000 no es "+100%": no hay base para comparar.
+    expect(variacionPorcentual(115000, 0)).toBeUndefined();
+    expect(variacionPorcentual(0, 0)).toBeUndefined();
   });
 });

@@ -91,12 +91,10 @@ export default async function SubirComprobantePage({
             </>
           )}
 
-          {reserva.expira_at && (
-            <Aviso tono="atencion">
-              Adjuntá el comprobante antes de las {formatearHoraDeTimestamp(reserva.expira_at)}, o el horario se libera.
-            </Aviso>
-          )}
-          <SubirComprobante reservaId={reserva.id} />
+          <SubirComprobante
+            reservaId={reserva.id}
+            venceA={reserva.expira_at ? formatearHoraDeTimestamp(reserva.expira_at) : null}
+          />
 
           <Aviso tono="info">
             Todavía no está confirmada: la cancha revisa el comprobante y te avisamos acá mismo.

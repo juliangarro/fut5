@@ -3,6 +3,14 @@
 Ver SPEC.md 10.7. Registro breve de decisiones no cubiertas explícitamente por
 SPEC.md, para que el siguiente agente no tenga que re-descubrir el contexto.
 
+## 2026-12-21 — QA exploratoria con agent-browser y webapp-testing
+
+**Qué:** el repo trae dos herramientas de pruebas como usuario final: agent-browser (CLI de Vercel Labs, dependencia de desarrollo fijada, con su método `dogfood`) y el skill webapp-testing de Anthropic (Playwright en Python). El skill propio `qa-exploratoria` dice cómo usarlas en Dale Cancha, y `scripts/qa/` tiene un humo automático (todas las rutas, 3 roles, teléfono y escritorio) que también corre en CI contra el Supabase local. Las cuentas de prueba entran con un acceso de un solo uso (`scripts/qa/sesion.mjs`), sin contraseñas.
+
+**Por qué:** Julián pidió (20 dic) no volver a pedirle una revisión sin haber probado el sitio completo, y delegar esa revisión en herramientas usadas por la comunidad.
+
+**Pendiente:** el entorno de Claude Code en la nube no llega a `*.vercel.app` ni a `*.supabase.co` y no puede descargar navegadores, así que desde ahí el recorrido corre en CI o en la máquina de Julián. Para que corra contra staging desde la nube hay que permitir esos dominios en la red del entorno. En staging el agente no escribe contraseñas: sin una sesión guardada, lo que pide sesión queda como "no probado funcionalmente".
+
 ## 2026-12-21 — Transiciones entre pantallas: View Transitions + esqueletos, sin Motion
 
 **Qué:** cada cambio de pantalla responde en el acto y se anima con la View Transitions API del navegador, vía `<ViewTransition>` de React (sin flag en Next 16). `lib/transiciones.ts` decide el tipo (adelante, atrás, lateral, hoja) y `components/shared/Enlace.tsx` lo pone en cada `<Link>`; ESLint prohíbe importar `next/link` directo. Las barras fijas (inferior, superior, lateral, de acción) llevan `view-transition-name` y no se mueven. Toda pantalla con datos tiene su loading.tsx con la forma real; las páginas con subrutas viven en grupos `(lista)`, `(panel)`, `(detalle)` y `(pago)`. "Continuar" precarga completa la hoja de pago. Los esqueletos usan un tono translúcido (`bg-foreground/[0.08]`) y la ilustración verde en el lugar de la foto: con `bg-muted` casi no se veían y cada carga parecía un destello en blanco. Plan y medición en `odd/tasks/transiciones.md`.
