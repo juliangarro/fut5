@@ -8,9 +8,6 @@ const Toaster = ({ ...props }: ToasterProps) => {
     <Sonner
       theme="light"
       className="toaster group"
-      // En teléfono el aviso salía encima de la barra de pestañas (84 px + zona segura) y la tapaba
-      // justo después de confirmar o rechazar (QA a 375 px, 21 dic). Se ubica arriba de esa barra.
-      mobileOffset={{ bottom: "calc(92px + env(safe-area-inset-bottom))", left: 16, right: 16 }}
       icons={{
         success: (
           <CircleCheckIcon className="size-4" />

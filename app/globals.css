@@ -232,3 +232,13 @@
     navigation: auto;
   }
 }
+
+/* Avisos (sonner) en teléfono: arriba de la barra de pestañas cuando está en pantalla.
+   Con el margen de 16 px de sonner tapaban la barra al confirmar o rechazar un pago.
+   Sin barra (reservar, comprobante) quedan abajo, para no tapar el botón principal
+   (QA a 375 px, 21 dic). sonner pone la variable en línea, por eso el !important. */
+@media (max-width: 600px) {
+  body:has(nav[aria-label="Navegación principal"]) [data-sonner-toaster][data-y-position="bottom"] {
+    bottom: calc(92px + env(safe-area-inset-bottom)) !important;
+  }
+}
