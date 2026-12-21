@@ -1,0 +1,122 @@
+[
+  {
+    "recorrido": "Jugador",
+    "paso": "Buscar → detalle de cancha",
+    "respuestaMs": 49,
+    "contenidoMs": 506,
+    "saltos": 0,
+    "animado": false
+  },
+  {
+    "recorrido": "Jugador",
+    "paso": "Detalle → volver a Buscar",
+    "respuestaMs": 44,
+    "contenidoMs": 476,
+    "saltos": 0,
+    "animado": false
+  },
+  {
+    "recorrido": "Jugador",
+    "paso": "Buscar → Mis reservas (barra)",
+    "respuestaMs": 45,
+    "contenidoMs": 488,
+    "saltos": 0,
+    "animado": false
+  },
+  {
+    "recorrido": "Jugador",
+    "paso": "Mis reservas → detalle de reserva",
+    "respuestaMs": 54,
+    "contenidoMs": 895,
+    "saltos": 0,
+    "animado": false
+  },
+  {
+    "recorrido": "Jugador",
+    "paso": "Detalle de reserva → atrás",
+    "respuestaMs": 49,
+    "contenidoMs": 472,
+    "saltos": 0,
+    "animado": false
+  },
+  {
+    "recorrido": "Jugador",
+    "paso": "Mis reservas → Perfil (barra)",
+    "respuestaMs": 494,
+    "contenidoMs": 501,
+    "saltos": 0,
+    "animado": false
+  },
+  {
+    "recorrido": "Jugador",
+    "paso": "Perfil → Avisos (barra)",
+    "respuestaMs": 460,
+    "contenidoMs": 481,
+    "saltos": 0,
+    "animado": false
+  },
+  {
+    "recorrido": "Jugador",
+    "paso": "Avisos → Buscar (barra)",
+    "respuestaMs": 43,
+    "contenidoMs": 471,
+    "saltos": 0,
+    "animado": false
+  },
+  {
+    "recorrido": "Dueño",
+    "paso": "Panel → Validaciones (barra)",
+    "respuestaMs": 57,
+    "contenidoMs": 864,
+    "saltos": 0.004,
+    "animado": false
+  },
+  {
+    "recorrido": "Dueño",
+    "paso": "Validaciones → Horarios (barra)",
+    "respuestaMs": 477,
+    "contenidoMs": 968,
+    "saltos": 0,
+    "animado": false
+  },
+  {
+    "recorrido": "Dueño",
+    "paso": "Horarios → Más (barra)",
+    "respuestaMs": 465,
+    "contenidoMs": 472,
+    "saltos": 0,
+    "animado": false
+  },
+  {
+    "recorrido": "Dueño",
+    "paso": "Más → Clientes",
+    "respuestaMs": 465,
+    "contenidoMs": 470,
+    "saltos": 0,
+    "animado": false
+  },
+  {
+    "recorrido": "Dueño",
+    "paso": "Clientes → Más (barra)",
+    "respuestaMs": 471,
+    "contenidoMs": 476,
+    "saltos": 0,
+    "animado": false
+  },
+  {
+    "recorrido": "Dueño",
+    "paso": "Más → Reservas",
+    "respuestaMs": 490,
+    "contenidoMs": 497,
+    "saltos": 0,
+    "animado": false
+  },
+  {
+    "recorrido": "Dueño",
+    "paso": "Reservas → Panel (barra)",
+    "respuestaMs": 484,
+    "contenidoMs": 491,
+    "saltos": 0.004,
+    "animado": false
+  }
+]
