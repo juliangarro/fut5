@@ -45,7 +45,7 @@ export default async function CanchasAdminPage() {
               : null;
             return (
               <li key={cancha.id}>
-                <Card className="flex-row flex-wrap items-center gap-3 rounded-fila bg-background px-4 py-3.5 shadow-none">
+                <Card className="flex-row flex-wrap items-center gap-3 rounded-fila bg-card px-4 py-3.5 shadow-none">
                   <div className="flex size-14 shrink-0 items-center justify-center overflow-hidden rounded-thumb bg-muted">
                     {fotoUrl ? (
                       // eslint-disable-next-line @next/next/no-img-element
