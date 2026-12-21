@@ -1,0 +1,31 @@
+# Temporal: verifica PR 4, 5 y 6 combinados sobre feat/fase-1-2-autonomo.
+# Solo corre en esta rama de prueba; no se mergea. Base LOCAL de Supabase.
+name: Verificar integración
+on:
+  push:
+    branches: [claude/verificar-integracion]
+permissions:
+  contents: read
+jobs:
+  verificar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx --yes supabase@2 start || (npx --yes supabase@2 stop --no-backup && sleep 5 && npx --yes supabase@2 start)
+      - run: npx playwright install --with-deps chromium
+      - name: E2E
+        run: npm run test:e2e
+      - name: Visuales (solo comparar)
+        if: always()
+        run: npm run test:visual
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: resultados
+          path: test-results/
