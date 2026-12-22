@@ -1,17 +1,13 @@
 # Recorrido del dueño y de una jugadora contra el staging REAL
 # (dale-cancha-staging.vercel.app + fut5-staging), con las cuentas ficticias.
-# Nunca producción. Corre al tocar estas pruebas en la rama de staging o a
-# mano, y espera a que Vercel termine de desplegar ese commit. Las capturas
+# Nunca producción. Se lanza a mano y necesita el secreto VERCEL_BYPASS del
+# repo (Vercel > Deployment Protection > Protection Bypass for Automation),
+# porque staging está detrás del acceso de Vercel. Espera a que Vercel termine
+# de desplegar ese commit. Las capturas
 # van a la rama evidencia/transiciones, carpeta "staging".
 name: Staging real
 
 on:
-  push:
-    branches: ["feat/fase-1-2-autonomo"]
-    paths:
-      - "e2e-staging/**"
-      - "playwright.staging.config.ts"
-      - ".github/workflows/staging.yml"
   workflow_dispatch:
 
 permissions:
@@ -47,6 +43,8 @@ jobs:
           done
           exit 1
       - name: Recorrer staging
+        env:
+          VERCEL_BYPASS: ${{ secrets.VERCEL_BYPASS }}
         run: npx playwright test -c playwright.staging.config.ts
       - name: Publicar capturas
         if: always()

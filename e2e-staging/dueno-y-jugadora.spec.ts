@@ -18,7 +18,16 @@ async function entrar(browser: Browser, info: TestInfo, correo: string, errores:
   page.on("pageerror", (e) => errores.push(`${new URL(page.url()).pathname}: ${e.message.slice(0, 200)}`));
   page.on("console", (m) => m.type() === "error" && errores.push(`${new URL(page.url()).pathname}: ${m.text().slice(0, 200)}`));
   page.on("response", (r) => r.status() >= 500 && errores.push(`HTTP ${r.status()} ${new URL(r.url()).pathname}`));
+  // Staging está detrás del acceso de Vercel. La llave viaja en este único
+  // pedido (no como encabezado global: también le llegaría a Supabase) y Vercel
+  // deja una cookie en el contexto.
+  if (process.env.VERCEL_BYPASS) {
+    await page.context().request.get("/login", {
+      headers: { "x-vercel-protection-bypass": process.env.VERCEL_BYPASS, "x-vercel-set-bypass-cookie": "true" },
+    });
+  }
   await page.goto("/login");
+  expect(new URL(page.url()).host, "Vercel pide su propio acceso: falta el secreto VERCEL_BYPASS").toBe(new URL(baseURL!).host);
   await page.locator('input[type="email"]').fill(`${correo}@staging.test`);
   await page.locator('input[type="password"]').fill(CLAVE);
   await page.locator('button[type="submit"]').click();
