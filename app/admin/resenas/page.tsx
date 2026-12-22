@@ -2,6 +2,7 @@ import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { ListaResenas } from "@/components/shared/ListaResenas";
 import { usuarioActual } from "@/lib/supabase/usuario";
+import { BotonVolver } from "@/components/shared/BotonVolver";
 
 // Dueño #3: ver las reseñas que dejan los jugadores en sus canchas.
 export default async function ResenasAdminPage() {
@@ -20,7 +21,10 @@ export default async function ResenasAdminPage() {
 
   return (
     <div className="flex flex-col gap-5 px-5 pt-[52px] pb-6 lg:px-0 lg:pt-0">
-      <h1 className="text-2xl font-bold lg:text-[32px]">Reseñas</h1>
+      <div className="flex items-center gap-3">
+        <BotonVolver href="/admin/mas" aria-label="Volver a Más" />
+        <h1 className="text-2xl font-bold lg:text-[32px]">Reseñas</h1>
+      </div>
       <ListaResenas resenas={resenas} vacio="Tus canchas todavía no tienen reseñas." />
     </div>
   );

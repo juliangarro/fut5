@@ -2,7 +2,7 @@
 
 import Link from "@/components/shared/Enlace";
 import { usePathname } from "next/navigation";
-import { Search, Calendar, User, LayoutGrid, ClipboardCheck, Ellipsis, Bell } from "lucide-react";
+import { Search, Calendar, User, House, ClipboardCheck, Ellipsis, Bell } from "lucide-react";
 import { contar } from "@/lib/plural";
 import { entradaActiva } from "@/lib/navegacion";
 import { ContenidoPestaña } from "@/components/shared/EstadoEnlace";
@@ -12,7 +12,7 @@ const ICONOS = {
   search: Search,
   calendar: Calendar,
   user: User,
-  layoutGrid: LayoutGrid,
+  house: House,
   clipboardCheck: ClipboardCheck,
   ellipsis: Ellipsis,
   bell: Bell,

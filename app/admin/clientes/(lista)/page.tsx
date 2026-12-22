@@ -7,6 +7,7 @@ import { hoyCR } from "@/lib/fecha";
 import { formatearColones, formatearFechaLarga } from "@/lib/formato";
 import { EmptyState } from "@/components/shared/EmptyState";
 import { usuarioActual } from "@/lib/supabase/usuario";
+import { BotonVolver } from "@/components/shared/BotonVolver";
 
 // Dueño #6, #11 y #5 (odd/tasks/fase-1-2.md S15).
 export default async function ClientesPage() {
@@ -24,7 +25,10 @@ export default async function ClientesPage() {
   if (lista.length === 0) {
     return (
       <div className="flex flex-col gap-5 px-5 pt-[52px] pb-6 lg:px-0 lg:pt-0">
-        <h1 className="text-2xl font-bold lg:text-[32px]">Clientes</h1>
+        <div className="flex items-center gap-3">
+          <BotonVolver href="/admin/mas" aria-label="Volver a Más" />
+          <h1 className="text-2xl font-bold lg:text-[32px]">Clientes</h1>
+        </div>
         <EmptyState icono={Users} titulo="Todavía no tenés clientes" descripcion="Acá vas a ver quién reserva más apenas haya reservas confirmadas." />
       </div>
     );
@@ -32,7 +36,10 @@ export default async function ClientesPage() {
 
   return (
     <div className="flex flex-col gap-6 px-5 pt-[52px] pb-6 lg:px-0 lg:pt-0">
-      <h1 className="text-2xl font-bold lg:text-[32px]">Clientes</h1>
+      <div className="flex items-center gap-3">
+        <BotonVolver href="/admin/mas" aria-label="Volver a Más" />
+        <h1 className="text-2xl font-bold lg:text-[32px]">Clientes</h1>
+      </div>
 
       {inactivos.length > 0 && (
         <section className="flex flex-col gap-2">

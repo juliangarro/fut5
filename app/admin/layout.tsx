@@ -26,9 +26,9 @@ export default async function AdminLayout({ children }: { children: React.ReactN
   }
 
   const itemsBarra = [
-    { href: "/admin", label: "Panel", icono: "layoutGrid" as const },
-    { href: "/admin/validaciones", label: "Validaciones", icono: "clipboardCheck" as const, contador: pendientes },
-    { href: "/admin/horarios", label: "Horarios", icono: "calendar" as const },
+    { href: "/admin", label: "Inicio", icono: "house" as const },
+    { href: "/admin/validaciones", label: "Pagos", icono: "clipboardCheck" as const, contador: pendientes },
+    { href: "/admin/agenda", label: "Agenda", icono: "calendar" as const },
     { href: "/admin/mas", label: "Más", icono: "ellipsis" as const },
   ];
 

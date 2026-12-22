@@ -3,7 +3,7 @@ import { ListaCarga, MARCO, PantallaCarga, TituloCarga } from "@/components/shar
 export default function CargandoResenas() {
   return (
     <PantallaCarga className={MARCO}>
-      <TituloCarga titulo="Reseñas" />
+      <TituloCarga titulo="Reseñas" volver={{ href: "/admin/mas", etiqueta: "Volver a Más" }} />
       <ListaCarga filas={4} conAvatar />
     </PantallaCarga>
   );

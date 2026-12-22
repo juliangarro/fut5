@@ -2,7 +2,7 @@
 
 import Link from "@/components/shared/Enlace";
 import { usePathname } from "next/navigation";
-import { LayoutGrid, ClipboardCheck, Calendar, LandPlot, ChartColumn, Star, Store, CalendarDays, Bell, Users } from "lucide-react";
+import { Calendar, ClipboardCheck, Ellipsis, House, LandPlot } from "lucide-react";
 import { Marca } from "@/components/shared/Marca";
 import { Avatar } from "@/components/shared/Avatar";
 import { cn } from "@/lib/utils";
@@ -11,16 +11,11 @@ import { entradaActiva } from "@/lib/navegacion";
 import { BotonCerrarSesion } from "@/components/shared/BotonCerrarSesion";
 
 const ITEMS = [
-  { href: "/admin", label: "Panel", icono: LayoutGrid },
-  { href: "/admin/validaciones", label: "Validaciones", icono: ClipboardCheck },
-  { href: "/admin/reservas", label: "Reservas", icono: CalendarDays },
-  { href: "/admin/horarios", label: "Horarios", icono: Calendar },
+  { href: "/admin", label: "Inicio", icono: House },
+  { href: "/admin/validaciones", label: "Pagos", icono: ClipboardCheck },
+  { href: "/admin/agenda", label: "Agenda", icono: Calendar },
   { href: "/admin/canchas", label: "Canchas", icono: LandPlot },
-  { href: "/admin/insights", label: "Estadísticas", icono: ChartColumn },
-  { href: "/admin/clientes", label: "Clientes", icono: Users },
-  { href: "/admin/resenas", label: "Reseñas", icono: Star },
-  { href: "/admin/perfil", label: "Mi negocio", icono: Store },
-  { href: "/admin/avisos", label: "Avisos", icono: Bell },
+  { href: "/admin/mas", label: "Más", icono: Ellipsis },
 ];
 const ITEMS_HREFS = ITEMS.map((i) => i.href);
 
@@ -46,7 +41,7 @@ export function SidebarAdmin({
 
       <nav className="flex flex-col gap-1.5">
         {ITEMS.map((item) => {
-          const activo = entradaActiva(ITEMS_HREFS, pathname, "/admin") === item.href;
+          const activo = entradaActiva(ITEMS_HREFS, pathname, "/admin", "/admin/mas") === item.href;
           const Icono = item.icono;
           return (
             <Link
@@ -54,7 +49,7 @@ export function SidebarAdmin({
               href={item.href}
               aria-current={activo ? "page" : undefined}
               className={cn(
-                "flex h-[46px] shrink-0 items-center justify-between gap-2.5 rounded-full px-4 text-[16px] [@media(max-height:760px)]:h-10",
+                "flex h-[52px] shrink-0 items-center justify-between gap-2.5 rounded-full px-4 text-[17px] [@media(max-height:760px)]:h-12",
                 activo ? "bg-primary font-bold text-primary-foreground" : "text-foreground hover:bg-accent"
               )}
             >

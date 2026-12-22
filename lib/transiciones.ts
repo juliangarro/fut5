@@ -15,7 +15,7 @@ export const PESTAÑAS = new Set([
   "/futbolero/perfil",
   "/admin",
   "/admin/validaciones",
-  "/admin/horarios",
+  "/admin/agenda",
   "/admin/mas",
 ]);
 
