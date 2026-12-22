@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { rangoPeriodo, variacionPorcentual } from "./insights";
+import { rangoPeriodo, variacionPorcentual, horaMasLlena } from "./insights";
 
 describe("rangoPeriodo", () => {
   test("período de 7 días sin cruzar mes", () => {
@@ -46,5 +46,15 @@ describe("variacionPorcentual", () => {
     // De ₡0 a ₡115.000 no es "+100%": no hay base para comparar.
     expect(variacionPorcentual(115000, 0)).toBeUndefined();
     expect(variacionPorcentual(0, 0)).toBeUndefined();
+  });
+});
+
+describe("horaMasLlena", () => {
+  const p = (dia: number, hora: number, cantidad: number) => ({ dia, hora, cantidad });
+  test("la que tiene más reservas", () => expect(horaMasLlena([p(5, 20, 4), p(1, 18, 2)])).toEqual({ dia: 5, hora: 20 }));
+  test("con empate, con una sola reserva o sin datos no inventa una", () => {
+    expect(horaMasLlena([p(5, 20, 4), p(1, 18, 4)])).toBeNull();
+    expect(horaMasLlena([p(5, 20, 1)])).toBeNull();
+    expect(horaMasLlena([])).toBeNull();
   });
 });

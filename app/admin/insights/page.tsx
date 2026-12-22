@@ -1,7 +1,8 @@
+import type { ReactNode } from "react";
 import Link from "@/components/shared/Enlace";
-import { Download, Lock } from "lucide-react";
+import { ChevronDown, Download, Lock } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
-import { calcularInsights, PERIODOS, variacionPorcentual, type PeriodoKey } from "@/lib/insights";
+import { calcularInsights, horaMasLlena, PERIODOS, variacionPorcentual, type PeriodoKey } from "@/lib/insights";
 import { calcularInsightsPro } from "@/lib/insightsPro";
 import { nivelDeAcceso } from "@/lib/suscripciones";
 import { StatCard } from "@/components/shared/StatCard";
@@ -9,15 +10,16 @@ import { OcupacionHeatmap } from "@/components/admin/OcupacionHeatmap";
 import { IngresosTrend } from "@/components/admin/IngresosTrend";
 import { Aviso } from "@/components/shared/Aviso";
 import { Card } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
-import { formatearColones, formatearPuntaje } from "@/lib/formato";
-import { cn } from "@/lib/utils";
+import { BotonVolver } from "@/components/shared/BotonVolver";
+import { claseChip } from "@/components/admin/chips";
+import { formatearColones, formatearPuntaje, primeraMayuscula } from "@/lib/formato";
+import { contar } from "@/lib/plural";
 import { usuarioActual } from "@/lib/supabase/usuario";
 
 const ETIQUETAS_PERIODO: Record<PeriodoKey, string> = {
-  "7": "7 días",
-  "30": "30 días",
-  "90": "90 días",
+  "7": "Una semana",
+  "30": "Un mes",
+  "90": "3 meses",
 };
 
 // getDay(): 0=domingo..6=sábado — mismo orden que usan lib/insights.ts
@@ -50,7 +52,7 @@ export default async function InsightsPage({
     calcularInsights(supabase, canchaIds, dias),
     esPro ? calcularInsightsPro(supabase, canchaIds, dias) : Promise.resolve(null),
   ]);
-  const deltaIngresos = variacionPorcentual(datos.ingresos, datos.ingresosPeriodoAnterior);
+  const masLlena = horaMasLlena(datos.heatmap);
 
   // Insights Pro (plan-monetizacion-admin.md sección 2/3): el dashboard
   // base de arriba es gratis para todos — esto es lo único gateado detrás
@@ -58,96 +60,72 @@ export default async function InsightsPage({
   // criterio que el resto del gating (lib/suscripciones.ts).
 
   return (
-    <div className="flex flex-col gap-6 px-5 pt-[52px] pb-8 lg:px-0 lg:pt-0">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-2xl font-bold lg:text-[32px]">Estadísticas</h1>
-        {/* En el teléfono el selector y Exportar no caben en una fila: se acomodan sin salirse. */}
-        <div className="flex flex-wrap items-center gap-3">
-          <div className="flex items-center gap-[5px] rounded-full bg-card p-[5px]">
-            {(Object.keys(PERIODOS) as PeriodoKey[]).map((key) => (
-              <Link
-                key={key}
-                href={`/admin/insights?periodo=${key}`}
-                aria-current={key === periodoKey ? "true" : undefined}
-                className={cn(
-                  "flex h-10 items-center whitespace-nowrap rounded-full px-4 text-sm font-semibold",
-                  key === periodoKey ? "bg-primary text-primary-foreground" : "text-foreground"
-                )}
-              >
-                {ETIQUETAS_PERIODO[key]}
-              </Link>
-            ))}
-          </div>
-          <Button
-            variant="outline"
-            nativeButton={false}
-            render={<a href={`/api/insights/exportar?periodo=${periodoKey}`} />}
+    <div className="flex flex-col gap-5 px-5 pt-[52px] pb-8 lg:px-0 lg:pt-0">
+      <div className="flex items-center gap-3">
+        <BotonVolver href="/admin/mas" aria-label="Volver a Más" />
+        <h1 className="text-2xl font-bold lg:text-[32px]">Cómo va el negocio</h1>
+      </div>
+      <nav aria-label="Período" className="flex flex-wrap gap-2">
+        {(Object.keys(PERIODOS) as PeriodoKey[]).map((key) => (
+          <Link
+            key={key}
+            href={`/admin/insights?periodo=${key}`}
+            replace
+            aria-current={key === periodoKey ? "true" : undefined}
+            className={claseChip(key === periodoKey)}
           >
-            <Download />
-            Exportar CSV
-          </Button>
-        </div>
+            {ETIQUETAS_PERIODO[key]}
+          </Link>
+        ))}
+      </nav>
+
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4 lg:gap-4">
+        <StatCard label="Entraron" value={formatearColones(datos.ingresos)} delta={variacionPorcentual(datos.ingresos, datos.ingresosPeriodoAnterior)} />
+        <StatCard label="Se alquiló" value={`${datos.ocupacionPct.toFixed(0)}%`} detalle="de las horas" />
+        <StatCard
+          label="Tu hora más llena"
+          value={masLlena ? `${String(masLlena.hora).padStart(2, "0")}:00` : "—"}
+          detalle={masLlena ? primeraMayuscula(DIAS_LARGOS_DOM[masLlena.dia]) : "Todavía no hay una"}
+        />
+        <StatCard label="Se cancelaron" value={`${datos.tasaCancelacionPct.toFixed(0)}%`} detalle="de las reservas" />
       </div>
 
-      <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-        <StatCard
-          label="Ingresos confirmados"
-          value={formatearColones(datos.ingresos)}
-          delta={deltaIngresos}
-        />
-        <StatCard
-          label="Ocupación"
-          value={`${datos.ocupacionPct.toFixed(0)}%`}
-          detalle="de los horarios publicados"
-        />
-        <StatCard
-          label="Tasa de cancelación"
-          value={`${datos.tasaCancelacionPct.toFixed(0)}%`}
-          subiendoEsBueno={false}
-        />
-        <StatCard
-          label="Calificación promedio"
-          value={datos.ratingPromedio !== null ? formatearPuntaje(datos.ratingPromedio) : "—"}
-          detalle={datos.totalCalificaciones > 0 ? `${datos.totalCalificaciones} ${datos.totalCalificaciones === 1 ? "calificación" : "calificaciones"}` : undefined}
-        />
+      <div className="flex flex-col divide-y divide-border overflow-hidden rounded-panel bg-card">
+        <Desplegable titulo="Mapa de horas">
+          <OcupacionHeatmap datos={datos.heatmap} />
+        </Desplegable>
+        <Desplegable titulo="Ingresos por semana">
+          <IngresosTrend datos={datos.ingresosPorSemana} />
+        </Desplegable>
+        <Desplegable titulo="Calificación y clientes que vuelven">
+          <div className="flex flex-col gap-3 text-[16px]">
+            <p>
+              {datos.ratingPromedio !== null
+                ? `★ ${formatearPuntaje(datos.ratingPromedio)} en ${contar(datos.totalCalificaciones, "reseña")}`
+                : "Sin reseñas en este período."}
+            </p>
+            {datos.clientesTop.length === 0 ? (
+              <p className="text-neutral-800">Todavía no hay clientes con reservas confirmadas en este período.</p>
+            ) : (
+              <>
+                {datos.proporcionRecurrentesPct !== null && <p>{datos.proporcionRecurrentesPct.toFixed(0)}% de tus clientes ya volvió.</p>}
+                <ul className="flex flex-col divide-y divide-border">
+                  {datos.clientesTop.map((c) => (
+                    <li key={c.futboleroId} className="flex items-center justify-between gap-3 py-2.5">
+                      <span className="min-w-0 break-words">{c.nombre}</span>
+                      <span className="shrink-0 text-neutral-800">{contar(c.reservasConfirmadas, "reserva")}</span>
+                    </li>
+                  ))}
+                </ul>
+              </>
+            )}
+          </div>
+        </Desplegable>
+        <a href={`/api/insights/exportar?periodo=${periodoKey}`} className="flex min-h-[60px] items-center justify-between gap-3 px-5 text-[17px] font-semibold hover:bg-accent">
+          Descargar para Excel
+          <Download className="size-5 shrink-0 text-neutral-700" aria-hidden="true" />
+        </a>
       </div>
-
-      <Card className="gap-4 px-6 py-[22px]">
-        <h2 className="text-[19px] font-bold">Ocupación por día y hora</h2>
-        <OcupacionHeatmap datos={datos.heatmap} />
-      </Card>
-
-      <Card className="gap-4 px-6 py-[22px]">
-        <h2 className="text-[19px] font-bold">Ingresos por semana</h2>
-        <IngresosTrend datos={datos.ingresosPorSemana} />
-      </Card>
-
-      <Card className="gap-4 px-6 py-[22px]">
-        <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
-          <h2 className="text-[19px] font-bold">Clientes recurrentes</h2>
-          {datos.proporcionRecurrentesPct !== null && (
-            <span className="text-sm text-muted-foreground">
-              {datos.proporcionRecurrentesPct.toFixed(0)}% del período
-            </span>
-          )}
-        </div>
-        {datos.clientesTop.length === 0 ? (
-          <p className="py-4 text-center text-sm text-muted-foreground">
-            Todavía no hay clientes con reservas confirmadas en este período.
-          </p>
-        ) : (
-          <ul className="flex flex-col divide-y divide-border">
-            {datos.clientesTop.map((c) => (
-              <li key={c.futboleroId} className="flex items-center justify-between py-2.5 text-[15px]">
-                <span>{c.nombre}</span>
-                <span className="text-muted-foreground">
-                  {c.reservasConfirmadas} confirmada{c.reservasConfirmadas > 1 ? "s" : ""}
-                </span>
-              </li>
-            ))}
-          </ul>
-        )}
-      </Card>
 
       {!esPro && (
         <Card className="gap-2 px-6 py-[22px]">
@@ -225,5 +203,17 @@ export default async function InsightsPage({
         </>
       )}
     </div>
+  );
+}
+
+function Desplegable({ titulo, children }: { titulo: string; children: ReactNode }) {
+  return (
+    <details className="group">
+      <summary className="flex min-h-[60px] cursor-pointer list-none items-center justify-between gap-3 px-5 text-[17px] font-semibold hover:bg-accent [&::-webkit-details-marker]:hidden">
+        {titulo}
+        <ChevronDown className="size-5 shrink-0 text-neutral-700 transition-transform group-open:rotate-180" aria-hidden="true" />
+      </summary>
+      <div className="px-5 pt-1 pb-5">{children}</div>
+    </details>
   );
 }

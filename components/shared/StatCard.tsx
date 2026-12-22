@@ -33,9 +33,10 @@ export function StatCard({
   const esBueno = esPositivo === subiendoEsBueno;
 
   return (
-    <Card className="gap-1.5 px-[22px] py-5">
+    <Card className="gap-1.5 px-4 py-5 sm:px-[22px]">
       <p className="text-sm text-muted-foreground">{label}</p>
-      <p className="text-[30px] font-bold text-foreground">{value}</p>
+      {/* Un monto de millones no entra a 30 px en media pantalla de teléfono. */}
+      <p className={cn("font-bold text-foreground", value.length > 8 ? "text-[22px] leading-[45px] sm:text-[30px]" : "text-[30px]")}>{value}</p>
       {detalle && <p className="text-sm text-neutral-800">{detalle}</p>}
       {hayDelta && (esPositivo || esNegativo) && (
         <p

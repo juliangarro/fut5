@@ -16,6 +16,14 @@ function req(periodo?: string) {
   return new NextRequest(url);
 }
 
+const ENCABEZADO = "Cancha\tFecha\tHora\tCliente\tEstado\tMonto";
+/** Excel necesita la marca de UTF-16; TextDecoder la quita al leer. */
+async function leer(res: Response) {
+  const bytes = new Uint8Array(await res.arrayBuffer());
+  expect([...bytes.slice(0, 2)]).toEqual([0xff, 0xfe]);
+  return new TextDecoder("utf-16le").decode(bytes);
+}
+
 describe("GET /api/insights/exportar", () => {
   test("sin autenticación -> 401", async () => {
     mockCreateClient.mockReturnValue(crearSupabaseMock({ usuario: null }));
@@ -29,7 +37,7 @@ describe("GET /api/insights/exportar", () => {
     );
     const res = await GET(req());
     expect(res.headers.get("Content-Type")).toMatch(/text\/csv/);
-    expect(await res.text()).toBe("cancha,fecha,hora,futbolero,estado,monto\n");
+    expect(await leer(res)).toBe(`${ENCABEZADO}\r\n`);
   });
 
   test("escapa nombres con coma y neutraliza inyección de fórmula (=, +, -, @)", async () => {
@@ -47,13 +55,13 @@ describe("GET /api/insights/exportar", () => {
       })
     );
     const res = await GET(req());
-    const csv = await res.text();
-    const filas = csv.split("\n");
-    expect(filas[0]).toBe("cancha,fecha,hora,futbolero,estado,monto");
+    const csv = await leer(res);
+    const filas = csv.split("\r\n");
+    expect(filas[0]).toBe(ENCABEZADO);
     // La fórmula queda prefijada con comilla simple (el campo en sí no tiene
     // coma/comilla, así que no se envuelve entre comillas); el campo con
     // coma sí va entre comillas.
-    expect(filas[1]).toBe('\'=SUM(A1:A9),2026-09-18,18:00,"Pérez, Juan",confirmada,10000');
+    expect(filas[1]).toBe("'=SUM(A1:A9)\t2026-09-18\t18:00\tPérez, Juan\tconfirmada\t10000");
   });
 
   // Content-Disposition solo se manda en el camino con canchas — el atajo
