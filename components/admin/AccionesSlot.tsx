@@ -6,12 +6,14 @@ import { alternarBloqueo, cambiarPrecio } from "@/app/admin/canchas/[canchaId]/s
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import type { EstadoSlot } from "@/lib/types/database";
+import { useAvisoAlTerminar } from "@/lib/hooks/useAvisoAlTerminar";
 
 /** Bloquear/desbloquear y cambiar precio de un horario libre (dueño #N2, odd S10). */
 export function AccionesSlot({ canchaId, slotId, estado, precio }: { canchaId: string; slotId: string; estado: EstadoSlot; precio: number }) {
   const [pending, startTransition] = useTransition();
   const [editando, setEditando] = useState(false);
   const [nuevoPrecio, setNuevoPrecio] = useState(String(precio));
+  const avisar = useAvisoAlTerminar(pending);
 
   if (estado !== "disponible" && estado !== "bloqueado") return null;
 
@@ -19,7 +21,7 @@ export function AccionesSlot({ canchaId, slotId, estado, precio }: { canchaId: s
     startTransition(async () => {
       try {
         await fn();
-        toast.success(ok);
+        avisar(ok);
         setEditando(false);
       } catch (e) {
         toast.error(e instanceof Error ? e.message : "No se pudo guardar.");
