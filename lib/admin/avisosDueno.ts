@@ -22,7 +22,7 @@ export function avisosDelDueno(avisos: AvisoDueno[], porRevisar: PorRevisar[]): 
     return {
       ...a,
       titulo: "Llegó un pago",
-      cuerpo: a.cuerpo.replace(/ (El horario queda apartado|Revisalo para confirmar).*$/, ""),
+      cuerpo: a.cuerpo.replace(/ (El horario queda apartado|Revisalo para confirmar|Revisalo antes de que venza).*$/, ""),
       url: pendiente ? a.url : null,
       nota: pendiente ? "Por revisar" : "Ya revisado",
     };
