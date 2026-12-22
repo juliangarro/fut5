@@ -30,7 +30,10 @@ export function SelectorCancha({
       // la pantalla desde la que se entró y no a la cancha anterior.
       onValueChange={(id) => router.replace(`/admin/canchas/${id}/${sufijoRuta}`, { transitionTypes: ["nav-lateral"] })}
     >
-      <SelectTrigger className="w-full sm:w-72">
+      <SelectTrigger
+        aria-label={`Cancha: ${canchas.find((c) => c.id === canchaActualId)?.nombre ?? ""}`}
+        className="w-full sm:w-72"
+      >
         <SelectValue>
           {(id: string) => canchas.find((c) => c.id === id)?.nombre ?? id}
         </SelectValue>

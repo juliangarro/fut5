@@ -13,6 +13,7 @@ import { Button } from "@/components/ui/button";
 import { Aviso } from "@/components/shared/Aviso";
 import { BotonConConfirmacion } from "@/components/shared/BotonConConfirmacion";
 import { enviarSinReiniciar } from "@/lib/forms/enviarSinReiniciar";
+import { useAvisoAlTerminar } from "@/lib/hooks/useAvisoAlTerminar";
 
 type Regla = {
   id: string;
@@ -26,6 +27,7 @@ type Regla = {
 export function ReglasHorario({ canchaId, reglas }: { canchaId: string; reglas: Regla[] }) {
   const [state, formAction, pending] = useActionState(crearRegla.bind(null, canchaId), undefined);
   const [borrando, startTransition] = useTransition();
+  const avisar = useAvisoAlTerminar(borrando);
 
   return (
     <div className="flex flex-col gap-4">
@@ -57,7 +59,7 @@ export function ReglasHorario({ canchaId, reglas }: { canchaId: string; reglas: 
                   startTransition(async () => {
                     try {
                       await eliminarRegla(canchaId, r.id);
-                      toast.success("Horario semanal borrado. Las reservas ya hechas se mantienen.");
+                      avisar("Horario semanal borrado. Las reservas ya hechas se mantienen.");
                     } catch {
                       toast.error("No se pudo borrar.");
                     }

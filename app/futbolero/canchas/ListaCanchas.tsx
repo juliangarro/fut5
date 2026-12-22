@@ -159,7 +159,9 @@ export function ListaCanchas({
           {filtradas.length} {filtradas.length === 1 ? "cancha" : "canchas"}
         </span>
         <Select value={orden} onValueChange={(v) => setOrden(v as "rating" | "precio")}>
-          <SelectTrigger className="h-auto gap-1 border-none bg-transparent p-0 text-[16px] font-bold text-terracota-700 hover:bg-transparent">
+          <SelectTrigger
+            aria-label={`Ordenar: ${orden === "precio" ? "menor precio" : "mejor calificadas"}`}
+            className="h-auto gap-1 border-none bg-transparent p-0 text-[16px] font-bold text-terracota-700 hover:bg-transparent">
             <SelectValue>{(v: string) => (v === "precio" ? "Menor precio" : "Mejor calificadas")}</SelectValue>
           </SelectTrigger>
           <SelectContent>

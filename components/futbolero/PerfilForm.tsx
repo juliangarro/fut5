@@ -9,6 +9,7 @@ import { SelectNativo } from "@/components/ui/select-nativo";
 import { Button } from "@/components/ui/button";
 import { Aviso } from "@/components/shared/Aviso";
 import { enviarSinReiniciar } from "@/lib/forms/enviarSinReiniciar";
+import { formatearTelefono } from "@/lib/telefono";
 
 export function PerfilForm({ inicial }: { inicial: DatosPerfil }) {
   const [state, formAction, pending] = useActionState(actualizarPerfil, undefined);
@@ -21,7 +22,7 @@ export function PerfilForm({ inicial }: { inicial: DatosPerfil }) {
       </div>
       <div className="flex flex-col gap-1.5">
         <Label htmlFor="telefono">Teléfono (opcional)</Label>
-        <Input id="telefono" name="telefono" type="tel" inputMode="tel" defaultValue={inicial.telefono ?? ""} placeholder="8888 1234" />
+        <Input id="telefono" name="telefono" type="tel" inputMode="tel" defaultValue={formatearTelefono(inicial.telefono)} placeholder="8888 1234" />
       </div>
       <div className="flex flex-col gap-1.5">
         <Label htmlFor="posicion">Posición en la que jugás</Label>

@@ -9,9 +9,11 @@ import { enlaceWhatsApp, textoInvitacion } from "@/lib/equipos";
 import { guardarImagenEquipo, quitarMiembro, renovarEnlace } from "@/app/futbolero/equipos/actions";
 import { Button } from "@/components/ui/button";
 import { BotonConConfirmacion } from "@/components/shared/BotonConConfirmacion";
+import { useAvisoAlTerminar } from "@/lib/hooks/useAvisoAlTerminar";
 
 export function InvitarEquipo({ nombre, url, esCapitan, equipoId }: { nombre: string; url: string; esCapitan: boolean; equipoId: string }) {
   const [pending, startTransition] = useTransition();
+  const avisar = useAvisoAlTerminar(pending);
   return (
     <div className="flex flex-col gap-2">
       <div className="flex flex-wrap gap-2">
@@ -33,7 +35,7 @@ export function InvitarEquipo({ nombre, url, esCapitan, equipoId }: { nombre: st
           onClick={() =>
             startTransition(async () => {
               await renovarEnlace(equipoId);
-              toast.success("Enlace nuevo listo. El anterior ya no sirve.");
+              avisar("Enlace nuevo listo. El anterior ya no sirve.");
             })
           }
         >
