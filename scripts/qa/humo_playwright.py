@@ -43,9 +43,9 @@ RUTAS = {
                  "/futbolero/equipos/5ea90000-0000-4000-8000-0000000000e1", "/futbolero/amigos", "/futbolero/amigos?q=Be",
                  "/futbolero/jugadores/5ea90000-0000-4000-8000-000000000003", "/futbolero/perfil",
                  "/futbolero/avisos"],
-    "dueno": ["/admin", "/admin/validaciones", "/admin/reservas", "/admin/reservas/nueva", "/admin/horarios",
-              "/admin/canchas", "/admin/canchas/nueva", f"/admin/canchas/{CANCHA}/info",
-              f"/admin/canchas/{CANCHA}/validacion", f"/admin/canchas/{CANCHA}/slots/nueva",
+    "dueno": ["/admin", "/admin/validaciones", "/admin/reservas", "/admin/agenda",
+              "/admin/canchas", "/admin/canchas/nueva", f"/admin/canchas/{CANCHA}",
+              f"/admin/canchas/{CANCHA}/validacion", f"/admin/canchas/{CANCHA}/editar/fotos", f"/admin/canchas/{CANCHA}/editar/descripcion",
               "/admin/clientes", "/admin/resenas", "/admin/insights", "/admin/perfil", "/admin/avisos",
               "/admin/mas"],
 }

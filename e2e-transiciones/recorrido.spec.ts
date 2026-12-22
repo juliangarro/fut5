@@ -256,22 +256,21 @@ test.describe("recorrido completo", () => {
     await page.goto("/admin");
     await ver("panel");
     await ir("/admin/validaciones", "validaciones");
-    await ir("/admin/horarios", "horarios");
+    await ir("/admin/agenda", "agenda");
+    await ir("/admin/reservas", "todas-las-reservas");
+    await ir("/admin/agenda", "agenda-de-vuelta");
     if (telefono) await ir("/admin/mas", "mas");
-    await ir("/admin/reservas", "reservas");
-    await ir("/admin/reservas/nueva", "agregar-reserva");
-    await ir("/admin/reservas", "reservas-de-vuelta");
-    if (telefono) await ir("/admin/mas", "mas-de-vuelta");
     await ir("/admin/canchas", "canchas");
-    await ir(`/admin/canchas/${NORTE}/info`, "info-cancha");
-    // "Volver" regresa a donde se estaba (Mis canchas), no siempre al Panel.
-    actual.pantalla = "info-volver";
-    await page.locator('main a[aria-label="Volver"]').first().click();
-    await page.waitForURL(/\/admin\/canchas$/, { timeout: 10_000 }).catch(() =>
-      hallazgos.push({ pantalla: "info-volver", tipo: "volver", detalle: `desde Información volvió a ${new URL(page.url()).pathname}, no a Mis canchas` })
+    await ir(`/admin/canchas/${NORTE}`, "ficha-cancha");
+    await ir(`/admin/canchas/${NORTE}/editar/descripcion`, "editar-cancha");
+    actual.pantalla = "ficha-volver";
+    await page.locator('main a[aria-label^="Volver"]').first().click();
+    await page.waitForURL(new RegExp(`/admin/canchas/${NORTE}$`), { timeout: 10_000 }).catch(() =>
+      hallazgos.push({ pantalla: "ficha-volver", tipo: "volver", detalle: `desde Editar volvió a ${new URL(page.url()).pathname}, no a la cancha` })
     );
-    await ver("canchas-tras-volver");
-    if (telefono) await ir("/admin/mas", "mas-otra-vez");
+    await ver("ficha-tras-volver");
+    await ir("/admin/canchas", "canchas-de-vuelta");
+    await ir("/admin/mas", "mas-otra-vez");
     await ir("/admin/clientes", "clientes");
     const cliente = page.locator('main a[href^="/admin/clientes/"]:visible').first();
     if (await cliente.count()) {
@@ -281,13 +280,13 @@ test.describe("recorrido completo", () => {
       await ver("cliente");
       await ir("/admin/clientes", "clientes-de-vuelta");
     }
-    if (telefono) await ir("/admin/mas", "mas-al-final");
+    await ir("/admin/mas", "mas-al-final");
     await ir("/admin/insights", "estadisticas");
-    if (telefono) await ir("/admin/mas", "mas-resenas");
+    await ir("/admin/mas", "mas-resenas");
     await ir("/admin/resenas", "resenas");
-    if (telefono) await ir("/admin/mas", "mas-negocio");
+    await ir("/admin/mas", "mas-negocio");
     await ir("/admin/perfil", "mi-negocio");
-    if (telefono) await ir("/admin/mas", "mas-avisos");
+    await ir("/admin/mas", "mas-avisos");
     await ir("/admin/avisos", "avisos");
     await ir("/admin", "panel-de-vuelta");
     guardar(info, "dueño", hallazgos);

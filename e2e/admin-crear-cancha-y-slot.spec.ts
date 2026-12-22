@@ -3,9 +3,8 @@ import { admin as adminDb, limpiar, fechaEnDias } from "./helpers/db";
 import { loginComo } from "./helpers/auth";
 
 // UAT B2/B4/B8 (ver UAT-JOURNEYS.md): admin nuevo (sin canchas todavía)
-// crea su primera cancha, luego un horario para ella (con 1 sola cancha
-// /admin/horarios debe saltar directo al formulario de esa cancha — D6 en
-// el código), y sale por el menú "Más".
+// crea su primera cancha, le carga el horario semanal, lo ve en la Agenda
+// y sale por el menú "Más".
 test.describe("Admin: crear cancha, crear horario, logout", () => {
   const email = `e2e-admin-crea-${Date.now()}@example.com`;
   let canchaId: string | undefined;
@@ -40,27 +39,25 @@ test.describe("Admin: crear cancha, crear horario, logout", () => {
     canchaId = cancha?.id;
     adminId = cancha?.admin_id;
 
-    // Con una sola cancha, /admin/horarios redirige directo al formulario.
-    await page.goto("/admin/horarios");
-    await page.waitForURL(new RegExp(`/admin/canchas/${canchaId}/slots/nueva`));
+    // Crear la cancha lleva a su ficha, donde se carga el horario semanal.
+    await page.getByRole("button", { name: "Agregar horario" }).click();
+    for (const dia of ["lunes", "martes", "miércoles", "jueves", "viernes", "sábado", "domingo"])
+      await page.getByRole("checkbox", { name: dia }).check({ force: true });
+    await page.getByLabel("Precio (₡)").fill("12000");
+    await page.getByRole("button", { name: "Guardar horario" }).click();
+    await expect(page.getByText("Todos los días")).toBeVisible();
 
-    const fechaISO = fechaEnDias(1);
-
-    // Desde la fase 1-2 el horario suelto va dentro de un <details> cerrado,
-    // debajo de los horarios semanales.
-    await page.getByText("Agregar un horario suelto").click();
-    await page.getByLabel("Fecha").fill(fechaISO);
-    await page.getByLabel("Hora inicio").fill("20:00");
-    await page.getByLabel("Hora fin").fill("21:00");
-    // "Precio (₡)" también es la etiqueta del horario semanal: va acotado al suelto.
-    await page.locator("details").getByLabel("Precio (₡)").fill("12000");
-    await page.getByRole("button", { name: "Crear horario" }).click();
-
-    await expect(page.getByText("Horario creado.")).toBeVisible();
+    // Las horas ya están en la agenda, y se puede sumar una suelta.
+    await page.goto(`/admin/agenda?dia=${fechaEnDias(1)}`);
+    await expect(page.getByRole("button", { name: /18:00\s*Libre/ })).toBeVisible();
+    await page.getByRole("button", { name: "Agregar una hora este día" }).click();
+    await page.getByLabel("Empieza").selectOption("10:00");
+    await page.getByRole("button", { name: "Agregar hora", exact: true }).click();
+    await expect(page.getByRole("button", { name: /10:00\s*Libre/ })).toBeVisible();
 
     // Menú "Más" -> salir.
     await page.goto("/admin/mas");
-    await page.getByRole("list").getByRole("link", { name: "Canchas" }).click();
+    await page.getByRole("main").getByRole("link", { name: "Canchas y horario semanal" }).click();
     await page.waitForURL(/\/admin\/canchas(\/|$)/);
     await page.goto("/admin/mas");
     await page.getByRole("main").getByRole("button", { name: "Cerrar sesión" }).click();

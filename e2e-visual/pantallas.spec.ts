@@ -90,14 +90,16 @@ test.describe("futbolero y dueño", () => {
     await captura(page, "futbolero-perfil");
   });
 
-  test("dueño: panel, validaciones y horarios", async ({ page }) => {
+  test("dueño: inicio, pagos, agenda, ficha de cancha y más", async ({ page }) => {
     await loginComo(page, datos.adminEmail, "admin_cancha");
     await page.goto("/admin");
     await captura(page, "admin-panel");
     await page.goto("/admin/validaciones");
     await captura(page, "admin-validaciones");
-    await page.goto(`/admin/canchas/${datos.canchaId}/slots/nueva`);
-    await captura(page, "admin-horarios");
+    await page.goto("/admin/agenda");
+    await captura(page, "admin-agenda");
+    await page.goto(`/admin/canchas/${datos.canchaId}`);
+    await captura(page, "admin-ficha-cancha");
     await page.goto("/admin/mas");
     await captura(page, "admin-mas");
   });
