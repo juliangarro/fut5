@@ -1,202 +1,135 @@
+import type { ReactNode } from "react";
+import { ChevronRight, CircleCheck, LandPlot } from "lucide-react";
 import Link from "@/components/shared/Enlace";
-import { ClipboardCheck, CircleCheck, Plus, LandPlot } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
-import { vencerReservasAlVuelo } from "@/lib/vencerAlVuelo";
-import { datosPanel } from "@/lib/admin/panel";
-import { Button } from "@/components/ui/button";
-import { EmptyState } from "@/components/shared/EmptyState";
-import { FotoCancha } from "@/components/shared/FotoCancha";
-import { StatCard } from "@/components/shared/StatCard";
-import { formatearColones, formatearDiaCorto, formatearFechaLarga, formatearHora, formatearPuntaje } from "@/lib/formato";
-import { hoyCR } from "@/lib/fecha";
 import { usuarioActual } from "@/lib/supabase/usuario";
+import { vencerReservasAlVuelo } from "@/lib/vencerAlVuelo";
+import { cargarHoras } from "@/lib/admin/agendaDia";
+import { contarPendientes } from "@/lib/admin/contarPendientes";
+import { partidosDeInicio, type HoraAgenda } from "@/lib/admin/horas";
+import { hoyCR, sumarDiasCR } from "@/lib/fecha";
+import { formatearColones, formatearFechaLarga, formatearHora, primeraMayuscula } from "@/lib/formato";
+import { contar } from "@/lib/plural";
+import { buttonVariants } from "@/components/ui/button";
+import { EmptyState } from "@/components/shared/EmptyState";
+import { cn } from "@/lib/utils";
 
-export default async function AdminDashboard() {
+// Inicio responde dos preguntas: ¿tengo pagos por revisar? y ¿quién juega hoy?
+// Los números del negocio están en Más > Cómo va el negocio.
+export default async function InicioAdminPage() {
   const supabase = await createClient();
-  await vencerReservasAlVuelo(supabase);
   const user = await usuarioActual();
   if (!user) return null;
+  const hoy = hoyCR();
+  const semana = Array.from({ length: 7 }, (_, i) => sumarDiasCR(hoy, i));
 
-  const [{ data: perfil }, { data: canchas }, datos] = await Promise.all([
+  const [{ data: perfil }, pendientes, { canchas, horas }] = await Promise.all([
     supabase.from("usuarios").select("nombre").eq("id", user.id).single(),
-    supabase
-      .from("canchas")
-      .select("id, nombre, rating_promedio, fotos")
-      .eq("admin_id", user.id)
-      .order("created_at", { ascending: false }),
-    datosPanel(supabase, user.id),
+    contarPendientes(supabase, user.id),
+    (async () => {
+      const [{ data }] = await Promise.all([
+        supabase.from("canchas").select("id, nombre").eq("admin_id", user.id).order("created_at", { ascending: true }),
+        vencerReservasAlVuelo(supabase),
+      ]);
+      const canchas = data ?? [];
+      return { canchas, horas: await cargarHoras(supabase, canchas.map((c) => c.id), semana) };
+    })(),
   ]);
 
-  const primerNombre = (perfil?.nombre ?? "").split(" ")[0] || "";
-  const canchaPorId = new Map((canchas ?? []).map((c) => [c.id, c]));
+  const primerNombre = (perfil?.nombre ?? "").split(" ")[0];
+  const { deHoy, entranHoy, proximo } = partidosDeInicio(horas, hoy);
+  const nombreCancha = (id: string) => (canchas.length > 1 ? canchas.find((c) => c.id === id)?.nombre : undefined);
 
   return (
-    <div className="flex flex-col gap-6 px-5 pt-[52px] pb-8 lg:px-0 lg:pt-0">
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <div className="flex flex-col gap-1">
-          <p className="text-sm font-semibold text-neutral-700">
-            {(() => {
-              const fecha = formatearFechaLarga(hoyCR());
-              return fecha.charAt(0).toUpperCase() + fecha.slice(1);
-            })()}
-          </p>
-          <h1 className="text-[34px] font-bold">Buenas{primerNombre ? `, ${primerNombre}` : ""}</h1>
-        </div>
-        <Button variant="outline" nativeButton={false} render={<Link href="/admin/canchas/nueva" />}>
-          <Plus />
-          Nueva cancha
-        </Button>
+    <div className="flex flex-col gap-5 px-5 pt-[52px] pb-8 lg:max-w-2xl lg:px-0 lg:pt-0">
+      <div>
+        <p className="text-[15px] font-semibold text-neutral-700">{primeraMayuscula(formatearFechaLarga(hoy))}</p>
+        <h1 className="text-[32px] font-bold break-words">Buenas{primerNombre && `, ${primerNombre}`}</h1>
       </div>
 
-      <Link
-        href="/admin/validaciones"
-        className={
-          datos.pendientes.total > 0
-            ? "flex flex-wrap items-center gap-x-[22px] gap-y-4 rounded-panel border border-terracota-300 bg-terracota-100 px-5 py-5 lg:flex-nowrap lg:px-7 lg:py-6"
-            : "flex flex-wrap items-center gap-x-[22px] gap-y-4 rounded-panel border border-sage-300 bg-sage-100 px-5 py-5 lg:flex-nowrap lg:px-7 lg:py-6"
-        }
-      >
-        <div
-          className={
-            datos.pendientes.total > 0
-              ? "flex size-[58px] shrink-0 items-center justify-center rounded-full bg-brand"
-              : "flex size-[58px] shrink-0 items-center justify-center rounded-full bg-sage-700"
-          }
-        >
-          {datos.pendientes.total > 0 ? (
-            <ClipboardCheck className="size-7 text-background" aria-hidden="true" />
-          ) : (
-            <CircleCheck className="size-7 text-background" aria-hidden="true" />
-          )}
-        </div>
-        <div className="flex min-w-0 flex-1 basis-48 flex-col gap-1">
-          {datos.pendientes.total > 0 ? (
-            <>
-              <p className="text-[22px] font-bold text-terracota-900">
-                {datos.pendientes.total} comprobante{datos.pendientes.total > 1 ? "s" : ""} por validar
-              </p>
-              <p className="text-base text-terracota-900">
-                Cada horario queda apartado hasta que confirmes o rechaces el comprobante.
-              </p>
-            </>
-          ) : (
-            <p className="text-[22px] font-bold text-sage-900">Estás al día</p>
-          )}
-        </div>
-        <span
-          aria-hidden="true"
-          className={
-            datos.pendientes.total > 0
-              ? "inline-flex h-11 w-full shrink-0 items-center justify-center rounded-full bg-primary px-5 text-base font-semibold text-primary-foreground sm:w-auto"
-              : "inline-flex h-11 w-full shrink-0 items-center justify-center rounded-full border border-border bg-transparent px-5 text-base font-semibold sm:w-auto"
-          }
-        >
-          Ir a la cola
-        </span>
-      </Link>
-
-      <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-        <StatCard
-          label="Reservas hoy"
-          value={String(datos.reservasHoy)}
-          delta={datos.reservasHoyDeltaAyer ?? undefined}
-          caption="que ayer"
-          unidadDelta="cantidad"
-        />
-        <StatCard label="Ingresos hoy" value={formatearColones(datos.ingresosHoy)} detalle="confirmados" />
-        <StatCard label="Ocupación (7 días)" value={`${datos.ocupacionSemana.toFixed(0)}%`} />
-        <StatCard
-          label="Calificación"
-          value={datos.rating !== null ? formatearPuntaje(datos.rating) : "—"}
-          detalle={datos.totalCalificaciones > 0 ? `${datos.totalCalificaciones} ${datos.totalCalificaciones === 1 ? "calificación" : "calificaciones"}` : undefined}
-        />
-      </div>
-
-      {(canchas ?? []).length === 0 ? (
+      {canchas.length === 0 ? (
         <EmptyState
           icono={LandPlot}
-          titulo="Todavía no registraste ninguna cancha"
-          descripcion="Creá tu primera cancha para empezar a recibir reservas."
+          titulo="Todavía no tenés canchas"
+          descripcion="Creá la primera para empezar a recibir reservas."
           accion={{ texto: "Crear cancha", href: "/admin/canchas/nueva" }}
         />
       ) : (
-        <div className="flex flex-col gap-4 lg:flex-row">
-          <div className="flex flex-1 flex-col gap-4 rounded-panel bg-card px-6 py-[22px]">
-            <div className="flex items-center justify-between">
-              <h2 className="text-[19px] font-bold">Mis canchas</h2>
-              <Link href="/admin/canchas" className="-my-2 inline-block py-2 text-sm font-semibold text-terracota-700">
-                Ver todas
-              </Link>
-            </div>
-            <ul className="flex flex-col gap-2.5">
-              {(canchas ?? []).map((cancha) => {
-                const primeraFoto = cancha.fotos?.[0];
-                const fotoUrl = primeraFoto
-                  ? supabase.storage.from("fotos-cancha").getPublicUrl(primeraFoto).data.publicUrl
-                  : null;
-                const horarios = datos.horariosSemanaPorCancha[cancha.id] ?? 0;
-                return (
-                  <li key={cancha.id} className="flex flex-wrap items-center gap-3 rounded-fila bg-background px-4 py-3.5">
-                    <FotoCancha url={fotoUrl} alt={cancha.nombre} className="h-14 w-[72px] shrink-0 rounded-thumb" />
-                    <div className="flex min-w-[10rem] flex-1 flex-col gap-0.5">
-                      <p className="text-[17px] font-bold">{cancha.nombre}</p>
-                      {/* Dos líneas fijas: en una sola, el corte cambiaba según la cantidad de horarios. */}
-                      <p className="text-sm text-muted-foreground">
-                        {cancha.rating_promedio > 0 ? `★ ${formatearPuntaje(cancha.rating_promedio)}` : "Sin reseñas"}
-                      </p>
-                      <p className="text-sm text-muted-foreground">
-                        {horarios} horario{horarios === 1 ? "" : "s"} esta semana
-                      </p>
-                    </div>
-                    <div className="flex gap-2">
-                      <Button
-                        variant="outline"
-                        size="sm"
-                        nativeButton={false}
-                        render={<Link href={`/admin/canchas/${cancha.id}/info`} />}
-                      >
-                        Info
-                      </Button>
-                      <Button
-                        variant="outline"
-                        size="sm"
-                        nativeButton={false}
-                        render={<Link href={`/admin/canchas/${cancha.id}/slots/nueva`} />}
-                      >
-                        Horarios
-                      </Button>
-                    </div>
-                  </li>
-                );
-              })}
-            </ul>
-          </div>
-
-          <div className="flex flex-col gap-4 rounded-panel bg-card px-6 py-[22px] lg:w-80">
-            <h2 className="text-[19px] font-bold">Próximos partidos</h2>
-            {datos.proximosPartidos.length === 0 ? (
-              <p className="text-sm text-muted-foreground">No hay partidos confirmados próximos.</p>
+        <>
+          <Pagos total={pendientes} />
+          <section className="flex flex-col gap-2 rounded-panel bg-card px-5 py-5">
+            <h2 className="text-[20px] font-bold">Hoy juegan</h2>
+            {deHoy.length > 0 ? (
+              <>
+                <ul className="flex flex-col divide-y divide-border">
+                  {deHoy.map((h) => (
+                    <Partido key={h.slotId} hora={h} cancha={nombreCancha(h.canchaId)} />
+                  ))}
+                </ul>
+                <p className="text-[16px] text-neutral-800">Hoy entran {formatearColones(entranHoy)} confirmados</p>
+              </>
+            ) : horas.length === 0 ? (
+              <>
+                <p className="text-[16px] text-neutral-800">Todavía no hay horas para alquilar esta semana.</p>
+                <EnlaceBoton href={canchas.length === 1 ? `/admin/canchas/${canchas[0].id}` : "/admin/canchas"}>Poner el horario</EnlaceBoton>
+              </>
             ) : (
-              <ul className="flex flex-col gap-3">
-                {datos.proximosPartidos.map((partido) => (
-                  <li key={partido.reservaId} className="flex items-center gap-3">
-                    <div className="flex w-16 shrink-0 flex-col">
-                      <p className="text-xs text-muted-foreground">{formatearDiaCorto(partido.fecha, hoyCR())}</p>
-                      <p className="text-[15px] font-bold">{formatearHora(partido.horaInicio)}</p>
-                    </div>
-                    <div className="flex flex-col gap-0.5">
-                      <p className="text-[15px] font-semibold">{partido.futboleroNombre}</p>
-                      <p className="text-sm text-muted-foreground">
-                        {canchaPorId.get(partido.canchaId)?.nombre ?? "Cancha"} · {formatearColones(partido.monto)}
-                      </p>
-                    </div>
-                  </li>
-                ))}
-              </ul>
+              <p className="text-[16px] text-neutral-800">
+                Hoy no hay partidos confirmados.
+                {proximo?.reserva && (
+                  <>
+                    <br />
+                    El próximo: {formatearFechaLarga(proximo.fecha).split(" de ")[0]} a las {formatearHora(proximo.horaInicio)},{" "}
+                    <span className="break-words">{proximo.reserva.cliente}</span>.
+                  </>
+                )}
+              </p>
             )}
-          </div>
-        </div>
+            {horas.length > 0 && <EnlaceBoton href="/admin/agenda">Ver agenda</EnlaceBoton>}
+          </section>
+        </>
       )}
     </div>
+  );
+}
+
+function Pagos({ total }: { total: number }) {
+  if (total === 0) {
+    return (
+      <p className="flex items-center gap-3 rounded-panel bg-sage-100 px-5 py-4 text-[18px] font-semibold text-sage-900">
+        <CircleCheck className="size-6 shrink-0" aria-hidden="true" />
+        No hay pagos por revisar
+      </p>
+    );
+  }
+  return (
+    <Link
+      href="/admin/validaciones"
+      className="flex flex-col gap-4 rounded-panel border border-terracota-300 bg-terracota-100 px-5 py-5 text-terracota-900 sm:flex-row sm:items-center sm:justify-between"
+    >
+      <span className="text-[22px] leading-tight font-bold">Tenés {contar(total, "pago")} por revisar</span>
+      <span className={buttonVariants({ size: "lg" })}>Revisar</span>
+    </Link>
+  );
+}
+
+function Partido({ hora: h, cancha }: { hora: HoraAgenda; cancha?: string }) {
+  return (
+    <li className="flex items-center gap-4 py-3">
+      <span className="w-[54px] shrink-0 text-[19px] font-bold">{formatearHora(h.horaInicio)}</span>
+      <span className="min-w-0 flex-1">
+        <span className="block text-[17px] font-semibold break-words">{h.reserva?.cliente}</span>
+        {cancha && <span className="block text-[15px] text-neutral-800">{cancha}</span>}
+      </span>
+    </li>
+  );
+}
+
+function EnlaceBoton({ href, children }: { href: string; children: ReactNode }) {
+  return (
+    <Link href={href} className={cn(buttonVariants({ variant: "outline", size: "lg" }), "mt-2")}>
+      {children}
+      <ChevronRight aria-hidden="true" />
+    </Link>
   );
 }

@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { diasDeLaTira, enRangoDeAgenda, esFechaValida, etiquetaDia, HORAS_DEL_DIA, horasVisibles, sumarMinutos, textoDuracion, type HoraAgenda } from "./horas";
+import { diasDeLaTira, enRangoDeAgenda, esFechaValida, etiquetaDia, HORAS_DEL_DIA, horasVisibles, partidosDeInicio, sumarMinutos, textoDuracion, type HoraAgenda } from "./horas";
 
 const hora = (h: Partial<HoraAgenda>): HoraAgenda => ({
   slotId: "s", canchaId: "c1", fecha: "2026-12-25", horaInicio: "18:00:00", horaFin: "19:00:00",
@@ -51,5 +51,25 @@ describe("horas y duraciones", () => {
   test("duración en palabras", () => {
     expect(textoDuracion(90)).toBe("1 hora y media");
     expect(textoDuracion(45)).toBe("45 minutos");
+  });
+});
+
+describe("partidosDeInicio", () => {
+  const con = (fecha: string, horaInicio: string, r: Partial<NonNullable<HoraAgenda["reserva"]>> = {}) =>
+    hora({ slotId: `${fecha}${horaInicio}`, fecha, horaInicio, reserva: { ...reserva, monto: 1000, ...r } });
+
+  test("hoy: solo confirmados, por hora y con su suma", () => {
+    const r = partidosDeInicio(
+      [con("2026-12-22", "20:00:00"), con("2026-12-22", "18:00:00"), con("2026-12-22", "19:00:00", { estado: "pendiente_validacion" })],
+      "2026-12-22"
+    );
+    expect(r.deHoy.map((h) => h.horaInicio)).toEqual(["18:00:00", "20:00:00"]);
+    expect(r.entranHoy).toBe(2000);
+    expect(r.proximo).toBeUndefined();
+  });
+  test("sin partidos hoy, el próximo es el más cercano", () => {
+    const r = partidosDeInicio([con("2026-12-24", "18:00:00"), con("2026-12-23", "21:00:00"), hora({ fecha: "2026-12-22" })], "2026-12-22");
+    expect(r.deHoy).toEqual([]);
+    expect(r.proximo?.fecha).toBe("2026-12-23");
   });
 });

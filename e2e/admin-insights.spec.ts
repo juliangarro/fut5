@@ -25,19 +25,19 @@ test.describe("Admin: dashboard de estadísticas no explota sin datos", () => {
     await loginComo(page, seed.adminEmail, "admin_cancha");
 
     await page.goto("/admin/insights");
-    await expect(page.getByRole("heading", { name: "Estadísticas" })).toBeVisible();
-    await expect(page.getByText("Ingresos confirmados", { exact: true })).toBeVisible();
-    await expect(page.getByText("Ocupación", { exact: true })).toBeVisible();
-    await expect(page.getByText("Tasa de cancelación")).toBeVisible();
-    await expect(page.getByText("Calificación promedio")).toBeVisible();
-    await expect(page.getByText("Ocupación por día y hora")).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Cómo va el negocio" })).toBeVisible();
+    await expect(page.getByText("Entraron", { exact: true })).toBeVisible();
+    await expect(page.getByText("Se alquiló", { exact: true })).toBeVisible();
+    await expect(page.getByText("Tu hora más llena")).toBeVisible();
+    await expect(page.getByText("Se cancelaron")).toBeVisible();
+    await expect(page.getByText("Mapa de horas")).toBeVisible();
     await expect(page.getByText("Ingresos por semana")).toBeVisible();
 
     // Los otros períodos también deben cargar sin tirar un error de servidor.
     await page.goto("/admin/insights?periodo=7");
-    await expect(page.getByRole("heading", { name: "Estadísticas" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Cómo va el negocio" })).toBeVisible();
     await page.goto("/admin/insights?periodo=90");
-    await expect(page.getByRole("heading", { name: "Estadísticas" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Cómo va el negocio" })).toBeVisible();
 
     // page.waitForEvent("download") resultó poco confiable contra el dev
     // server (Turbopack) en esta máquina -- el mismo request, repetido,
@@ -47,15 +47,11 @@ test.describe("Admin: dashboard de estadísticas no explota sin datos", () => {
     // la respuesta HTTP directamente (misma sesión/cookies que `page`) y se
     // verifica el contenido real: status, header de descarga, y que el CSV
     // tenga al menos la fila de encabezado.
-    // El botón se renderiza como <a href> por debajo (para que el navegador
-    // pueda manejarlo como descarga nativa), pero el componente Button de
-    // base-ui fuerza role="button" en el accessibility tree -- por eso
-    // getByRole("link", ...) nunca resolvía, en ningún run.
-    const exportUrl = await page.getByRole("button", { name: "Exportar CSV" }).getAttribute("href");
+    const exportUrl = await page.getByRole("link", { name: "Descargar para Excel" }).getAttribute("href");
     const respuesta = await page.request.get(exportUrl!);
     expect(respuesta.status()).toBe(200);
     expect(respuesta.headers()["content-disposition"]).toMatch(/^attachment;.*\.csv"$/);
-    const csv = await respuesta.text();
-    expect(csv.split("\n")[0]).toBe("cancha,fecha,hora,futbolero,estado,monto");
+    const csv = new TextDecoder("utf-16le").decode(await respuesta.body());
+    expect(csv.split("\r\n")[0]).toBe("Cancha\tFecha\tHora\tCliente\tEstado\tMonto");
   });
 });

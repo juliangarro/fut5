@@ -3,14 +3,14 @@ import { idsDeFutboleros } from "@/lib/clienteReserva";
 import { vencerReservasAlVuelo } from "@/lib/vencerAlVuelo";
 import { hoyCR } from "@/lib/fecha";
 import { obtenerUrlComprobanteFirmada } from "@/lib/obtenerUrlComprobanteFirmada";
-import { ColaValidacion, type ItemCola } from "@/components/ColaValidacion";
-import { ColaAportes, type ItemAporte } from "@/components/ColaAportes";
+import { ColaPagos, type Pago } from "@/components/ColaPagos";
 import { usuarioActual } from "@/lib/supabase/usuario";
 
 // Cola global: agrega pendiente_validacion de TODAS las canchas del admin
-// (doc plan-ui-ux-canchas-fut5-cr.md 6.2) — es la pantalla de mayor
+// y los aportes de cobro grupal (doc plan-ui-ux-canchas-fut5-cr.md 6.2) — es la pantalla de mayor
 // frecuencia de uso, por eso no está recortada por cancha individual.
-export default async function ValidacionesPage() {
+export default async function PagosPage({ searchParams }: { searchParams: Promise<{ reserva?: string }> }) {
+  const { reserva: abrir } = await searchParams;
   const supabase = await createClient();
   const user = await usuarioActual();
   if (!user) return null;
@@ -30,7 +30,7 @@ export default async function ValidacionesPage() {
       const { data: slots } = canchaIds.length
         ? await supabase
             .from("slots")
-            .select("id, fecha, hora_inicio, hora_fin, cancha_id")
+            .select("id, fecha, hora_inicio, cancha_id")
             .in("cancha_id", canchaIds)
         : { data: [] };
       return { canchas: canchas ?? [], slots: slots ?? [] };
@@ -40,11 +40,11 @@ export default async function ValidacionesPage() {
   const slotPorId = new Map(slots.map((s) => [s.id, s]));
   const slotIds = slots.map((s) => s.id);
 
-  const cargarCola = async (): Promise<ItemCola[]> => {
+  const cargarCola = async (): Promise<Pago[]> => {
     const { data: reservas } = slotIds.length
       ? await supabase
           .from("reservas")
-          .select("id, futbolero_id, slot_id, monto, comprobante_url, expira_at")
+          .select("id, futbolero_id, slot_id, monto, comprobante_url")
           .eq("estado", "pendiente_validacion")
           .in("slot_id", slotIds)
           .order("comprobante_subido_at", { ascending: true })
@@ -70,22 +70,20 @@ export default async function ValidacionesPage() {
       const cancha = canchaPorId.get(slot.cancha_id);
       const futbolero = futboleroPorId.get(reserva.futbolero_id ?? "");
       return {
-        reservaId: reserva.id,
-        canchaId: slot.cancha_id,
+        tipo: "reserva" as const,
+        id: reserva.id,
         canchaNombre: cancha?.nombre ?? "Cancha",
-        futboleroNombre: futbolero?.nombre ?? "Futbolero",
-        futboleroTelefono: futbolero?.telefono ?? null,
+        nombre: futbolero?.nombre ?? "Jugador",
+        telefono: futbolero?.telefono ?? null,
         fecha: slot.fecha,
         horaInicio: slot.hora_inicio,
-        horaFin: slot.hora_fin,
         monto: reserva.monto,
         comprobanteUrlFirmada: urls[i],
-        expiraAt: reserva.expira_at,
       };
     });
   };
 
-  const cargarAportes = async (): Promise<ItemAporte[]> => {
+  const cargarAportes = async (): Promise<Pago[]> => {
     const { data: reservasGrupales } = slotIds.length
       ? await supabase
           .from("reservas")
@@ -129,25 +127,20 @@ export default async function ValidacionesPage() {
       const cancha = canchaPorId.get(slot.cancha_id);
       const organizador = organizadorPorId.get(reservaGrupal.futbolero_id ?? "");
       return {
-        aporteId: aporte.id,
+        tipo: "aporte" as const,
+        id: aporte.id,
         nombre: aporte.nombre,
+        telefono: null,
         monto: aporte.monto,
         comprobanteUrlFirmada: url,
         canchaNombre: cancha?.nombre ?? "Cancha",
-        organizadorNombre: organizador?.nombre ?? "Futbolero",
+        organizador: organizador?.nombre ?? "otro jugador",
         fecha: slot.fecha,
         horaInicio: slot.hora_inicio,
-        horaFin: slot.hora_fin,
       };
     });
   };
 
-  const [items, itemsAportes] = await Promise.all([cargarCola(), cargarAportes()]);
-
-  return (
-    <>
-      <ColaValidacion items={items} hoy={hoyCR()} />
-      <ColaAportes items={itemsAportes} hoy={hoyCR()} />
-    </>
-  );
+  const [reservas, aportes] = await Promise.all([cargarCola(), cargarAportes()]);
+  return <ColaPagos pagos={[...reservas, ...aportes]} hoy={hoyCR()} abrir={abrir} />;
 }

@@ -88,9 +88,10 @@ export function OcupacionHeatmap({
           style={{ gridTemplateColumns: `auto repeat(${horas.length}, minmax(0, 1fr))` }}
         >
           <div />
-          {horas.map((h) => (
-            <div key={h} className="text-center text-[12px] text-muted-foreground">
-              {h}
+          {horas.map((h, i) => (
+            <div key={h} className="text-center text-[12px] whitespace-nowrap text-muted-foreground">
+              {/* Con muchas horas los números se encimaban: va uno cada tres. */}
+              {(horas.length <= 12 || i % 3 === 0) && h}
             </div>
           ))}
           {ORDEN_JS_DAY.map((diaJs, i) => (

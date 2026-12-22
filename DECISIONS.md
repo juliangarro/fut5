@@ -3,11 +3,21 @@
 Ver SPEC.md 10.7. Registro breve de decisiones no cubiertas explícitamente por
 SPEC.md, para que el siguiente agente no tenga que re-descubrir el contexto.
 
+## 2026-12-22 — Recorrido contra el staging real desde GitHub
+
+**Qué:** `e2e-staging/` (npm run test:staging, workflow "Staging real") usa staging como el dueño y como Ana, en teléfono y escritorio, y deshace lo que crea. Las capturas van a la rama `evidencia/transiciones`, carpeta `staging`.
+
+**Por qué:** la sesión en la nube no llega a staging y dependía de que la computadora de Julián estuviera prendida para probar ahí. Entra con la contraseña de las cuentas ficticias que ya está en `scripts/staging/README.md`.
+
+**A vigilar:** deja reservas canceladas y rechazadas de prueba en staging. El spec se niega a correr si la dirección no dice "staging".
+
 ## 2026-12-22 — Dueño: Agenda de un día, menú de 5 y ficha de cancha
 
 **Qué:** Horarios y Reservas se unen en `/admin/agenda`: un día y una cancha a la vez, y las acciones de una hora (anotar, bloquear, cambiar precio, marcar si llegó) salen en un panel al tocarla. El menú baja de 10 a 5 (Inicio, Pagos, Agenda, Canchas, Más) y a 4 en el teléfono. El horario semanal y los datos de la cancha viven en `/admin/canchas/[id]`, y cada parte se edita y se guarda por separado. Las direcciones viejas redirigen.
 
 **Por qué:** Julián, poniéndose en el lugar de "un señor que quiere un proceso simple": Horarios tenía 450 palabras, 134 controles y 7157 px de alto en staging. Aprobó los bocetos y construir la propuesta completa el 22 dic. Plan en `odd/tasks/pantallas-dueno.md`.
+
+Inicio responde dos preguntas (¿hay pagos por revisar?, ¿quién juega hoy?) y los números pasaron a Más > Cómo va el negocio: 4 datos y el detalle a un toque. Pagos junta reservas y aportes grupales en una sola lista con una pregunta ("¿Te llegaron?"); el globito del menú cuenta los dos. Los avisos de pago dicen "Ya revisado", deducido de la cola al leerlos, sin columna nueva. La descarga es UTF-16 con tabuladores, para que un Excel en español la abra con tildes y columnas.
 
 **A vigilar:** la página trae la semana y el cambio de día usa `history.replaceState`, así que no espera al servidor; un día fuera de esa semana sí. `/admin/validaciones` conserva su dirección porque la usan los avisos ya guardados; solo cambia el nombre visible a Pagos.
 

@@ -18,11 +18,11 @@ Medición de partida en staging (1512×772): Horarios de El Sol Norte, 450 palab
 ## Tasks
 | ID | S | Ruta | Estado |
 |---|---|---|---|
-| T1 | S1 | `app/admin/agenda`, `components/admin/AgendaDia.tsx`, `lib/admin/agendaDia.ts` | en curso |
-| T2 | S2 | `SidebarAdmin`, `app/admin/layout.tsx`, `app/admin/mas`, `lib/navegacion.ts` | en curso |
-| T3 | S3 | `app/admin/canchas/[canchaId]/(ficha)`, `.../editar/[seccion]`, `ReglasHorario` | en curso |
-| T4 | S4 | `app/admin/(panel)`, `ColaValidacion`, `ColaAportes` | pendiente |
-| T5 | S5 | `app/admin/insights`, `app/admin/avisos` | pendiente |
+| T1 | S1 | `app/admin/agenda`, `components/admin/AgendaDia.tsx`, `lib/admin/agendaDia.ts` | hecho |
+| T2 | S2 | `SidebarAdmin`, `app/admin/layout.tsx`, `app/admin/mas`, `lib/navegacion.ts` | hecho |
+| T3 | S3 | `app/admin/canchas/[canchaId]/(ficha)`, `.../editar/[seccion]`, `ReglasHorario` | hecho |
+| T4 | S4 | `app/admin/(panel)`, `ColaPagos` | hecho |
+| T5 | S5 | `app/admin/insights`, `app/admin/avisos`, `lib/admin/avisosDueno.ts` | hecho |
 | T6 | S1–S6 | recorrido en staging, teléfono y escritorio, dueño y jugador | pendiente |
 
 ## Direcciones que cambian
@@ -30,3 +30,5 @@ Las viejas siguen andando y llevan a la nueva: `/admin/horarios` y `/admin/canch
 
 ## Log
 - 22 dic · T1–T3 construidas y recorridas en local (390 y 1366 px): anotar con nombre XSS, cancelar, bloquear y deshacer, precio, hora que se cruza, fecha lejana, día pasado, dirección inválida, horario semanal, SINPE inválido. Sin errores de consola. Agenda en teléfono: 41 palabras y 13 controles.
+- 22 dic · T1–T3 en feat (PR 25): QA automática 146 pantallas, 0 hallazgos; recorrido del dueño 0 hallazgos.
+- 22 dic · T4–T5 en local (320 a 1366 px): rechazar sin motivo, confirmar, aporte grupal, monto de millones, aviso viejo y nuevo. Error encontrado y arreglado: el contador de pagos no sumaba los aportes de cobros grupales.

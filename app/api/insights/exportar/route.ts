@@ -3,13 +3,31 @@ import { createClient } from "@/lib/supabase/server";
 import { idsDeFutboleros, nombreCliente } from "@/lib/clienteReserva";
 import { rangoPeriodo, PERIODOS, type PeriodoKey } from "@/lib/insights";
 
-function csvEscape(valor: string) {
+const ENCABEZADO = ["Cancha", "Fecha", "Hora", "Cliente", "Estado", "Monto"];
+
+function celda(valor: string) {
   // Prefijo de comilla simple si empieza con un carácter que Excel/Sheets
   // interpreta como inicio de fórmula (CSV/formula injection vía nombre de
   // usuario o cancha, que son texto libre controlado por el usuario).
   const neutralizado = /^[=+\-@\t\r]/.test(valor) ? `'${valor}` : valor;
-  if (/[",\n]/.test(neutralizado)) return `"${neutralizado.replace(/"/g, '""')}"`;
+  if (/["\t\r\n]/.test(neutralizado)) return `"${neutralizado.replace(/"/g, '""')}"`;
   return neutralizado;
+}
+
+/**
+ * UTF-16 con tabuladores: es la forma de CSV que Excel abre bien con doble
+ * clic en cualquier idioma. Con comas, un Excel en español deja todo en una
+ * columna, y en UTF-8 sin marca rompe las tildes.
+ */
+function archivo(filas: string[][], nombre: string) {
+  const texto = [ENCABEZADO, ...filas].map((f) => f.map(celda).join("\t")).join("\r\n");
+  return new NextResponse(new Uint8Array(Buffer.from(`\ufeff${texto}\r\n`, "utf16le")), {
+    headers: {
+      "Content-Type": "text/csv; charset=utf-16le",
+      // Sin este header el navegador muestra el texto en vez de descargarlo.
+      "Content-Disposition": `attachment; filename="${nombre}"`,
+    },
+  });
 }
 
 export async function GET(request: NextRequest) {
@@ -26,17 +44,8 @@ export async function GET(request: NextRequest) {
   const { data: canchas } = await supabase.from("canchas").select("id, nombre").eq("admin_id", user.id);
   const canchaIds = (canchas ?? []).map((c) => c.id);
   const canchaPorId = new Map((canchas ?? []).map((c) => [c.id, c.nombre]));
-  if (canchaIds.length === 0) {
-    return new NextResponse("cancha,fecha,hora,futbolero,estado,monto\n", {
-      headers: {
-        "Content-Type": "text/csv; charset=utf-8",
-        // Bug UAT: faltaba este header acá -- sin él el navegador no fuerza
-        // la descarga y en cambio muestra el CSV como texto plano inline,
-        // a diferencia del camino con canchas más abajo que sí lo tiene.
-        "Content-Disposition": `attachment; filename="reservas_${desde}_a_${hasta}.csv"`,
-      },
-    });
-  }
+  const nombre = `reservas_${desde}_a_${hasta}.csv`;
+  if (canchaIds.length === 0) return archivo([], nombre);
 
   const { data: slots } = await supabase
     .from("slots")
@@ -64,21 +73,14 @@ export async function GET(request: NextRequest) {
   const filas = (reservas ?? []).map((r) => {
     const slot = slotPorId.get(r.slot_id);
     return [
-      csvEscape(canchaPorId.get(slot?.cancha_id ?? "") ?? ""),
+      canchaPorId.get(slot?.cancha_id ?? "") ?? "",
       slot?.fecha ?? "",
       slot?.hora_inicio.slice(0, 5) ?? "",
-      csvEscape(nombreCliente(r, nombrePorId)),
+      nombreCliente(r, nombrePorId),
       r.estado,
       String(r.monto),
-    ].join(",");
+    ];
   });
 
-  const csv = ["cancha,fecha,hora,futbolero,estado,monto", ...filas].join("\n");
-
-  return new NextResponse(csv, {
-    headers: {
-      "Content-Type": "text/csv; charset=utf-8",
-      "Content-Disposition": `attachment; filename="reservas_${desde}_a_${hasta}.csv"`,
-    },
-  });
+  return archivo(filas, nombre);
 }

@@ -35,8 +35,8 @@ test.describe("Camino dorado: admin aprueba y el futbolero lo ve sin recargar", 
       await loginComo(paginaAdmin, seed.adminEmail, "admin_cancha");
       await paginaAdmin.goto("/admin/validaciones");
       await expect(paginaAdmin.getByText(seed.nombreCancha)).toBeVisible();
-      await paginaAdmin.getByRole("button", { name: "Confirmar reserva" }).click();
-      await expect(paginaAdmin.getByRole("button", { name: "Confirmar reserva" })).toHaveCount(0);
+      await paginaAdmin.getByRole("button", { name: "Sí, confirmar reserva" }).click();
+      await expect(paginaAdmin.getByRole("button", { name: "Sí, confirmar reserva" })).toHaveCount(0);
 
       // Sin recargar: el toast + el cambio de estado llegan por
       // postgres_changes (ver ReservaEstado.tsx). Match exacto porque el

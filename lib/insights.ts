@@ -48,6 +48,13 @@ export function variacionPorcentual(actual: number, anterior: number): number | 
   return ((actual - anterior) / anterior) * 100;
 }
 
+/** La hora con más reservas, solo si hay una sola ganadora. */
+export function horaMasLlena(heatmap: DatosInsights["heatmap"]): { dia: number; hora: number } | null {
+  const max = Math.max(0, ...heatmap.map((p) => p.cantidad));
+  const ganadoras = heatmap.filter((p) => p.cantidad === max);
+  return max > 1 && ganadoras.length === 1 ? { dia: ganadoras[0].dia, hora: ganadoras[0].hora } : null;
+}
+
 export type DatosInsights = {
   ingresos: number;
   ingresosPeriodoAnterior: number;

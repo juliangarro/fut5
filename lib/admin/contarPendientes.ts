@@ -1,34 +1,49 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "@/lib/types/database";
+import type { PorRevisar } from "@/lib/admin/avisosDueno";
 
 /**
- * Conteo de reservas `pendiente_validacion` de todas las canchas de un
- * admin, más el `expira_at` más próximo entre ellas. Movido desde
- * app/admin/page.tsx (Fase 3 de plan-rediseno-dale-cancha.md) para
- * reusarlo en el layout (badge del sidebar/barra) y en el panel (banner).
+ * Pagos por revisar en todas las canchas de un dueño: comprobantes de reservas
+ * y aportes de cobros grupales, lo mismo que lista /admin/validaciones. Lo usan
+ * el globito del menú y el aviso de Inicio.
  */
-export async function contarPendientes(
-  supabase: SupabaseClient<Database>,
-  adminId: string
-): Promise<{ total: number; expiraMasProxima: string | null }> {
+export async function contarPendientes(supabase: SupabaseClient<Database>, adminId: string): Promise<number> {
   const { data: canchas } = await supabase.from("canchas").select("id").eq("admin_id", adminId);
   const canchaIds = (canchas ?? []).map((c) => c.id);
-  if (canchaIds.length === 0) return { total: 0, expiraMasProxima: null };
+  if (canchaIds.length === 0) return 0;
 
   const { data: slots } = await supabase.from("slots").select("id").in("cancha_id", canchaIds);
   const slotIds = (slots ?? []).map((s) => s.id);
-  if (slotIds.length === 0) return { total: 0, expiraMasProxima: null };
+  if (slotIds.length === 0) return 0;
 
-  const { data: reservas, count } = await supabase
+  const [{ count: reservas }, { data: grupales }] = await Promise.all([
+    supabase
+      .from("reservas")
+      .select("id", { count: "exact", head: true })
+      .eq("estado", "pendiente_validacion")
+      .in("slot_id", slotIds),
+    supabase.from("reservas").select("id").eq("modo_cobro", "grupal").eq("estado", "creada").in("slot_id", slotIds),
+  ]);
+  if (!grupales?.length) return reservas ?? 0;
+
+  const { count: aportes } = await supabase
+    .from("aportes")
+    .select("id", { count: "exact", head: true })
+    .eq("estado", "comprobante_subido")
+    .in("reserva_id", grupales.map((r) => r.id));
+  return (reservas ?? 0) + (aportes ?? 0);
+}
+
+/** Reservas con comprobante por revisar, para saber qué avisos ya se atendieron. */
+export async function reservasPorRevisar(supabase: SupabaseClient<Database>, adminId: string): Promise<PorRevisar[]> {
+  const { data: canchas } = await supabase.from("canchas").select("id").eq("admin_id", adminId);
+  if (!canchas?.length) return [];
+  const { data: slots } = await supabase.from("slots").select("id").in("cancha_id", canchas.map((c) => c.id));
+  if (!slots?.length) return [];
+  const { data } = await supabase
     .from("reservas")
-    .select("expira_at", { count: "exact" })
+    .select("id, comprobante_subido_at")
     .eq("estado", "pendiente_validacion")
-    .in("slot_id", slotIds)
-    .order("expira_at", { ascending: true, nullsFirst: false })
-    .limit(1);
-
-  return {
-    total: count ?? 0,
-    expiraMasProxima: reservas?.[0]?.expira_at ?? null,
-  };
+    .in("slot_id", slots.map((s) => s.id));
+  return (data ?? []).map((r) => ({ reservaId: r.id, subidoAt: r.comprobante_subido_at }));
 }

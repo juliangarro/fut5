@@ -1,0 +1,64 @@
+# Recorrido del dueño y de una jugadora contra el staging REAL
+# (dale-cancha-staging.vercel.app + fut5-staging), con las cuentas ficticias.
+# Nunca producción. Corre al tocar estas pruebas en la rama de staging o a
+# mano, y espera a que Vercel termine de desplegar ese commit. Las capturas
+# van a la rama evidencia/transiciones, carpeta "staging".
+name: Staging real
+
+on:
+  push:
+    branches: ["feat/fase-1-2-autonomo"]
+    paths:
+      - "e2e-staging/**"
+      - "playwright.staging.config.ts"
+      - ".github/workflows/staging.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  statuses: read
+
+concurrency:
+  group: staging-real
+  cancel-in-progress: false
+
+jobs:
+  recorrido:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - name: Esperar a que Vercel despliegue este commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for i in $(seq 1 40); do
+            estado=$(gh api "repos/$GITHUB_REPOSITORY/commits/$GITHUB_SHA/status" --jq '.statuses[] | select(.context == "Vercel") | .state' | head -1)
+            echo "Vercel: ${estado:-sin estado}"
+            [ "$estado" = success ] && exit 0
+            [ "$estado" = failure ] && exit 1
+            sleep 10
+          done
+          exit 1
+      - name: Recorrer staging
+        run: npx playwright test -c playwright.staging.config.ts
+      - name: Publicar capturas
+        if: always()
+        run: |
+          [ -d test-results ] || exit 0
+          git fetch -q origin evidencia/transiciones:evidencia/transiciones
+          git worktree add -q "$RUNNER_TEMP/evidencia" evidencia/transiciones
+          cd "$RUNNER_TEMP/evidencia"
+          rm -rf staging && mkdir staging
+          cp -r "$GITHUB_WORKSPACE"/test-results/. staging/
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git diff --cached --quiet || git commit -qm "evidencia: staging ($GITHUB_SHA)"
+          git push -q origin evidencia/transiciones || { git pull -q --rebase origin evidencia/transiciones && git push -q origin evidencia/transiciones; }

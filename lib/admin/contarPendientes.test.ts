@@ -6,7 +6,7 @@ describe("contarPendientes", () => {
   test("admin sin canchas -> 0 sin consultar nada más", async () => {
     const supabase = crearSupabaseMock({ tablas: { canchas: [{ data: [] }] } });
     const resultado = await contarPendientes(supabase as never, "admin-1");
-    expect(resultado).toEqual({ total: 0, expiraMasProxima: null });
+    expect(resultado).toBe(0);
   });
 
   test("admin con canchas pero sin slots cargados -> 0", async () => {
@@ -17,30 +17,29 @@ describe("contarPendientes", () => {
       },
     });
     const resultado = await contarPendientes(supabase as never, "admin-1");
-    expect(resultado).toEqual({ total: 0, expiraMasProxima: null });
+    expect(resultado).toBe(0);
   });
 
-  test("cuenta las pendientes y devuelve la expiración más próxima", async () => {
+  test("suma las reservas por revisar y los aportes de cobros grupales", async () => {
     const supabase = crearSupabaseMock({
       tablas: {
         canchas: [{ data: [{ id: "cancha-1" }] }],
         slots: [{ data: [{ id: "slot-1" }, { id: "slot-2" }] }],
-        reservas: [{ data: [{ expira_at: "2026-09-18T20:00:00Z" }], count: 3 }],
+        reservas: [{ data: null, count: 3 }, { data: [{ id: "grupal-1" }] }],
+        aportes: [{ data: null, count: 2 }],
       },
     });
-    const resultado = await contarPendientes(supabase as never, "admin-1");
-    expect(resultado).toEqual({ total: 3, expiraMasProxima: "2026-09-18T20:00:00Z" });
+    expect(await contarPendientes(supabase as never, "admin-1")).toBe(5);
   });
 
-  test("sin filas de reserva pendientes -> expiraMasProxima null aunque count sea 0", async () => {
+  test("sin cobros grupales abiertos no consulta aportes", async () => {
     const supabase = crearSupabaseMock({
       tablas: {
         canchas: [{ data: [{ id: "cancha-1" }] }],
         slots: [{ data: [{ id: "slot-1" }] }],
-        reservas: [{ data: [], count: 0 }],
+        reservas: [{ data: null, count: 1 }, { data: [] }],
       },
     });
-    const resultado = await contarPendientes(supabase as never, "admin-1");
-    expect(resultado).toEqual({ total: 0, expiraMasProxima: null });
+    expect(await contarPendientes(supabase as never, "admin-1")).toBe(1);
   });
 });
