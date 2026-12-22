@@ -22,4 +22,15 @@ describe("SelectNativo", () => {
       expect(lista).toHaveClass(clase);
     }
   });
+
+  it("dibuja su propia flecha con el mismo margen que el selector de cancha", () => {
+    render(
+      <SelectNativo aria-label="lista">
+        <option>uno</option>
+      </SelectNativo>,
+    );
+    const lista = screen.getByLabelText("lista");
+    expect(lista).toHaveClass("appearance-none", "pr-10");
+    expect(lista.parentElement?.querySelector("svg")).toHaveClass("right-4");
+  });
 });
