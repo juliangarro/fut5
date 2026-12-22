@@ -1,5 +1,6 @@
 "use client";
 
+import { conArticulo } from "@/lib/formato";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { ComprobanteUploader } from "@/components/shared/ComprobanteUploader";
@@ -14,7 +15,7 @@ export function SubirComprobante({ reservaId, venceA }: { reservaId: string; ven
   return (
     <>
       {venceA && !enviado && (
-        <Aviso tono="atencion">Adjuntá el comprobante antes de las {venceA}, o el horario se libera.</Aviso>
+        <Aviso tono="atencion">Adjuntá el comprobante antes de {conArticulo(venceA)}, o el horario se libera.</Aviso>
       )}
       <ComprobanteUploader
         reservaId={reservaId}

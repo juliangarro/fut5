@@ -30,7 +30,7 @@ export type Pago = {
 
 const clave = (p: Pago) => `${p.tipo}-${p.id}`;
 
-/** "Sáb 26, 11:00 · El Sol Norte" */
+/** "Sáb 26, 11:00 a.m. · El Sol Norte" */
 const cuando = (p: Pago, hoy: string) => `${primeraMayuscula(formatearDiaCorto(p.fecha, hoy))}, ${formatearHora(p.horaInicio)} · ${p.canchaNombre}`;
 
 /** Todos los pagos por revisar, uno abierto a la vez: ¿te llegó, sí o no? */

@@ -1,5 +1,6 @@
 "use client";
 
+import { conArticulo, conPunto, formatearHoraCorta, formatearHoraEnPunto } from "@/lib/formato";
 import { useMemo } from "react";
 import { cn } from "@/lib/utils";
 
@@ -58,7 +59,7 @@ export function OcupacionHeatmap({
     const ganadores = datos.filter((p) => p.cantidad === max && max > 0);
     const lectura =
       max >= 5 && ganadores.length === 1
-        ? `Tu franja más pedida es el ${diaLargo(ganadores[0].dia)} a las ${ganadores[0].hora}:00.`
+        ? conPunto(`Tu franja más pedida es el ${diaLargo(ganadores[0].dia)} a ${conArticulo(formatearHoraEnPunto(ganadores[0].hora))}`)
         : null;
 
     return { horas, mapa, max, lectura };
@@ -71,6 +72,8 @@ export function OcupacionHeatmap({
       </p>
     );
   }
+
+  const cadaCuantas = horas.length <= 6 ? 1 : horas.length <= 12 ? 2 : 3;
 
   return (
     <div className="flex flex-col gap-3">
@@ -90,8 +93,8 @@ export function OcupacionHeatmap({
           <div />
           {horas.map((h, i) => (
             <div key={h} className="text-center text-[12px] whitespace-nowrap text-muted-foreground">
-              {/* Con muchas horas los números se encimaban: va uno cada tres. */}
-              {(horas.length <= 12 || i % 3 === 0) && h}
+              {/* "12 p.m." no cabe en cada columna: con más horas, una etiqueta cada dos o tres. */}
+              {i % cadaCuantas === 0 && formatearHoraCorta(h)}
             </div>
           ))}
           {ORDEN_JS_DAY.map((diaJs, i) => (
@@ -104,8 +107,8 @@ export function OcupacionHeatmap({
                   <div
                     key={h}
                     role="img"
-                    title={`${DIAS_CORTOS[i]} ${h}:00 — ${cantidad} reserva${cantidad === 1 ? "" : "s"}`}
-                    aria-label={`${diaLargo(diaJs)} ${h}:00: ${cantidad} reserva${cantidad === 1 ? "" : "s"}`}
+                    title={`${DIAS_CORTOS[i]} ${formatearHoraEnPunto(h)} — ${cantidad} reserva${cantidad === 1 ? "" : "s"}`}
+                    aria-label={`${diaLargo(diaJs)} ${formatearHoraEnPunto(h)}: ${cantidad} reserva${cantidad === 1 ? "" : "s"}`}
                     className={cn("h-[30px] rounded-celda", PASOS[paso], paso === 0 && "ring-1 ring-inset ring-border")}
                   />
                 );

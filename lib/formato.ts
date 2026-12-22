@@ -72,28 +72,74 @@ export function formatearDiaCorto(fechaISO: string, hoyISO: string): string {
   return texto;
 }
 
-/** "18:00" a partir de "18:00:00" o "18:00". */
-export function formatearHora(horaISO: string): string {
-  return horaISO.slice(0, 5);
+// Espacio duro: "p.m." nunca queda solo en el renglón siguiente.
+const ESPACIO = "\u00a0";
+
+/** Las dos partes de una hora en 12 h: "18:00:00" → { hora: "6:00", periodo: "p.m." }. */
+export function partesHora(horaISO: string): { hora: string; periodo: "a.m." | "p.m." } {
+  const [h, minutos] = horaISO.split(":");
+  const h24 = Number(h) % 24;
+  return { hora: `${h24 % 12 || 12}:${minutos}`, periodo: h24 < 12 ? "a.m." : "p.m." };
 }
 
 /**
- * "18:00" a partir de un timestamp completo (`expira_at`, `comprobante_subido_at`),
+ * "6:00 p.m." a partir de "18:00:00" o "18:00". Solo para mostrar: lo que se
+ * guarda, se compara o se manda en un formulario sigue en 24 h.
+ */
+export function formatearHora(horaISO: string): string {
+  const { hora, periodo } = partesHora(horaISO);
+  return `${hora}${ESPACIO}${periodo}`;
+}
+
+/** "6 p.m." a partir de 18, para los gráficos por hora. */
+export function formatearHoraCorta(hora24: number): string {
+  return formatearHora(`${hora24}:00`).replace(":00", "");
+}
+
+/** "6:00 p.m." a partir de 18, para las franjas de Estadísticas. */
+export function formatearHoraEnPunto(hora24: number): string {
+  return formatearHora(`${hora24}:00`);
+}
+
+/** Con su artículo: "la 1:30 p.m.", "las 6:00 p.m.". */
+export function conArticulo(horaFormateada: string): string {
+  return `${horaFormateada.startsWith("1:") ? "la" : "las"} ${horaFormateada}`;
+}
+
+/** Cierra la oración sin duplicar el punto de "p.m.". */
+export function conPunto(texto: string): string {
+  return texto.endsWith(".") ? texto : `${texto}.`;
+}
+
+/**
+ * "6:00 p.m." a partir de un timestamp completo (`expira_at`, `comprobante_subido_at`),
  * convertido a hora de Costa Rica. Nunca usar `new Date(...).toLocaleTimeString()`
  * sin `timeZone` acá: el runtime del servidor no está en UTC-6, mismo bug que D11.
  */
 export function formatearHoraDeTimestamp(timestamp: string): string {
-  return new Intl.DateTimeFormat("es-CR", {
-    timeZone: ZONA_CR,
-    hour: "2-digit",
-    minute: "2-digit",
-    hourCycle: "h23",
-  }).format(new Date(timestamp));
+  return formatearHora(
+    new Intl.DateTimeFormat("es-CR", {
+      timeZone: ZONA_CR,
+      hour: "2-digit",
+      minute: "2-digit",
+      hourCycle: "h23",
+    }).format(new Date(timestamp))
+  );
 }
 
-/** "18:00–19:00". */
+/** "6:00–7:00 p.m."; si cruza el mediodía, "11:00 a.m.–12:00 p.m.". */
 export function formatearRangoHoras(horaInicio: string, horaFin: string): string {
-  return `${formatearHora(horaInicio)}–${formatearHora(horaFin)}`;
+  const inicio = partesHora(horaInicio);
+  const mismoPeriodo = inicio.periodo === partesHora(horaFin).periodo;
+  return `${mismoPeriodo ? inicio.hora : formatearHora(horaInicio)}–${formatearHora(horaFin)}`;
+}
+
+/** Los avisos guardados antes del cambio a 12 h traen "18:00–19:00" en el texto. */
+export function horasDeAvisoEn12h(texto: string): string {
+  return texto.replace(
+    /\b((?:[01]\d|2[0-3]):[0-5]\d) ?– ?((?:[01]\d|2[0-3]):[0-5]\d)\b(?!\s[ap]\.m)(\.?)/g,
+    (_, inicio: string, fin: string) => formatearRangoHoras(inicio, fin)
+  );
 }
 
 /** Iniciales para el Avatar: "Julián Garro" -> "JG". Máximo 2 letras. */

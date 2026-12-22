@@ -8,7 +8,8 @@ import { cargarHoras } from "@/lib/admin/agendaDia";
 import { contarPendientes } from "@/lib/admin/contarPendientes";
 import { partidosDeInicio, type HoraAgenda } from "@/lib/admin/horas";
 import { hoyCR, sumarDiasCR } from "@/lib/fecha";
-import { formatearColones, formatearFechaLarga, formatearHora, primeraMayuscula } from "@/lib/formato";
+import { HoraFila } from "@/components/admin/HoraFila";
+import { conArticulo, formatearColones, formatearFechaLarga, formatearHora, primeraMayuscula } from "@/lib/formato";
 import { contar } from "@/lib/plural";
 import { buttonVariants } from "@/components/ui/button";
 import { EmptyState } from "@/components/shared/EmptyState";
@@ -79,7 +80,7 @@ export default async function InicioAdminPage() {
                 {proximo?.reserva && (
                   <>
                     <br />
-                    El próximo: {formatearFechaLarga(proximo.fecha).split(" de ")[0]} a las {formatearHora(proximo.horaInicio)},{" "}
+                    El próximo: {formatearFechaLarga(proximo.fecha).split(" de ")[0]} a {conArticulo(formatearHora(proximo.horaInicio))},{" "}
                     <span className="break-words">{proximo.reserva.cliente}</span>.
                   </>
                 )}
@@ -116,7 +117,7 @@ function Pagos({ total }: { total: number }) {
 function Partido({ hora: h, cancha }: { hora: HoraAgenda; cancha?: string }) {
   return (
     <li className="flex items-center gap-4 py-3">
-      <span className="w-[54px] shrink-0 text-[19px] font-bold">{formatearHora(h.horaInicio)}</span>
+      <HoraFila hora={h.horaInicio} />
       <span className="min-w-0 flex-1">
         <span className="block text-[17px] font-semibold break-words">{h.reserva?.cliente}</span>
         {cancha && <span className="block text-[15px] text-neutral-800">{cancha}</span>}

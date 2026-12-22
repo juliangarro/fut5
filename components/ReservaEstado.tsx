@@ -14,7 +14,7 @@ import { CobroGrupal } from "@/components/futbolero/CobroGrupal";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
-import { formatearColones, formatearFechaLarga, formatearHoraDeTimestamp, formatearRangoHoras } from "@/lib/formato";
+import { conArticulo, formatearColones, formatearFechaLarga, formatearHoraDeTimestamp, formatearRangoHoras } from "@/lib/formato";
 import { yaEmpezoCR } from "@/lib/fecha";
 import type { EstadoAporte, EstadoReserva, ModoCobro } from "@/lib/types/database";
 import { formatearTelefono } from "@/lib/telefono";
@@ -48,7 +48,7 @@ function queSigue(reserva: ReservaVista, yaSeJugo: boolean): string {
   switch (reserva.estado) {
     case "creada":
       return reserva.expira_at
-        ? `Transferí y adjuntá el comprobante antes de las ${formatearHoraDeTimestamp(reserva.expira_at)}, o el horario se libera.`
+        ? `Transferí y adjuntá el comprobante antes de ${conArticulo(formatearHoraDeTimestamp(reserva.expira_at))}, o el horario se libera.`
         : "Transferí y adjuntá el comprobante.";
     case "pendiente_validacion":
       // Decisión de Julián (20 dic): el comprobante no vence; el horario
@@ -274,8 +274,9 @@ export function ReservaEstado({
             <div className="flex flex-col gap-0.5">
               <p className="kicker">Tu comprobante</p>
               <p className="text-[15px]">
-                Enviado a las{" "}
-                {reserva.comprobante_subido_at ? formatearHoraDeTimestamp(reserva.comprobante_subido_at) : "—"}
+                {reserva.comprobante_subido_at
+                  ? `Enviado a ${conArticulo(formatearHoraDeTimestamp(reserva.comprobante_subido_at))}`
+                  : "Enviado"}
               </p>
             </div>
           </Card>

@@ -1,7 +1,7 @@
 import "server-only";
 import { createServiceRoleClient } from "@/lib/supabase/service-role";
 import { notificar } from "@/lib/notificaciones";
-import { formatearFechaLarga, formatearRangoHoras } from "@/lib/formato";
+import { conPunto, formatearFechaLarga, formatearRangoHoras } from "@/lib/formato";
 
 export type EventoReserva = "comprobante_subido" | "confirmada" | "rechazada";
 
@@ -50,21 +50,21 @@ export function componerAviso(
       return {
         tipo: "comprobante_subido",
         titulo: "Llegó un pago",
-        cuerpo: `${d.cancha}, ${d.cuando}. Revisalo para confirmar la reserva.`,
+        cuerpo: `${conPunto(`${d.cancha}, ${d.cuando}`)} Revisalo para confirmar la reserva.`,
         url: `/admin/validaciones?reserva=${d.reservaId}`,
       };
     case "confirmada":
       return {
         tipo: "reserva_confirmada",
         titulo: "¡Reserva confirmada!",
-        cuerpo: `${d.cancha}, ${d.cuando}. Te esperamos.`,
+        cuerpo: `${conPunto(`${d.cancha}, ${d.cuando}`)} Te esperamos.`,
         url: `/futbolero/reservas/${d.reservaId}`,
       };
     case "rechazada":
       return {
         tipo: "reserva_rechazada",
         titulo: "Comprobante rechazado",
-        cuerpo: `${d.cancha}, ${d.cuando}.${d.motivo ? ` Motivo: ${d.motivo}` : ""}`,
+        cuerpo: `${conPunto(`${d.cancha}, ${d.cuando}`)}${d.motivo ? ` Motivo: ${d.motivo}` : ""}`,
         url: `/futbolero/reservas/${d.reservaId}`,
       };
   }

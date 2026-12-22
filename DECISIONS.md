@@ -3,6 +3,14 @@
 Ver SPEC.md 10.7. Registro breve de decisiones no cubiertas explícitamente por
 SPEC.md, para que el siguiente agente no tenga que re-descubrir el contexto.
 
+## 2026-12-22 — Las horas se muestran en 12 h
+
+**Qué:** toda hora visible sale de `lib/formato.ts` como "6:00 p.m." (rangos: "6:00–7:00 p.m.", y "11:00 a.m.–12:00 p.m." si cruza el mediodía). La base, las comparaciones y los valores de los formularios siguen en 24 h. Los avisos ya guardados en 24 h se convierten al mostrarlos.
+
+**Por qué:** Julián (22 dic): "el formato en cr deberia ser 12h idealmente".
+
+**A vigilar:** en una oración, usar `conArticulo` ("a la 1:00 p.m.", "a las 6:00 p.m.") y `conPunto` para no terminar en "p.m..". La descarga de Excel queda en 24 h a propósito: ahí la hora es un dato que se ordena y se filtra.
+
 ## 2026-12-22 — Recorrido contra el staging real desde GitHub
 
 **Qué:** `e2e-staging/` (npm run test:staging, workflow "Staging real") usa staging como el dueño y como Ana, en teléfono y escritorio, y deshace lo que crea. Las capturas van a la rama `evidencia/transiciones`, carpeta `staging`.

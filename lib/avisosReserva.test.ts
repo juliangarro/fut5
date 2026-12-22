@@ -14,15 +14,15 @@ describe("componerAviso", () => {
 describe("cuandoDelAviso", () => {
   test("usa la fecha absoluta, nunca 'hoy' ni 'mañana'", async () => {
     const { cuandoDelAviso } = await import("./avisosReserva");
-    expect(cuandoDelAviso("2026-12-19", "08:00:00", "09:00:00")).toMatch(/^sábado 19 de diciembre, 08:00/);
+    expect(cuandoDelAviso("2026-12-19", "08:00:00", "09:00:00")).toMatch(/^sábado 19 de diciembre, 8:00–9:00\sa\.m\.$/);
   });
 });
 
 describe("comprobante subido (decisión 20 dic: no vence)", () => {
   test("el aviso al dueño no habla de vencimiento", async () => {
-    const { componerAviso } = await import("./avisosReserva");
-    const aviso = componerAviso("comprobante_subido", { reservaId: "r", cancha: "El Sol", cuando: "lunes 21 de diciembre, 18:00–19:00", motivo: null });
+    const { componerAviso, cuandoDelAviso } = await import("./avisosReserva");
+    const aviso = componerAviso("comprobante_subido", { reservaId: "r", cancha: "El Sol", cuando: cuandoDelAviso("2026-12-21", "18:00:00", "19:00:00"), motivo: null });
     expect(aviso.cuerpo).not.toMatch(/venc/);
-    expect(aviso.cuerpo).toBe("El Sol, lunes 21 de diciembre, 18:00–19:00. Revisalo para confirmar la reserva.");
+    expect(aviso.cuerpo).toBe("El Sol, lunes 21 de diciembre, 6:00–7:00\u00a0p.m. Revisalo para confirmar la reserva.");
   });
 });
