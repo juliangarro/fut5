@@ -93,7 +93,7 @@ export default async function AgendaPage({
       </nav>
 
       {grupos.length === 0 ? (
-        <EmptyState icono={CalendarDays} titulo="No hay reservas en este rango" descripcion="Las reservas nuevas aparecen acá apenas se crean." />
+        <EmptyState icono={CalendarDays} titulo="No hay reservas en este rango" descripcion="Cuando alguien reserve en estas fechas, la vas a ver acá." />
       ) : (
         grupos.map((g) => (
           <section key={g.fecha} className="flex flex-col gap-2">
