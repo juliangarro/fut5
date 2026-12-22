@@ -102,6 +102,7 @@ export function OcupacionHeatmap({
                 return (
                   <div
                     key={h}
+                    role="img"
                     title={`${DIAS_CORTOS[i]} ${h}:00 — ${cantidad} reserva${cantidad === 1 ? "" : "s"}`}
                     aria-label={`${diaLargo(diaJs)} ${h}:00: ${cantidad} reserva${cantidad === 1 ? "" : "s"}`}
                     className={cn("h-[30px] rounded-celda", PASOS[paso], paso === 0 && "ring-1 ring-inset ring-border")}
