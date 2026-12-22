@@ -3,6 +3,14 @@
 Ver SPEC.md 10.7. Registro breve de decisiones no cubiertas explícitamente por
 SPEC.md, para que el siguiente agente no tenga que re-descubrir el contexto.
 
+## 2026-12-22 — Recorrido contra el staging real desde GitHub
+
+**Qué:** `e2e-staging/` (npm run test:staging, workflow "Staging real") usa staging como el dueño y como Ana, en teléfono y escritorio, y deshace lo que crea. Las capturas van a la rama `evidencia/transiciones`, carpeta `staging`.
+
+**Por qué:** la sesión en la nube no llega a staging y dependía de que la computadora de Julián estuviera prendida para probar ahí. Entra con la contraseña de las cuentas ficticias que ya está en `scripts/staging/README.md`.
+
+**A vigilar:** deja reservas canceladas y rechazadas de prueba en staging. El spec se niega a correr si la dirección no dice "staging".
+
 ## 2026-12-22 — Dueño: Agenda de un día, menú de 5 y ficha de cancha
 
 **Qué:** Horarios y Reservas se unen en `/admin/agenda`: un día y una cancha a la vez, y las acciones de una hora (anotar, bloquear, cambiar precio, marcar si llegó) salen en un panel al tocarla. El menú baja de 10 a 5 (Inicio, Pagos, Agenda, Canchas, Más) y a 4 en el teléfono. El horario semanal y los datos de la cancha viven en `/admin/canchas/[id]`, y cada parte se edita y se guarda por separado. Las direcciones viejas redirigen.
