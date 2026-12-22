@@ -30,6 +30,10 @@ describe("avisosDelDueno", () => {
     expect(uno(aviso(), [{ reservaId: "x", subidoAt: "2026-12-20T10:00:00Z" }]).nota).toBe("Por revisar");
     expect(uno(aviso(), [{ reservaId: "x", subidoAt: "2026-12-21T10:00:00Z" }]).nota).toBe("Ya revisado");
   });
+  test("un aviso guardado con la regla vieja no dice que el pago vence", () => {
+    const a = aviso({ cuerpo: "El Sol, mañana 18:00–19:00. Revisalo antes de que venza." });
+    expect(uno(a, []).cuerpo).toBe("El Sol, mañana 18:00–19:00.");
+  });
   test("los demás avisos quedan igual", () => {
     const otro = aviso({ url: "/admin/resenas", titulo: "Nueva reseña" });
     expect(uno(otro, [])).toEqual(otro);
