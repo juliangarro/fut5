@@ -178,7 +178,10 @@ export function SlotPicker({
             <div aria-live="polite">
               <p className="text-[13px] text-neutral-800">
                 {formatearDia(slotSeleccionado.fecha, hoyISO).corto}{" "}
-                {formatearRangoHoras(slotSeleccionado.hora_inicio, slotSeleccionado.hora_fin)}
+                {/* Si no cabe junto al día, el rango baja entero en vez de partirse. */}
+                <span className="whitespace-nowrap">
+                  {formatearRangoHoras(slotSeleccionado.hora_inicio, slotSeleccionado.hora_fin)}
+                </span>
               </p>
               <p className="text-[20px] font-bold">{formatearColones(slotSeleccionado.precio)}</p>
             </div>
