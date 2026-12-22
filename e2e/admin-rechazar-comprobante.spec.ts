@@ -34,10 +34,10 @@ test.describe("Camino: admin rechaza y el futbolero ve el motivo sin recargar", 
       await loginComo(paginaAdmin, seed.adminEmail, "admin_cancha");
       await paginaAdmin.goto("/admin/validaciones");
       await expect(paginaAdmin.getByText(seed.nombreCancha)).toBeVisible();
-      await paginaAdmin.getByRole("button", { name: "Rechazar con motivo" }).click();
-      await paginaAdmin.getByLabel("Motivo del rechazo").fill(motivo);
-      await paginaAdmin.getByRole("button", { name: "Confirmar rechazo" }).click();
-      await expect(paginaAdmin.getByRole("button", { name: "Rechazar con motivo" })).toHaveCount(0);
+      await paginaAdmin.getByRole("button", { name: "No, rechazar" }).click();
+      await paginaAdmin.getByLabel("Motivo").fill(motivo);
+      await paginaAdmin.getByRole("button", { name: "Rechazar", exact: true }).click();
+      await expect(paginaAdmin.getByRole("button", { name: "No, rechazar" })).toHaveCount(0);
 
       await expect(paginaFutbolero.getByText("Rechazada", { exact: true })).toBeVisible({ timeout: 15_000 });
       await expect(paginaFutbolero.getByText(motivo)).toBeVisible();
