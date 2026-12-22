@@ -102,6 +102,8 @@ export default async function ReservaDetallePage({
   }
   if (!cancha) notFound();
 
+  const fotoUrl = cancha.fotos?.[0] ? supabase.storage.from("fotos-cancha").getPublicUrl(cancha.fotos[0]).data.publicUrl : null;
+
   // Lectura nueva (Fase 8): el futbolero puede leer su propio comprobante vía
   // la policy `comprobantes_select_dueno`. Se firma acá para no exponer la
   // ruta cruda del bucket al cliente.
@@ -129,7 +131,7 @@ export default async function ReservaDetallePage({
         cantidad_aportes: reserva.cantidad_aportes,
       }}
       comprobanteUrl={comprobanteUrl}
-      cancha={{ id: slot.cancha_id, nombre: cancha.nombre, numero_sinpe: cancha.numero_sinpe, foto: cancha.fotos[0] ?? null }}
+      cancha={{ id: slot.cancha_id, nombre: cancha.nombre, numero_sinpe: cancha.numero_sinpe, foto: fotoUrl }}
       slot={slot}
       onCancelar={cancelarReserva}
       aportesIniciales={aportes ?? []}
@@ -140,7 +142,8 @@ export default async function ReservaDetallePage({
       supabase={supabase}
       reservaId={reserva.id}
       userId={user.id}
-      vigente={["creada", "pendiente_validacion", "confirmada"].includes(reserva.estado)}
+      // Mientras se paga, la pantalla es solo para pagar.
+      vigente={["pendiente_validacion", "confirmada"].includes(reserva.estado) || (reserva.estado === "creada" && reserva.modo_cobro === "grupal")}
       jugado={horarioTerminado(slot.fecha, slot.hora_fin)}
     />
     {puedeCalificar && <FormResena reservaId={reserva.id} existente={resena} />}

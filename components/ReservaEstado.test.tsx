@@ -73,7 +73,45 @@ beforeEach(() => {
   vi.clearAllMocks();
 });
 
+vi.mock("@/components/shared/ComprobanteUploader", () => ({
+  ComprobanteUploader: ({ onExito }: { onExito?: () => void }) => (
+    <button type="button" onClick={onExito}>
+      Enviar a la cancha
+    </button>
+  ),
+}));
+
 describe("ReservaEstado", () => {
+  test("pagar: número, monto y plazo en una sola pantalla", () => {
+    renderReservaEstado({ reservaInicial: reservaBase({ expira_at: "2099-09-20T19:33:00Z" }) });
+    expect(screen.getByText("8888 8888")).toBeInTheDocument();
+    expect(screen.getByText("₡10.000")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Copiar el número" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Copiar el monto" })).toBeInTheDocument();
+    expect(screen.getByText(/la 1:33\sp\.m\.$/)).toBeInTheDocument();
+  });
+
+  test("con la captura enviada lo dice y ya no habla del plazo", async () => {
+    renderReservaEstado({ reservaInicial: reservaBase({ expira_at: "2099-09-20T19:33:00Z" }) });
+    await userEvent.setup().click(screen.getByRole("button", { name: "Enviar a la cancha" }));
+    expect(screen.getByRole("heading", { name: "Listo, ya enviaste el pago" })).toBeInTheDocument();
+    expect(screen.queryByText(/La hora es tuya/)).not.toBeInTheDocument();
+    expect(mockRefresh).toHaveBeenCalled();
+  });
+
+  test("al vencer el plazo, la pantalla de pago se actualiza sola", () => {
+    vi.useFakeTimers();
+    try {
+      renderReservaEstado({ reservaInicial: reservaBase({ expira_at: new Date(Date.now() + 60_000).toISOString() }) });
+      act(() => void vi.advanceTimersByTime(59_000));
+      expect(mockRefresh).not.toHaveBeenCalled();
+      act(() => void vi.advanceTimersByTime(3_000));
+      expect(mockRefresh).toHaveBeenCalled();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   test("con el comprobante en revisión no muestra vencimiento (decisión 20 dic)", () => {
     renderReservaEstado({
       reservaInicial: reservaBase({
@@ -82,7 +120,7 @@ describe("ReservaEstado", () => {
         expira_at: "2026-09-19T20:30:00Z",
       }),
     });
-    expect(screen.getByText("La cancha lo revisa. Tu horario queda apartado mientras tanto.")).toBeInTheDocument();
+    expect(screen.getByText("La cancha revisa el pago. La hora sigue apartada para vos.")).toBeInTheDocument();
     expect(screen.queryByText(/Vence/)).not.toBeInTheDocument();
   });
 
@@ -113,15 +151,15 @@ describe("ReservaEstado", () => {
       cancha: { id: "cancha-1", nombre: "Cancha Test", numero_sinpe: "88888888", foto: null },
     });
     expect(screen.getByText("Motivo: El monto no se ve")).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Elegir otro horario" })).toHaveAttribute("href", "/futbolero/canchas/cancha-1");
+    expect(screen.getByRole("link", { name: "Elegir otra hora" })).toHaveAttribute("href", "/futbolero/canchas/cancha-1?dia=2026-09-20");
   });
 
-  test("una reserva confirmada no muestra 'Elegir otro horario'", () => {
+  test("una reserva confirmada no muestra 'Elegir otra hora'", () => {
     renderReservaEstado({
       reservaInicial: reservaBase({ estado: "confirmada" }),
       cancha: { id: "cancha-1", nombre: "Cancha Test", numero_sinpe: "88888888", foto: null },
     });
-    expect(screen.queryByRole("link", { name: "Elegir otro horario" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: "Elegir otra hora" })).not.toBeInTheDocument();
   });
 
   test("cancelación exitosa cierra el diálogo de confirmación", async () => {
@@ -157,7 +195,7 @@ describe("ReservaEstado", () => {
 
   test("una actualización realtime cambia el estado mostrado", async () => {
     renderReservaEstado();
-    expect(screen.getByText("Esperando pago")).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Pagá por SINPE Móvil" })).toBeInTheDocument();
 
     // El componente espera a auth.getSession() (una promesa) antes de
     // suscribirse — hay que dejar que ese microtask corra antes de que

@@ -186,19 +186,14 @@ test.describe("recorrido completo", () => {
     await page.goto("/futbolero/canchas");
     await ver("buscar");
     await ir(`/futbolero/canchas/${NORTE}`, "cancha");
-    const horario = page.locator("main button[aria-pressed]:not([disabled])").first();
+    const horario = page.locator("main button", { hasText: /^\d+:\d\d\s[ap]\.m\./ }).first();
     if (await horario.count()) {
       await horario.click();
-      await ver("cancha-horario-elegido");
-      // Es un enlace con forma de botón (role="button").
-      await page.locator('a[href*="/reservar/"]').first().click();
-      await page.waitForURL(/\/reservar\//);
-      await ver("hoja-de-pago");
+      await ver("cancha-apartar");
       await page.keyboard.press("Escape");
-      await page.waitForURL(new RegExp(`/futbolero/canchas/${NORTE}$`));
       await ver("cancha-tras-cerrar-hoja");
     } else {
-      hallazgos.push({ pantalla: "cancha", tipo: "sin horarios", detalle: "no había horarios libres para probar la hoja de pago" });
+      hallazgos.push({ pantalla: "cancha", tipo: "sin horarios", detalle: "no había horarios libres para probar la hoja de apartar" });
     }
     await ir("/futbolero/canchas", "volver-a-buscar");
     await ir("/futbolero/reservas", "mis-reservas");

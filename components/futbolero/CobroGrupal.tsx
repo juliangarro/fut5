@@ -62,20 +62,15 @@ function FormularioIniciar({ reservaId, montoTotal }: { reservaId: string; monto
 
   if (!abierto) {
     return (
-      <Card className="gap-3 px-4 py-4">
-        <p className="text-[15px]">
-          ¿Vas a jugar con amigos? Generá un link para que cada uno pague su parte por SINPE,
-          sin que tengas que cobrarles vos.
-        </p>
-        <Button type="button" variant="outline" className="w-full" onClick={() => setAbierto(true)}>
-          Cobrar entre amigos
-        </Button>
-      </Card>
+      <Button type="button" variant="ghost" className="w-full" onClick={() => setAbierto(true)}>
+        Dividir el pago entre amigos
+      </Button>
     );
   }
 
   return (
     <Card className="gap-3 px-4 py-4">
+      <p className="text-[15px]">Te damos un link para que cada uno pague su parte por SINPE.</p>
       <div className="flex flex-col gap-1.5">
         <label htmlFor="cantidad-aportes" className="text-[14px] font-semibold">
           ¿Entre cuántos van a pagar?

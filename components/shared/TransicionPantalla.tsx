@@ -10,7 +10,6 @@ const ANIMACION = {
   "nav-adelante": "nav-adelante",
   "nav-atras": "nav-atras",
   "nav-lateral": "nav-lateral",
-  "nav-hoja": "nav-hoja",
   default: "nav-lateral",
 };
 

@@ -23,28 +23,23 @@ test.describe("Camino dorado: futbolero reserva y sube comprobante", () => {
     await loginComo(page, email, "futbolero");
 
     await page.goto("/futbolero/canchas");
-    await page.getByPlaceholder("Buscá por cancha").fill(seed.nombreCancha);
-    await page.getByRole("link", { name: new RegExp(seed.nombreCancha) }).click();
-
+    await page.getByRole("button", { name: "Filtros" }).click();
+    await page.getByLabel("Nombre de la cancha").fill(seed.nombreCancha);
+    await page.getByRole("button", { name: "Ver canchas" }).click();
+    // El slot sembrado es "mañana" (ver helpers/db.ts): el segundo día.
+    await page.getByRole("group", { name: "Día", exact: true }).getByRole("button").nth(1).click();
+    await page.getByRole("link", { name: `Ver ${seed.nombreCancha}` }).click();
     await expect(page.getByRole("heading", { name: seed.nombreCancha })).toBeVisible();
 
-    // El slot sembrado es "mañana" — único día con etiqueta predecible sin
-    // importar en qué día de la semana corra el test (ver helpers/db.ts).
-    await page.getByRole("tab", { name: "Mañana" }).click();
+    // El día elegido en Buscar sigue puesto.
     await page.getByRole("button", { name: /^6:00\sp\.m\./ }).click();
-    // Es un <a href> real (navega), pero el design system lo renderiza con
-    // role="button" (ver components/ui/button.tsx, nativeButton={false}).
-    await page.getByRole("button", { name: "Continuar" }).click();
-
-    await expect(page.getByText("Pagá por SINPE Móvil")).toBeVisible();
-    await page.getByRole("button", { name: "Ya pagué, adjuntar comprobante" }).click();
-
-    await expect(page.getByText("Adjuntá tu comprobante")).toBeVisible();
-    await page.locator('input[type="file"]').setInputFiles(comprobanteDePrueba());
-    await expect(page.getByRole("button", { name: "Enviar comprobante" })).toBeVisible();
-    await page.getByRole("button", { name: "Enviar comprobante" }).click();
+    await page.getByRole("button", { name: "Apartar y pagar" }).click();
 
     await page.waitForURL(/\/futbolero\/reservas\/.+/);
+    await expect(page.getByRole("heading", { name: "Pagá por SINPE Móvil" })).toBeVisible();
+    await page.locator('input[type="file"]').setInputFiles(comprobanteDePrueba());
+    await page.getByRole("button", { name: "Enviar a la cancha" }).click();
+    await expect(page.getByRole("heading", { name: "Listo, ya enviaste el pago" })).toBeVisible();
     await expect(page.getByText("En revisión")).toBeVisible();
   });
 });

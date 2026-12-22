@@ -30,21 +30,20 @@ Status: ⬜ — covered by `e2e/helpers/auth.ts`, exercised in every other futbo
 
 Status: ⬜
 
-### A3. Cancha detail → slot picker
+### A3. Cancha detail → apartar una hora
 1. Click into a cancha from the list.
 2. **Expect**: name, photos/amenities, rating, day tabs (Hoy/Mañana/…) with time slots per day.
 3. Switch day tabs — slot list updates per day.
-4. Click an available slot, then "Continuar".
-5. **Expect**: navigates to the reservation/payment screen for that slot.
+4. Click an available slot, then "Apartar y pagar".
+5. **Expect**: the slot is held for 30 minutes and the payment screen opens.
 
 Status: ⬜ — day-tab + slot selection covered in `e2e/reserva-futbolero.spec.ts`; explicit tab-switching across multiple days not yet covered.
 
 ### A4. Reserve → pay via SINPE → upload comprobante (golden path)
-1. From a slot, land on the payment screen: shows exact amount + cancha's SINPE number.
-2. Click "Ya pagué, adjuntar comprobante".
-3. Upload an image file.
-4. Click "Enviar comprobante".
-5. **Expect**: redirected to `/futbolero/reservas/[id]`, status shows "En revisión" (pendiente_validacion), without reload.
+1. On `/futbolero/reservas/[id]`: SINPE number and exact amount, each with "Copiar", and until what time the slot is held.
+2. Click "Elegir la captura" and pick an image; it shows a preview.
+3. Click "Enviar a la cancha".
+4. **Expect**: "Listo, ya enviaste el pago", and "En revisión" (pendiente_validacion) after a reload.
 
 Status: ⬜ — this is `e2e/reserva-futbolero.spec.ts`, already green per `HANDOFF-TESTING.md`. Re-run as part of this pass.
 

@@ -21,15 +21,10 @@ test.describe("Futbolero cancela una reserva antes de pagar", () => {
     await loginComo(page, email, "futbolero");
 
     await page.goto(`/futbolero/canchas/${seed.canchaId}`);
-    await page.getByRole("tab", { name: "Mañana" }).click();
     await page.getByRole("button", { name: /^6:00\sp\.m\./ }).click();
-    await page.getByRole("button", { name: "Continuar" }).click();
-
-    // Este submit crea la Reserva en estado `creada` (ver actions.ts) y
-    // navega a la pantalla de subir comprobante — no la subimos, vamos a
-    // "mis reservas" para llegar al detalle como lo haría un usuario real.
-    await page.getByRole("button", { name: "Ya pagué, adjuntar comprobante" }).click();
-    await expect(page.getByText("Adjuntá tu comprobante")).toBeVisible();
+    await page.getByRole("button", { name: "Apartar y pagar" }).click();
+    // La hora queda apartada sin haber pagado nada.
+    await expect(page.getByRole("heading", { name: "Pagá por SINPE Móvil" })).toBeVisible();
 
     await page.goto("/futbolero/reservas");
     await page.getByText(seed.nombreCancha).first().click();
@@ -47,7 +42,6 @@ test.describe("Futbolero cancela una reserva antes de pagar", () => {
       const paginaOtro = await contextoOtro.newPage();
       await loginComo(paginaOtro, `e2e-otro-${Date.now()}@example.com`, "futbolero");
       await paginaOtro.goto(`/futbolero/canchas/${seed.canchaId}`);
-      await paginaOtro.getByRole("tab", { name: "Mañana" }).click();
       await expect(paginaOtro.getByRole("button", { name: /^6:00\sp\.m\./ })).toBeEnabled();
     } finally {
       await contextoOtro.close();
