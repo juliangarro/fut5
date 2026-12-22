@@ -3,7 +3,7 @@
 import { useState, useTransition } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { toast } from "sonner";
-import { cancelarReservaManual } from "./nueva/actions";
+import { cancelarReservaManual } from "./manual-actions";
 import { ConfirmDialog } from "@/components/shared/ConfirmDialog";
 import { Button } from "@/components/ui/button";
 
@@ -22,9 +22,9 @@ export function BotonCancelarManual({ reservaId }: { reservaId: string }) {
         onOpenChange={setAbierto}
         cargando={pending}
         titulo="¿Cancelar esta reserva?"
-        descripcion="El horario vuelve a quedar libre en la app."
-        textoConfirmar="Sí, cancelar"
-        textoCancelar="No"
+        descripcion="La hora vuelve a quedar libre en la app."
+        textoConfirmar="Sí, cancelarla"
+        textoCancelar="No, dejarla"
         onConfirmar={() =>
           startTransition(async () => {
             try {

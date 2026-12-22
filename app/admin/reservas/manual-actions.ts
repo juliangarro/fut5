@@ -6,7 +6,7 @@ import { createClient } from "@/lib/supabase/server";
 import { validarReservaManual } from "@/lib/admin/reservaManual";
 import { yaEmpezoCR } from "@/lib/fecha";
 
-export async function crearReservaManual(_prev: { error: string } | undefined, formData: FormData) {
+export async function crearReservaManual(formData: FormData): Promise<{ error: string } | { exito: string }> {
   const r = validarReservaManual(formData);
   if ("error" in r) return r;
 
@@ -29,17 +29,15 @@ export async function crearReservaManual(_prev: { error: string } | undefined, f
   });
 
   if (error) {
-    if (error.code === "23514" || error.code === "23505") return { error: "Ese horario ya no está libre. Elegí otro." };
+    revalidatePath("/admin/agenda");
+    if (error.code === "23514" || error.code === "23505") return { error: "Esa hora ya no está libre. Elegí otra." };
     return { error: "No se pudo guardar la reserva." };
   }
 
-  // La fecha va en el aviso: si queda fuera de los próximos 14 días, la
-  // lista no la muestra y el dueño veía "Reserva agregada" sobre una lista vacía.
-  const { data: slot } = await supabase.from("slots").select("fecha").eq("id", r.datos.slotId).maybeSingle();
-
+  revalidatePath("/admin/agenda");
   revalidatePath("/admin/reservas");
   revalidatePath("/admin");
-  redirect(`/admin/reservas?creada=${slot?.fecha ?? "1"}`);
+  return { exito: "Reserva guardada" };
 }
 
 export async function cancelarReservaManual(reservaId: string) {
@@ -62,5 +60,7 @@ export async function cancelarReservaManual(reservaId: string) {
     .eq("id", reservaId)
     .eq("origen", "manual");
   if (error) throw new Error("No se pudo cancelar la reserva.");
+  revalidatePath("/admin/agenda");
   revalidatePath("/admin/reservas");
+  revalidatePath("/admin");
 }
