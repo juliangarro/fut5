@@ -81,3 +81,16 @@ export function sumarMinutos(hora: string, minutos: number): string | null {
 function aHora(minutos: number): string {
   return `${String(Math.floor(minutos / 60)).padStart(2, "0")}:${String(minutos % 60).padStart(2, "0")}`;
 }
+
+/** Lo que muestra Inicio: partidos confirmados de hoy, lo que suman y, si no hay, el siguiente. */
+export function partidosDeInicio(horas: HoraAgenda[], hoy: string) {
+  const confirmados = horas
+    .filter((h) => h.reserva?.estado === "confirmada")
+    .sort((a, b) => `${a.fecha}${a.horaInicio}`.localeCompare(`${b.fecha}${b.horaInicio}`));
+  const deHoy = confirmados.filter((h) => h.fecha === hoy);
+  return {
+    deHoy,
+    entranHoy: deHoy.reduce((suma, h) => suma + (h.reserva?.monto ?? 0), 0),
+    proximo: confirmados.find((h) => h.fecha > hoy),
+  };
+}

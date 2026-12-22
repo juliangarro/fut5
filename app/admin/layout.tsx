@@ -22,7 +22,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
     ]);
     nombre = perfil?.nombre ?? "";
     cantidadCanchas = count ?? 0;
-    pendientes = conteoPendientes.total;
+    pendientes = conteoPendientes;
   }
 
   const itemsBarra = [
