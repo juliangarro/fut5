@@ -1,11 +1,11 @@
 export const DIAS_SEMANA = [
-  { valor: 1, corto: "Lun" },
-  { valor: 2, corto: "Mar" },
-  { valor: 3, corto: "Mié" },
-  { valor: 4, corto: "Jue" },
-  { valor: 5, corto: "Vie" },
-  { valor: 6, corto: "Sáb" },
-  { valor: 0, corto: "Dom" },
+  { valor: 1, corto: "Lun", largo: "lunes" },
+  { valor: 2, corto: "Mar", largo: "martes" },
+  { valor: 3, corto: "Mié", largo: "miércoles" },
+  { valor: 4, corto: "Jue", largo: "jueves" },
+  { valor: 5, corto: "Vie", largo: "viernes" },
+  { valor: 6, corto: "Sáb", largo: "sábado" },
+  { valor: 0, corto: "Dom", largo: "domingo" },
 ] as const;
 
 export type DatosRegla = {
@@ -23,12 +23,12 @@ export function validarRegla(formData: FormData): { datos: DatosRegla } | { erro
   const duracion = Number(formData.get("duracion"));
   const precio = Number(formData.get("precio"));
 
-  if (dias.length === 0) return { error: "Elegí al menos un día." };
-  if (!/^\d{2}:\d{2}$/.test(horaInicio) || !/^\d{2}:\d{2}$/.test(horaFin)) return { error: "Horas inválidas." };
-  if (horaFin <= horaInicio) return { error: "La hora de fin debe ser posterior a la de inicio." };
-  if (!Number.isInteger(duracion) || duracion < 30 || duracion > 240) return { error: "Cada horario dura entre 30 y 240 minutos." };
-  if (minutos(horaFin) - minutos(horaInicio) < duracion) return { error: "La franja es más corta que un horario." };
-  if (!Number.isFinite(precio) || precio <= 0) return { error: "Precio inválido." };
+  if (dias.length === 0) return { error: "Elegí los días." };
+  if (!/^\d{2}:\d{2}$/.test(horaInicio) || !/^\d{2}:\d{2}$/.test(horaFin)) return { error: "Elegí las horas." };
+  if (horaFin <= horaInicio) return { error: "“Hasta” tiene que ser después de “Desde”." };
+  if (!Number.isInteger(duracion) || duracion < 30 || duracion > 240) return { error: "Elegí cuánto dura cada partido." };
+  if (minutos(horaFin) - minutos(horaInicio) < duracion) return { error: "Entre “Desde” y “Hasta” no cabe ni un partido." };
+  if (!Number.isFinite(precio) || precio <= 0) return { error: "Escribí el precio." };
 
   return { datos: { dias_semana: dias.sort(), hora_inicio: horaInicio, hora_fin: horaFin, duracion_bloque_minutos: duracion, precio } };
 }
@@ -38,10 +38,16 @@ function minutos(hhmm: string) {
   return h * 60 + m;
 }
 
-/** "Lun, Mié, Vie" en el orden de la semana (lunes primero). */
+/** "Lunes a viernes", "Sábado y domingo", "Lunes, miércoles y viernes". */
 export function describirDias(dias: number[]): string {
   if (dias.length === 7) return "Todos los días";
-  return DIAS_SEMANA.filter((d) => dias.includes(d.valor))
-    .map((d) => d.corto)
-    .join(", ");
+  const elegidos = DIAS_SEMANA.map((d, i) => ({ ...d, i })).filter((d) => dias.includes(d.valor));
+  const nombres = elegidos.map((d) => d.largo as string);
+  const seguidos = elegidos.length > 2 && elegidos.at(-1)!.i - elegidos[0].i === elegidos.length - 1;
+  const texto = seguidos
+    ? `${nombres[0]} a ${nombres.at(-1)}`
+    : nombres.length > 1
+      ? `${nombres.slice(0, -1).join(", ")} y ${nombres.at(-1)}`
+      : (nombres[0] ?? "");
+  return texto.charAt(0).toUpperCase() + texto.slice(1);
 }
