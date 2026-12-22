@@ -133,7 +133,7 @@ Status: ⬜ — same spec as B2, plus the hour showing up in the Agenda.
 ### B5. Validaciones queue — confirm
 1. `/admin/validaciones` with a pending reserva.
 2. See futbolero name/phone, cancha, horario, monto, comprobante image (signed URL, expires in 5 min per README/HANDOFF).
-3. Click "Confirmar reserva".
+3. Click "Sí, confirmar reserva".
 4. **Expect**: item drops out of the queue; futbolero sees "Confirmada" in real time (existing golden path `e2e/aprobar-admin.spec.ts`).
 
 Status: ⬜ — re-run existing spec as part of this pass.

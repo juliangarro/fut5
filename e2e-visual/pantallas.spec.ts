@@ -102,5 +102,7 @@ test.describe("futbolero y dueño", () => {
     await captura(page, "admin-ficha-cancha");
     await page.goto("/admin/mas");
     await captura(page, "admin-mas");
+    await page.goto("/admin/insights");
+    await captura(page, "admin-negocio");
   });
 });

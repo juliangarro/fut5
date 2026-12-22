@@ -9,6 +9,8 @@ SPEC.md, para que el siguiente agente no tenga que re-descubrir el contexto.
 
 **Por qué:** Julián, poniéndose en el lugar de "un señor que quiere un proceso simple": Horarios tenía 450 palabras, 134 controles y 7157 px de alto en staging. Aprobó los bocetos y construir la propuesta completa el 22 dic. Plan en `odd/tasks/pantallas-dueno.md`.
 
+Inicio responde dos preguntas (¿hay pagos por revisar?, ¿quién juega hoy?) y los números pasaron a Más > Cómo va el negocio: 4 datos y el detalle a un toque. Pagos junta reservas y aportes grupales en una sola lista con una pregunta ("¿Te llegaron?"); el globito del menú cuenta los dos. Los avisos de pago dicen "Ya revisado", deducido de la cola al leerlos, sin columna nueva. La descarga es UTF-16 con tabuladores, para que un Excel en español la abra con tildes y columnas.
+
 **A vigilar:** la página trae la semana y el cambio de día usa `history.replaceState`, así que no espera al servidor; un día fuera de esa semana sí. `/admin/validaciones` conserva su dirección porque la usan los avisos ya guardados; solo cambia el nombre visible a Pagos.
 
 ## 2026-12-21 — Dueño: consultas en paralelo; la región de staging queda como está
