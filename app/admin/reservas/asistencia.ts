@@ -11,6 +11,7 @@ export async function marcarAsistencia(reservaId: string, asistencia: Asistencia
   // confirmada, sea de una cancha propia y el partido ya haya empezado.
   const { error } = await supabase.from("reservas").update({ asistencia }).eq("id", reservaId);
   if (error) throw new Error("No se pudo guardar la asistencia.");
+  revalidatePath("/admin/agenda");
   revalidatePath("/admin/reservas");
   revalidatePath("/admin/clientes");
 }

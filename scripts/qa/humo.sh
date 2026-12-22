@@ -32,9 +32,9 @@ VISITANTE=(/ /login /register /recuperar /legal/terminos /legal/privacidad
 JUGADORA=(/futbolero /futbolero/canchas "/futbolero/canchas/$CANCHA" /futbolero/reservas
   "/futbolero/reservas/$RESERVA_ANA" /futbolero/equipos "/futbolero/equipos/$EQUIPO"
   /futbolero/amigos "/futbolero/amigos?q=Be" "/futbolero/jugadores/$BETO" /futbolero/perfil /futbolero/avisos)
-DUENO=(/admin /admin/validaciones /admin/reservas /admin/reservas/nueva /admin/horarios
-  /admin/canchas /admin/canchas/nueva "/admin/canchas/$CANCHA/info" "/admin/canchas/$CANCHA/validacion"
-  "/admin/canchas/$CANCHA/slots/nueva" /admin/clientes /admin/resenas /admin/insights
+DUENO=(/admin /admin/validaciones /admin/reservas /admin/agenda
+  /admin/canchas /admin/canchas/nueva "/admin/canchas/$CANCHA" "/admin/canchas/$CANCHA/validacion"
+  "/admin/canchas/$CANCHA/editar/descripcion" /admin/clientes /admin/resenas /admin/insights
   /admin/perfil /admin/avisos /admin/mas)
 
 hallazgo() { # $1 rol, $2 tamaño, $3 ruta, $4 qué pasó

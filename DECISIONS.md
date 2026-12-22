@@ -3,6 +3,14 @@
 Ver SPEC.md 10.7. Registro breve de decisiones no cubiertas explícitamente por
 SPEC.md, para que el siguiente agente no tenga que re-descubrir el contexto.
 
+## 2026-12-22 — Dueño: Agenda de un día, menú de 5 y ficha de cancha
+
+**Qué:** Horarios y Reservas se unen en `/admin/agenda`: un día y una cancha a la vez, y las acciones de una hora (anotar, bloquear, cambiar precio, marcar si llegó) salen en un panel al tocarla. El menú baja de 10 a 5 (Inicio, Pagos, Agenda, Canchas, Más) y a 4 en el teléfono. El horario semanal y los datos de la cancha viven en `/admin/canchas/[id]`, y cada parte se edita y se guarda por separado. Las direcciones viejas redirigen.
+
+**Por qué:** Julián, poniéndose en el lugar de "un señor que quiere un proceso simple": Horarios tenía 450 palabras, 134 controles y 7157 px de alto en staging. Aprobó los bocetos y construir la propuesta completa el 22 dic. Plan en `odd/tasks/pantallas-dueno.md`.
+
+**A vigilar:** la página trae la semana y el cambio de día usa `history.replaceState`, así que no espera al servidor; un día fuera de esa semana sí. `/admin/validaciones` conserva su dirección porque la usan los avisos ya guardados; solo cambia el nombre visible a Pagos.
+
 ## 2026-12-21 — Dueño: consultas en paralelo; la región de staging queda como está
 
 **Qué:** Validaciones, Reservas y Estadísticas hacen en paralelo las consultas que no dependen entre sí (Validaciones pasó de 10 idas y vueltas seguidas a 5), y `staleTimes.dynamic` es 30 s en `next.config.ts` para volver a una pestaña sin esperar.

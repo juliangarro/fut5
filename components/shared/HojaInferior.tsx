@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef } from "react";
+import { useRef, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { Dialog as DialogPrimitive } from "@base-ui/react/dialog";
 import { X } from "lucide-react";
@@ -17,24 +17,32 @@ export function HojaInferior({
   titulo,
   abierta,
   hrefCerrar,
+  onCerrar,
   children,
   className,
 }: {
   titulo: string;
   abierta: boolean;
-  hrefCerrar: string;
+  hrefCerrar?: string;
+  /** Para hojas abiertas desde un Client Component, sin cambiar de ruta. */
+  onCerrar?: () => void;
   children: React.ReactNode;
   className?: string;
 }) {
   const router = useRouter();
   const pathname = usePathname();
   const tituloRef = useRef<HTMLHeadingElement>(null);
+  // Mientras se desliza para cerrar sigue mostrando lo último, no queda vacía.
+  const [ultimo, setUltimo] = useState({ titulo, children });
+  if (abierta && (ultimo.titulo !== titulo || ultimo.children !== children)) setUltimo({ titulo, children });
+  const visible = abierta ? { titulo, children } : ultimo;
 
   return (
     <DialogPrimitive.Root
       open={abierta}
       onOpenChange={(open) => {
-        if (!open) {
+        if (!open && onCerrar) onCerrar();
+        else if (!open && hrefCerrar) {
           const tipo = tipoDeTransicion(pathname, hrefCerrar);
           router.push(hrefCerrar, { transitionTypes: tipo ? [tipo] : undefined });
         }
@@ -58,7 +66,7 @@ export function HojaInferior({
               tabIndex={-1}
               className="text-xl font-bold leading-tight outline-none"
             >
-              {titulo}
+              {visible.titulo}
             </DialogPrimitive.Title>
             {/* Sin este botón, en escritorio no había forma visible de salir de la hoja. */}
             <DialogPrimitive.Close
@@ -68,7 +76,7 @@ export function HojaInferior({
               <X className="size-5" aria-hidden="true" />
             </DialogPrimitive.Close>
           </div>
-          {children}
+          {visible.children}
         </DialogPrimitive.Popup>
       </DialogPrimitive.Portal>
     </DialogPrimitive.Root>

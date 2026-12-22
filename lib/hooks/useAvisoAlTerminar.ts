@@ -10,14 +10,15 @@ import { toast } from "sonner";
  * aviso a los 0,68 s, tarjeta a los 1,52 s).
  */
 export function useAvisoAlTerminar(pending: boolean) {
-  const mensaje = useRef<string | null>(null);
+  const mensaje = useRef<{ texto: string; deshacer?: () => void } | null>(null);
   useEffect(() => {
     if (!pending && mensaje.current) {
-      toast.success(mensaje.current);
+      const { texto, deshacer } = mensaje.current;
+      toast.success(texto, deshacer ? { action: { label: "Deshacer", onClick: deshacer } } : undefined);
       mensaje.current = null;
     }
   }, [pending]);
-  return (texto: string) => {
-    mensaje.current = texto;
+  return (texto: string, deshacer?: () => void) => {
+    mensaje.current = { texto, deshacer };
   };
 }

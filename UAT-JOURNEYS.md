@@ -116,19 +116,19 @@ Status: ⬜ — covered via `loginComo(page, email, "admin_cancha")`.
 Status: ⬜ — new spec: `e2e/admin-crear-cancha-y-slot.spec.ts`.
 
 ### B3. Edit cancha info
-1. `/admin/canchas/[id]/info`.
-2. Update fields (fotos, amenidades, ubicación, reglas, SINPE).
+1. `/admin/canchas/[id]` → tocar un renglón (Fotos, Número SINPE, Nombre y ubicación, Descripción y servicios).
+2. Cambiar los campos de esa parte y guardar.
 3. **Expect**: changes persist and are reflected on the futbolero-facing detail page (A3).
 
 Status: ⬜ — manual check recommended (photo upload flow is heavier to script reliably); not automated in this pass.
 
 ### B4. Create a slot (horario)
-1. With 1 cancha: `/admin/horarios` redirects straight to that cancha's `slots/nueva`. With >1 cancha: shows a picker first (`SelectorCancha`).
-2. Fill fecha/hora_inicio/hora_fin/precio, submit.
-3. **Expect**: slot appears in the upcoming list on the same page; it becomes reservable by a futbolero on the detail page.
-4. Edge case: hora_fin before/equal hora_inicio, or precio ≤ 0 — expect a validation error, not a broken slot in the DB.
+1. Horario semanal: `/admin/canchas/[id]` → "Agregar horario" (días, desde, hasta, cada partido, precio).
+2. Hora suelta: `/admin/agenda` → elegir el día → "Agregar una hora este día".
+3. **Expect**: the hours show up in the Agenda and become reservable by a futbolero on the detail page.
+4. Edge case: an hour that overlaps another, or precio ≤ 0 — expect a validation error, not a broken slot in the DB.
 
-Status: ⬜ — same spec as B2, plus horarios routing check with 1 vs 2+ canchas.
+Status: ⬜ — same spec as B2, plus the hour showing up in the Agenda.
 
 ### B5. Validaciones queue — confirm
 1. `/admin/validaciones` with a pending reserva.

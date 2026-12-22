@@ -127,13 +127,13 @@ test.describe("transiciones en teléfono", () => {
     await page.goto("/admin");
     await page.waitForLoadState("networkidle");
     const pasos: Paso[] = [
-      { nombre: "Panel → Validaciones (barra)", tocar: (p) => barra(p, "/admin/validaciones"), destino: /\/admin\/validaciones$/ },
-      { nombre: "Validaciones → Horarios (barra)", tocar: (p) => barra(p, "/admin/horarios"), destino: /\/admin\/(horarios|canchas\/[^/]+\/slots\/nueva)$/ },
-      { nombre: "Horarios → Más (barra)", tocar: (p) => barra(p, "/admin/mas"), destino: /\/admin\/mas$/ },
+      { nombre: "Inicio → Pagos (barra)", tocar: (p) => barra(p, "/admin/validaciones"), destino: /\/admin\/validaciones$/ },
+      { nombre: "Pagos → Agenda (barra)", tocar: (p) => barra(p, "/admin/agenda"), destino: /\/admin\/agenda$/ },
+      { nombre: "Agenda → Más (barra)", tocar: (p) => barra(p, "/admin/mas"), destino: /\/admin\/mas$/ },
       { nombre: "Más → Clientes", tocar: (p) => p.locator('main a[href="/admin/clientes"]').first(), destino: /\/admin\/clientes$/ },
       { nombre: "Clientes → Más (barra)", tocar: (p) => barra(p, "/admin/mas"), destino: /\/admin\/mas$/ },
-      { nombre: "Más → Reservas", tocar: (p) => p.locator('main a[href="/admin/reservas"]').first(), destino: /\/admin\/reservas$/ },
-      { nombre: "Reservas → Panel (barra)", tocar: (p) => barra(p, "/admin"), destino: /\/admin$/ },
+      { nombre: "Más → Canchas", tocar: (p) => p.locator('main a[href="/admin/canchas"]').first(), destino: /\/admin\/canchas$/ },
+      { nombre: "Canchas → Inicio (barra)", tocar: (p) => barra(p, "/admin"), destino: /\/admin$/ },
     ];
     for (const paso of pasos) await medir(page, "Dueño", paso);
   });

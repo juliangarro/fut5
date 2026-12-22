@@ -3,7 +3,7 @@ import { ChipsCarga, ListaCarga, MARCO, PantallaCarga, TituloCarga } from "@/com
 export default function CargandoReservas() {
   return (
     <PantallaCarga className={MARCO}>
-      <TituloCarga titulo="Reservas" accion />
+      <TituloCarga titulo="Todas las reservas" volver={{ href: "/admin/agenda", etiqueta: "Volver a la agenda" }} />
       <ChipsCarga />
       <ListaCarga filas={5} />
     </PantallaCarga>

@@ -13,6 +13,7 @@ export function BotonConConfirmacion({
   titulo,
   descripcion,
   textoConfirmar,
+  textoCancelar,
   onConfirmar,
   cargando,
   ...boton
@@ -21,6 +22,7 @@ export function BotonConConfirmacion({
   titulo: string;
   descripcion?: string;
   textoConfirmar: string;
+  textoCancelar?: string;
   onConfirmar: () => void;
   cargando?: boolean;
 } & Omit<React.ComponentProps<typeof Button>, "onClick" | "children">) {
@@ -36,6 +38,7 @@ export function BotonConConfirmacion({
         titulo={titulo}
         descripcion={descripcion}
         textoConfirmar={textoConfirmar}
+        textoCancelar={textoCancelar}
         cargando={cargando}
         onConfirmar={() => {
           setAbierto(false);

@@ -3,7 +3,6 @@ import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { vencerReservasAlVuelo } from "@/lib/vencerAlVuelo";
 import { agruparPorFecha, cargarAgenda } from "@/lib/admin/agenda";
-import { avisoReservaCreada, DIAS_AGENDA } from "@/lib/admin/reservaManual";
 import { hoyCR, sumarDiasCR, yaEmpezoCR } from "@/lib/fecha";
 import { formatearColones, formatearDiaCorto, formatearRangoHoras, primeraMayuscula } from "@/lib/formato";
 import { EstadoReservaBadge } from "@/components/shared/EstadoReservaBadge";
@@ -12,9 +11,11 @@ import { Aviso } from "@/components/shared/Aviso";
 import { BotonCancelarManual } from "../BotonCancelarManual";
 import { BotonAsistencia } from "../BotonAsistencia";
 import { CalendarDays } from "lucide-react";
-import { buttonVariants } from "@/components/ui/button";
+import { BotonVolver } from "@/components/shared/BotonVolver";
+import { claseChip } from "@/components/admin/chips";
 import { usuarioActual } from "@/lib/supabase/usuario";
 
+const DIAS_AGENDA = 14;
 const RANGOS = { proximos: { desde: 0, hasta: DIAS_AGENDA, texto: `Próximos ${DIAS_AGENDA} días` }, pasados: { desde: -14, hasta: -1, texto: "Últimos 14 días" } } as const;
 
 // Dueño #12: todas las reservas activas y su estado. La columna "confirmó
@@ -22,9 +23,9 @@ const RANGOS = { proximos: { desde: 0, hasta: DIAS_AGENDA, texto: `Próximos ${D
 export default async function AgendaPage({
   searchParams,
 }: {
-  searchParams: Promise<{ rango?: string; cancha?: string; creada?: string; cancelada?: string }>;
+  searchParams: Promise<{ rango?: string; cancha?: string; cancelada?: string }>;
 }) {
-  const { rango: rangoParam, cancha, creada, cancelada } = await searchParams;
+  const { rango: rangoParam, cancha, cancelada } = await searchParams;
   const rango = rangoParam === "pasados" ? "pasados" : "proximos";
   const supabase = await createClient();
   const user = await usuarioActual();
@@ -46,15 +47,12 @@ export default async function AgendaPage({
 
   return (
     <div className="flex flex-col gap-5 px-5 pt-[52px] pb-6 lg:px-0 lg:pt-0">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-2xl font-bold lg:text-[32px]">Reservas</h1>
-        <Link href="/admin/reservas/nueva" className={buttonVariants({ size: "sm" })}>
-          Agregar reserva
-        </Link>
+      <div className="flex items-center gap-3">
+        <BotonVolver href="/admin/agenda" aria-label="Volver a la agenda" />
+        <h1 className="text-2xl font-bold lg:text-[32px]">Todas las reservas</h1>
       </div>
 
-      {creada && <Aviso tono="exito">{avisoReservaCreada(creada, hoy)}</Aviso>}
-      {cancelada === "1" && <Aviso tono="exito">Reserva cancelada. El horario vuelve a estar libre en la app.</Aviso>}
+      {cancelada === "1" && <Aviso tono="exito">Reserva cancelada. La hora vuelve a estar libre en la app.</Aviso>}
 
       <nav className="flex flex-col gap-2 text-[15px]" aria-label="Filtros de agenda">
         <div className="flex flex-wrap gap-2">
@@ -63,7 +61,7 @@ export default async function AgendaPage({
               key={r}
               href={enlace(r, cancha)}
               aria-current={r === rango ? "page" : undefined}
-              className={`rounded-full border px-3 py-1.5 ${r === rango ? "border-brand bg-terracota-100 font-bold" : "border-border"}`}
+              className={claseChip(r === rango)}
             >
               {RANGOS[r].texto}
             </Link>
@@ -74,7 +72,7 @@ export default async function AgendaPage({
             <Link
               href={enlace(rango)}
               aria-current={!cancha ? "page" : undefined}
-              className={`rounded-full border px-3 py-1.5 ${!cancha ? "border-brand bg-terracota-100 font-bold" : "border-border"}`}
+              className={claseChip(!cancha)}
             >
               Todas las canchas
             </Link>
@@ -83,7 +81,7 @@ export default async function AgendaPage({
                 key={c.id}
                 href={enlace(rango, c.id)}
                 aria-current={cancha === c.id ? "page" : undefined}
-                className={`rounded-full border px-3 py-1.5 ${cancha === c.id ? "border-brand bg-terracota-100 font-bold" : "border-border"}`}
+                className={claseChip(cancha === c.id)}
               >
                 {c.nombre}
               </Link>

@@ -42,5 +42,5 @@ export async function crearCancha(_prevState: { error: string } | undefined, for
 
   if (error) return { error: error.message };
 
-  redirect(`/admin/canchas/${cancha.id}/slots/nueva`);
+  redirect(`/admin/canchas/${cancha.id}`);
 }
