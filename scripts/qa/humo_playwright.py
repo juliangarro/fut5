@@ -58,6 +58,8 @@ TAMANOS = {"telefono": (390, 844), "escritorio": (1440, 900)}
 
 hallazgos = []
 AXE = Path("node_modules/axe-core/axe.min.js")
+# El aviso de "browsing-topics" lo da solo el Chromium de Playwright, que no trae
+# Topics; en Chrome la cabecera Permissions-Policy lo apaga como corresponde.
 # ux-audit: LCP < 4 s y CLS < 0,25 (presupuesto "pragmático" para el interior de una app).
 LCP_MAX, CLS_MAX = 4000, 0.25
 MEDIR_JS = r"""
@@ -174,7 +176,7 @@ with sync_playwright() as p:
                 page.goto(SHARE)
             errores = []
             page.on("pageerror", lambda e: errores.append(f"página: {e}"))
-            page.on("console", lambda m: errores.append(f"consola ({m.type}): {m.text}") if m.type in ("error", "warning") else None)
+            page.on("console", lambda m: errores.append(f"consola ({m.type}): {m.text}") if m.type == "error" or (m.type == "warning" and "browsing-topics" not in m.text) else None)
             for ruta in rutas:
                 errores.clear()
                 resp = page.goto(APP + ruta)
