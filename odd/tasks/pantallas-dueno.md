@@ -23,7 +23,7 @@ Medición de partida en staging (1512×772): Horarios de El Sol Norte, 450 palab
 | T3 | S3 | `app/admin/canchas/[canchaId]/(ficha)`, `.../editar/[seccion]`, `ReglasHorario` | hecho |
 | T4 | S4 | `app/admin/(panel)`, `ColaPagos` | hecho |
 | T5 | S5 | `app/admin/insights`, `app/admin/avisos`, `lib/admin/avisosDueno.ts` | hecho |
-| T6 | S1–S6 | recorrido en staging, teléfono y escritorio, dueño y jugador | pendiente |
+| T6 | S1–S6 | recorrido en staging, teléfono y escritorio, dueño y jugador | hecho |
 
 ## Direcciones que cambian
 Las viejas siguen andando y llevan a la nueva: `/admin/horarios` y `/admin/canchas/<id>/slots/nueva` → `/admin/agenda`; `/admin/reservas/nueva` → `/admin/agenda`; `/admin/canchas/<id>/info` → `/admin/canchas/<id>`. `/admin/validaciones` no cambia (la usan los avisos guardados), solo se llama "Pagos".
@@ -35,3 +35,4 @@ Las viejas siguen andando y llevan a la nueva: `/admin/horarios` y `/admin/canch
 - 22 dic · T4–T5 en feat (PR 26): QA automática 146 pantallas, 0 hallazgos; recorrido de visitante, jugadora y dueño 0 hallazgos.
 - 22 dic · T6 sin hacer: el primer recorrido contra staging real desde GitHub no pasó de la puerta de acceso de Vercel. Falta el secreto `VERCEL_BYPASS` o un Chrome con sesión.
 - 22 dic · T6, dueño en staging real (Chrome, escritorio 1512 px y ancho de teléfono 375 px): anotar con nombre XSS, cancelar, bloquear y deshacer, precio, horario semanal, SINPE inválido y las 12 pantallas. Sin errores de consola ni desbordes. Agenda: 48 palabras y una pantalla en teléfono (antes 450 palabras y 7157 px). Error encontrado y arreglado: los avisos viejos decían "Revisalo antes de que venza", y un comprobante no vence.
+- 22 dic · T6, pago de punta a punta en staging real: Ana paga, el dueño lo abre desde el aviso, no puede rechazar sin motivo, rechaza con texto XSS, Ana lee el motivo tal cual y la hora queda libre. Error encontrado y arreglado: al resolver el último pago, el menú seguía mostrando "1" cerca de un segundo.
