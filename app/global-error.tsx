@@ -11,7 +11,8 @@
 // emergencia por uno con el mismo fondo crema/tono de la app, y por eso
 // tiene que traer su propio <html>/<body> (reemplaza TODO el layout, no
 // solo el contenido de una página).
-export default function GlobalError({ reset }: { error: Error & { digest?: string }; reset: () => void }) {
+// retry() vuelve a pedir la pantalla al servidor; reset() solo redibujaba lo mismo.
+export default function GlobalError({ retry }: { error: unknown; retry: () => void }) {
   return (
     <html lang="es">
       <body
@@ -33,12 +34,12 @@ export default function GlobalError({ reset }: { error: Error & { digest?: strin
         <div>
           <p style={{ fontSize: "19px", fontWeight: 700, margin: 0 }}>Algo salió mal</p>
           <p style={{ fontSize: "15px", color: "#6b5f55", marginTop: "4px" }}>
-            Probá de nuevo — si sigue pasando, contanos qué estabas haciendo.
+            Puede ser la conexión. Probá de nuevo en un momento.
           </p>
         </div>
         <button
           type="button"
-          onClick={() => reset()}
+          onClick={() => retry()}
           style={{
             marginTop: "8px",
             padding: "10px 20px",
