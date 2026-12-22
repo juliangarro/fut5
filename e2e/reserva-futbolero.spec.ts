@@ -31,7 +31,7 @@ test.describe("Camino dorado: futbolero reserva y sube comprobante", () => {
     // El slot sembrado es "mañana" — único día con etiqueta predecible sin
     // importar en qué día de la semana corra el test (ver helpers/db.ts).
     await page.getByRole("tab", { name: "Mañana" }).click();
-    await page.getByRole("button", { name: /^18:00/ }).click();
+    await page.getByRole("button", { name: /^6:00\sp\.m\./ }).click();
     // Es un <a href> real (navega), pero el design system lo renderiza con
     // role="button" (ver components/ui/button.tsx, nativeButton={false}).
     await page.getByRole("button", { name: "Continuar" }).click();

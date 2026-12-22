@@ -12,7 +12,7 @@ import { Label } from "@/components/ui/label";
 import { SelectNativo } from "@/components/ui/select-nativo";
 import { DURACIONES, HORAS_DEL_DIA, type HoraAgenda } from "@/lib/admin/horas";
 import { yaEmpezoCR } from "@/lib/fecha";
-import { formatearColones } from "@/lib/formato";
+import { formatearColones, formatearHora } from "@/lib/formato";
 import { formatearTelefono } from "@/lib/telefono";
 import type { ControlAccion } from "@/lib/hooks/useAccion";
 import type { Asistencia } from "@/lib/types/database";
@@ -179,7 +179,9 @@ export function AgregarHora({
       <Campo id="hora_inicio" etiqueta="Empieza">
         <SelectNativo id="hora_inicio" name="hora_inicio" defaultValue={horas.includes("18:00") ? "18:00" : horas[0]}>
           {horas.map((h) => (
-            <option key={h}>{h}</option>
+            <option key={h} value={h}>
+              {formatearHora(h)}
+            </option>
           ))}
         </SelectNativo>
       </Campo>

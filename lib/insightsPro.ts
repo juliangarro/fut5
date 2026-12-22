@@ -1,3 +1,4 @@
+import { formatearHoraCorta } from "@/lib/formato";
 import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { rangoPeriodo } from "./insights";
@@ -101,7 +102,7 @@ async function calcularIngresoPorHora(supabase: SupabaseClient, canchaIds: strin
 
   const horas = [...totalPorHora.keys()].sort((a, b) => a - b);
   const ingresoPorHora = horas.map((hora) => ({
-    etiqueta: `${hora}h`,
+    etiqueta: formatearHoraCorta(hora),
     monto: ingresoPorHoraMapa.get(hora) ?? 0,
   }));
 

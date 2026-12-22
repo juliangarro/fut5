@@ -10,6 +10,7 @@ import { claseChip } from "@/components/admin/chips";
 import { AgregarHora, DetalleHora } from "@/components/admin/DetalleHora";
 import { enRangoDeAgenda, esFechaValida, etiquetaDia, horasVisibles, type HoraAgenda } from "@/lib/admin/horas";
 import { sumarDiasCR } from "@/lib/fecha";
+import { HoraFila } from "@/components/admin/HoraFila";
 import { formatearColones, formatearFechaLarga, formatearHora, primeraMayuscula } from "@/lib/formato";
 import { useEsEscritorio } from "@/lib/hooks/useEsEscritorio";
 import { useAccion } from "@/lib/hooks/useAccion";
@@ -278,7 +279,7 @@ function FilaHora({ hora: h, abierta, onAbrir }: { hora: HoraAgenda; abierta: bo
   );
   const contenido = (
     <>
-      <span className="w-[54px] shrink-0 text-[19px] font-bold">{formatearHora(h.horaInicio)}</span>
+      <HoraFila hora={h.horaInicio} />
       <span className="min-w-0 flex-1 text-[17px] font-semibold break-words">{textoHora(h)}</span>
       <span className="shrink-0 text-[15px]">{ladoHora(h)}</span>
     </>

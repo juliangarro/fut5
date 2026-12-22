@@ -7,7 +7,7 @@ import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { Button } from "@/components/ui/button";
 import { BarraAccionInferior } from "@/components/shared/BarraAccionInferior";
 import { CargandoEnlace } from "@/components/shared/EstadoEnlace";
-import { formatearColones, formatearRangoHoras } from "@/lib/formato";
+import { formatearColones, formatearHora, formatearRangoHoras } from "@/lib/formato";
 import { franjaDeHora, ETIQUETA_FRANJA, type Franja } from "@/lib/franjas";
 import { sumarDiasCR } from "@/lib/fecha";
 import { cn } from "@/lib/utils";
@@ -149,7 +149,7 @@ export function SlotPicker({
                           aria-pressed={seleccionado}
                           onClick={() => setSlotSeleccionado(slot)}
                           className={cn(
-                            "flex min-h-12 min-w-[100px] flex-col items-center justify-center gap-0.5 rounded-slot px-3 py-2",
+                            "flex min-h-12 min-w-[100px] flex-col items-center justify-center gap-0.5 rounded-slot px-2 py-2",
                             disponible
                               ? seleccionado
                                 ? "bg-primary text-primary-foreground shadow-sm"
@@ -158,7 +158,7 @@ export function SlotPicker({
                           )}
                         >
                           <span className="text-[16px] font-bold">
-                            {slot.hora_inicio.slice(0, 5)}
+                            {formatearHora(slot.hora_inicio)}
                           </span>
                           <span className="text-xs">{etiquetaEstado ?? formatearColones(slot.precio)}</span>
                         </button>

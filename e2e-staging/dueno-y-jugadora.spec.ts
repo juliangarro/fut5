@@ -93,7 +93,7 @@ test("dueño: inicio, agenda, canchas y negocio", async ({ browser }, info) => {
   await p.getByRole("button", { name: "Deshacer" }).last().click();
   await expect(p.locator("main button", { hasText: "Bloqueado" })).toHaveCount(bloqueadas);
 
-  // Horario semanal: agregar y borrar. Las 05:00 no chocan con nada.
+  // Horario semanal: agregar y borrar. Las 5:00 a.m. no chocan con nada.
   await p.goto(`/admin/canchas/${NORTE}`);
   await foto(p, info, "05-ficha");
   await p.getByRole("button", { name: "Agregar horario" }).click();
@@ -103,7 +103,7 @@ test("dueño: inicio, agenda, canchas y negocio", async ({ browser }, info) => {
   await p.getByLabel("Precio (₡)").fill("9000");
   await foto(p, info, "06-agregar-horario");
   await p.getByRole("button", { name: "Guardar horario" }).click();
-  const regla = p.locator("li", { hasText: "05:00 a 06:00" });
+  const regla = p.locator("li", { hasText: /5:00\sa\.m\. a 6:00\sa\.m\./ });
   await expect(regla).toBeVisible();
   await regla.getByRole("button").click();
   await p.getByRole("button", { name: "Sí, borrarlo" }).click();

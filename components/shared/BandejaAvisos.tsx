@@ -1,7 +1,7 @@
 import Link from "@/components/shared/Enlace";
 import { Bell } from "lucide-react";
 import { EmptyState } from "@/components/shared/EmptyState";
-import { formatearFechaLarga, formatearHoraDeTimestamp } from "@/lib/formato";
+import { formatearFechaLarga, formatearHoraDeTimestamp, horasDeAvisoEn12h } from "@/lib/formato";
 
 export type AvisoVista = { id: string; titulo: string; cuerpo: string; url: string | null; created_at: string; leida_at: string | null; nota?: string };
 
@@ -21,7 +21,7 @@ export function BandejaAvisos({ avisos }: { avisos: AvisoVista[] }) {
               </span>
               <span className="shrink-0 text-[13px] text-neutral-600">{formatearHoraDeTimestamp(a.created_at)}</span>
             </div>
-            <p className="text-[15px] text-neutral-800">{a.cuerpo}</p>
+            <p className="text-[15px] text-neutral-800">{horasDeAvisoEn12h(a.cuerpo)}</p>
             <p className="text-[13px] text-neutral-600">{formatearFechaLarga(a.created_at)}</p>
             {a.nota && <p className={a.url ? "text-[15px] font-semibold text-terracota-700" : "text-[15px] text-neutral-700"}>{a.nota}</p>}
           </div>

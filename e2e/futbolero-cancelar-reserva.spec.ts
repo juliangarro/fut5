@@ -22,7 +22,7 @@ test.describe("Futbolero cancela una reserva antes de pagar", () => {
 
     await page.goto(`/futbolero/canchas/${seed.canchaId}`);
     await page.getByRole("tab", { name: "Mañana" }).click();
-    await page.getByRole("button", { name: /^18:00/ }).click();
+    await page.getByRole("button", { name: /^6:00\sp\.m\./ }).click();
     await page.getByRole("button", { name: "Continuar" }).click();
 
     // Este submit crea la Reserva en estado `creada` (ver actions.ts) y
@@ -48,7 +48,7 @@ test.describe("Futbolero cancela una reserva antes de pagar", () => {
       await loginComo(paginaOtro, `e2e-otro-${Date.now()}@example.com`, "futbolero");
       await paginaOtro.goto(`/futbolero/canchas/${seed.canchaId}`);
       await paginaOtro.getByRole("tab", { name: "Mañana" }).click();
-      await expect(paginaOtro.getByRole("button", { name: /^18:00/ })).toBeEnabled();
+      await expect(paginaOtro.getByRole("button", { name: /^6:00\sp\.m\./ })).toBeEnabled();
     } finally {
       await contextoOtro.close();
     }

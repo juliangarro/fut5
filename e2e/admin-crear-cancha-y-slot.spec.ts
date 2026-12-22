@@ -49,11 +49,11 @@ test.describe("Admin: crear cancha, crear horario, logout", () => {
 
     // Las horas ya están en la agenda, y se puede sumar una suelta.
     await page.goto(`/admin/agenda?dia=${fechaEnDias(1)}`);
-    await expect(page.getByRole("button", { name: /18:00\s*Libre/ })).toBeVisible();
+    await expect(page.getByRole("button", { name: /6:00\s*p\.m\.\s*Libre/ })).toBeVisible();
     await page.getByRole("button", { name: "Agregar una hora este día" }).click();
     await page.getByLabel("Empieza").selectOption("10:00");
     await page.getByRole("button", { name: "Agregar hora", exact: true }).click();
-    await expect(page.getByRole("button", { name: /10:00\s*Libre/ })).toBeVisible();
+    await expect(page.getByRole("button", { name: /10:00\s*a\.m\.\s*Libre/ })).toBeVisible();
 
     // Menú "Más" -> salir.
     await page.goto("/admin/mas");

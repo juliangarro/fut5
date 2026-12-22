@@ -132,7 +132,9 @@ function CampoHora({ id, name, etiqueta, valor }: { id: string; name: string; et
       <Label htmlFor={id}>{etiqueta}</Label>
       <SelectNativo id={id} name={name} defaultValue={valor}>
         {HORAS_DEL_DIA.map((h) => (
-          <option key={h}>{h}</option>
+          <option key={h} value={h}>
+            {formatearHora(h)}
+          </option>
         ))}
       </SelectNativo>
     </div>

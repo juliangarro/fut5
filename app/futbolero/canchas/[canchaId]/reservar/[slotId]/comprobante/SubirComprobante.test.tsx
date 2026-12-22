@@ -14,12 +14,12 @@ vi.mock("@/components/shared/ComprobanteUploader", () => ({
 
 describe("SubirComprobante", () => {
   test("antes de enviar muestra hasta cuándo se aparta el horario", () => {
-    render(<SubirComprobante reservaId="r1" venceA="13:33" />);
-    expect(screen.getByText(/antes de las 13:33, o el horario se libera/)).toBeInTheDocument();
+    render(<SubirComprobante reservaId="r1" venceA="1:33 p.m." />);
+    expect(screen.getByText(/antes de la 1:33 p\.m\., o el horario se libera/)).toBeInTheDocument();
   });
 
   test("con el comprobante enviado ya no dice que el horario se libera", () => {
-    render(<SubirComprobante reservaId="r1" venceA="13:33" />);
+    render(<SubirComprobante reservaId="r1" venceA="1:33 p.m." />);
     fireEvent.click(screen.getByText("Enviar comprobante"));
     expect(screen.queryByText(/o el horario se libera/)).toBeNull();
     expect(push).toHaveBeenCalledWith("/futbolero/reservas/r1", { transitionTypes: ["nav-adelante"] });

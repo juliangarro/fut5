@@ -4,7 +4,12 @@ import {
   formatearFechaLarga,
   formatearDiaCorto,
   etiquetaEstadoSlot,
+  conArticulo,
+  conPunto,
   formatearHora,
+  formatearHoraCorta,
+  formatearHoraEnPunto,
+  horasDeAvisoEn12h,
   formatearHoraDeTimestamp,
   formatearRangoHoras,
   iniciales,
@@ -80,28 +85,74 @@ describe("formatearDiaCorto", () => {
   });
 });
 
+const E = "\u00a0";
+
+describe("horas en 12 h", () => {
+  test.each([
+    ["00:00:00", "12:00", "a.m."],
+    ["05:30", "5:30", "a.m."],
+    ["11:59", "11:59", "a.m."],
+    ["12:00", "12:00", "p.m."],
+    ["13:00", "1:00", "p.m."],
+    ["23:30:00", "11:30", "p.m."],
+  ])("%s", (iso, hora, periodo) => expect(formatearHora(iso)).toBe(`${hora}${E}${periodo}`));
+
+  test("un rango que cruza el mediodía dice los dos períodos", () =>
+    expect(formatearRangoHoras("11:00:00", "12:00:00")).toBe(`11:00${E}a.m.–12:00${E}p.m.`));
+
+  test("horas sueltas de los gráficos", () => {
+    expect(formatearHoraCorta(18)).toBe(`6${E}p.m.`);
+    expect(formatearHoraCorta(10)).toBe(`10${E}a.m.`);
+    expect(formatearHoraEnPunto(0)).toBe(`12:00${E}a.m.`);
+  });
+
+  test("la una va en singular; las diez, once y doce no", () => {
+    expect(conArticulo(formatearHora("13:33"))).toBe(`la 1:33${E}p.m.`);
+    for (const h of ["10:00", "11:00", "12:00", "18:00"]) expect(conArticulo(formatearHora(h))).toMatch(/^las /);
+  });
+
+  test("no duplica el punto final", () => {
+    expect(conPunto("a las 6:00 p.m.")).toBe("a las 6:00 p.m.");
+    expect(conPunto("Norte")).toBe("Norte.");
+  });
+});
+
+describe("horasDeAvisoEn12h", () => {
+  test("pasa a 12 h los avisos guardados en 24 h, sin doble punto", () =>
+    expect(horasDeAvisoEn12h("El Sol, lunes 21 de diciembre, 18:00–19:00. Te esperamos.")).toBe(
+      `El Sol, lunes 21 de diciembre, 6:00–7:00${E}p.m. Te esperamos.`
+    ));
+
+  test("no toca los que ya están en 12 h", () => {
+    for (const rango of [["10:00", "11:00"], ["22:00", "23:00"], ["11:00", "12:00"], ["18:00", "19:00"]]) {
+      const texto = `El Sol, ${formatearRangoHoras(rango[0], rango[1])} Te esperamos.`;
+      expect(horasDeAvisoEn12h(texto)).toBe(texto);
+    }
+  });
+});
+
 describe("formatearHora / formatearRangoHoras", () => {
   test("recorta segundos de una hora HH:MM:SS", () => {
-    expect(formatearHora("18:00:00")).toBe("18:00");
+    expect(formatearHora("18:00:00")).toBe(`6:00${E}p.m.`);
   });
 
   test("deja HH:MM intacto", () => {
-    expect(formatearHora("18:00")).toBe("18:00");
+    expect(formatearHora("18:00")).toBe(`6:00${E}p.m.`);
   });
 
   test("arma un rango con el separador en dash", () => {
-    expect(formatearRangoHoras("18:00:00", "19:00:00")).toBe("18:00–19:00");
+    expect(formatearRangoHoras("18:00:00", "19:00:00")).toBe(`6:00–7:00${E}p.m.`);
   });
 });
 
 describe("formatearHoraDeTimestamp", () => {
   test("convierte un timestamp UTC a hora de Costa Rica (UTC-6)", () => {
-    expect(formatearHoraDeTimestamp("2026-09-18T20:00:00Z")).toBe("14:00");
+    expect(formatearHoraDeTimestamp("2026-09-18T20:00:00Z")).toBe(`2:00${E}p.m.`);
   });
 
   test("cruza medianoche CR sin cambiar de día en el resultado (solo hora)", () => {
     // 2026-09-19T04:30:00Z = 2026-09-18T22:30 en CR
-    expect(formatearHoraDeTimestamp("2026-09-19T04:30:00Z")).toBe("22:30");
+    expect(formatearHoraDeTimestamp("2026-09-19T04:30:00Z")).toBe(`10:30${E}p.m.`);
   });
 });
 

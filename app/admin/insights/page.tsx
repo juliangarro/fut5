@@ -12,7 +12,7 @@ import { Aviso } from "@/components/shared/Aviso";
 import { Card } from "@/components/ui/card";
 import { BotonVolver } from "@/components/shared/BotonVolver";
 import { claseChip } from "@/components/admin/chips";
-import { formatearColones, formatearPuntaje, primeraMayuscula } from "@/lib/formato";
+import { conArticulo, formatearColones, formatearHoraEnPunto, formatearPuntaje, primeraMayuscula } from "@/lib/formato";
 import { contar } from "@/lib/plural";
 import { usuarioActual } from "@/lib/supabase/usuario";
 
@@ -84,7 +84,7 @@ export default async function InsightsPage({
         <StatCard label="Se alquiló" value={`${datos.ocupacionPct.toFixed(0)}%`} detalle="de las horas" />
         <StatCard
           label="Tu hora más llena"
-          value={masLlena ? `${String(masLlena.hora).padStart(2, "0")}:00` : "—"}
+          value={masLlena ? formatearHoraEnPunto(masLlena.hora) : "—"}
           detalle={masLlena ? primeraMayuscula(DIAS_LARGOS_DOM[masLlena.dia]) : "Todavía no hay una"}
         />
         <StatCard label="Se cancelaron" value={`${datos.tasaCancelacionPct.toFixed(0)}%`} detalle="de las reservas" />
@@ -163,13 +163,13 @@ export default async function InsightsPage({
             <IngresosTrend datos={datosPro.ingresoPorHora} />
             {datosPro.horaMasRentable && (
               <p className="text-sm text-neutral-800">
-                Tu franja más rentable es {datosPro.horaMasRentable.hora}:00, con{" "}
+                Tu franja más rentable es la de {conArticulo(formatearHoraEnPunto(datosPro.horaMasRentable.hora))}, con{" "}
                 {formatearColones(datosPro.horaMasRentable.ingresos)} en el período.
               </p>
             )}
             {datosPro.horaMenosOcupada && (
               <p className="text-sm text-neutral-800">
-                {datosPro.horaMenosOcupada.hora}:00 es tu franja con menos ocupación (
+                La de {conArticulo(formatearHoraEnPunto(datosPro.horaMenosOcupada.hora))} es tu franja con menos ocupación (
                 {datosPro.horaMenosOcupada.ocupacionPct.toFixed(0)}%) — candidata a bajar de precio para
                 llenarla.
               </p>
@@ -193,7 +193,7 @@ export default async function InsightsPage({
               <ul className="flex flex-col gap-1.5">
                 {datosPro.tendenciasDemanda.map((t) => (
                   <li key={`${t.diaSemana}-${t.hora}`} className="text-sm text-neutral-800">
-                    Los {DIAS_LARGOS_DOM[t.diaSemana]} a las {t.hora}:00 vienen creciendo (+
+                    Los {DIAS_LARGOS_DOM[t.diaSemana]} a {conArticulo(formatearHoraEnPunto(t.hora))} vienen creciendo (+
                     {t.crecimientoPct.toFixed(0)}% últimas 3 semanas) — considerá agregar otro horario.
                   </li>
                 ))}
