@@ -13,7 +13,7 @@ import { expect, test, type Locator, type Page } from "@playwright/test";
 import fs from "node:fs";
 import path from "node:path";
 import { loginComo } from "../e2e/helpers/auth";
-import { limpiar, sembrarReservaPendiente } from "../e2e/helpers/db";
+import { admin, fechaEnDias, limpiar, sembrarReservaPendiente } from "../e2e/helpers/db";
 
 const LATENCIA_MS = 400;
 
@@ -89,6 +89,11 @@ test.describe("transiciones en teléfono", () => {
 
   test.beforeAll(async () => {
     datos = await sembrarReservaPendiente();
+    // Buscar solo lista canchas con horas libres, y la sembrada tiene su única hora retenida.
+    const { error } = await admin
+      .from("slots")
+      .insert({ cancha_id: datos.canchaId, fecha: fechaEnDias(1), hora_inicio: "20:00", hora_fin: "21:00", precio: 10000, estado: "disponible" });
+    if (error) throw error;
   });
   test.afterAll(async () => {
     await limpiar({ canchaId: datos.canchaId, adminId: datos.adminId, futboleroId: datos.futboleroId });
@@ -106,10 +111,10 @@ test.describe("transiciones en teléfono", () => {
   test("futbolero", async ({ page }) => {
     await preparar(page);
     await loginComo(page, datos.futboleroEmail, "futbolero");
-    await page.goto("/futbolero/canchas");
+    await page.goto(`/futbolero/canchas?dia=${fechaEnDias(1)}`);
     await page.waitForLoadState("networkidle");
     const pasos: Paso[] = [
-      { nombre: "Buscar → detalle de cancha", tocar: (p) => p.locator(`a[href="/futbolero/canchas/${datos.canchaId}"]`).first(), destino: new RegExp(`/futbolero/canchas/${datos.canchaId}$`) },
+      { nombre: "Buscar → detalle de cancha", tocar: (p) => p.locator(`a[href^="/futbolero/canchas/${datos.canchaId}?"]`).first(), destino: new RegExp(`/futbolero/canchas/${datos.canchaId}$`) },
       { nombre: "Detalle → volver a Buscar", tocar: volver, destino: /\/futbolero\/canchas$/ },
       { nombre: "Buscar → Mis reservas (barra)", tocar: (p) => barra(p, "/futbolero/reservas"), destino: /\/futbolero\/reservas$/ },
       { nombre: "Mis reservas → detalle de reserva", tocar: (p) => p.locator(`a[href="/futbolero/reservas/${datos.reservaId}"]`).first(), destino: new RegExp(`/futbolero/reservas/${datos.reservaId}$`) },

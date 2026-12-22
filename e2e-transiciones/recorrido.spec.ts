@@ -90,7 +90,8 @@ async function revisar(page: Page, info: TestInfo, hallazgos: Hallazgo[], n: num
 
 /** Toca el enlace visible a `href`; si la pantalla no lo ofrece, entra directo y lo anota. */
 async function tocar(page: Page, href: string, hallazgos: Hallazgo[], pantalla: string) {
-  const enlace = page.locator(`a[href="${href}"]:visible`).first();
+  // Buscar y la cancha llevan el día elegido en la dirección (?dia=…).
+  const enlace = page.locator(`a[href="${href}"]:visible, a[href^="${href}?"]:visible`).first();
   if (await enlace.count()) {
     await enlace.click();
     await page.waitForURL((u) => u.pathname === href.split("?")[0] || u.pathname.startsWith(href.split("?")[0]), { timeout: 20_000 }).catch(() => {});
