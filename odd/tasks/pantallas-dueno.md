@@ -32,3 +32,5 @@ Las viejas siguen andando y llevan a la nueva: `/admin/horarios` y `/admin/canch
 - 22 dic · T1–T3 construidas y recorridas en local (390 y 1366 px): anotar con nombre XSS, cancelar, bloquear y deshacer, precio, hora que se cruza, fecha lejana, día pasado, dirección inválida, horario semanal, SINPE inválido. Sin errores de consola. Agenda en teléfono: 41 palabras y 13 controles.
 - 22 dic · T1–T3 en feat (PR 25): QA automática 146 pantallas, 0 hallazgos; recorrido del dueño 0 hallazgos.
 - 22 dic · T4–T5 en local (320 a 1366 px): rechazar sin motivo, confirmar, aporte grupal, monto de millones, aviso viejo y nuevo. Error encontrado y arreglado: el contador de pagos no sumaba los aportes de cobros grupales.
+- 22 dic · T4–T5 en feat (PR 26): QA automática 146 pantallas, 0 hallazgos; recorrido de visitante, jugadora y dueño 0 hallazgos.
+- 22 dic · T6 sin hacer: el primer recorrido contra staging real desde GitHub no pasó de la puerta de acceso de Vercel. Falta el secreto `VERCEL_BYPASS` o un Chrome con sesión.
