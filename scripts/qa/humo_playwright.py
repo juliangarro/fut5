@@ -18,7 +18,9 @@ respuestas 5xx, errores de la página y de consola, desborde horizontal y
 redirecciones a /login. Suma los chequeos de diseño del skill
 web-design-reviewer que no dependen de criterio: contraste de texto (WCAG AA),
 botones chicos para el dedo en teléfono, texto recortado, imágenes sin alt y
-foco visible con el teclado. Nunca contra producción.
+foco visible con el teclado. Y los cortes automáticos del skill ux-audit:
+axe-core (violaciones critical y serious), avisos de consola (no solo errores)
+y LCP/CLS de cada pantalla. Nunca contra producción.
 """
 import json
 import os
@@ -55,6 +57,19 @@ SHARE = os.environ.get("QA_VERCEL_SHARE", "")
 TAMANOS = {"telefono": (390, 844), "escritorio": (1440, 900)}
 
 hallazgos = []
+AXE = Path("node_modules/axe-core/axe.min.js")
+# El aviso de "browsing-topics" lo da solo el Chromium de Playwright, que no trae
+# Topics; en Chrome la cabecera Permissions-Policy lo apaga como corresponde.
+# ux-audit: LCP < 4 s y CLS < 0,25 (presupuesto "pragmático" para el interior de una app).
+LCP_MAX, CLS_MAX = 4000, 0.25
+MEDIR_JS = r"""
+() => new Promise((listo) => {
+  let lcp = 0, cls = 0;
+  new PerformanceObserver((l) => { for (const e of l.getEntries()) lcp = Math.max(lcp, e.startTime); }).observe({ type: "largest-contentful-paint", buffered: true });
+  new PerformanceObserver((l) => { for (const e of l.getEntries()) if (!e.hadRecentInput) cls += e.value; }).observe({ type: "layout-shift", buffered: true });
+  setTimeout(() => listo({ lcp: Math.round(lcp), cls: Math.round(cls * 1000) / 1000 }), 400);
+})
+"""
 
 # Chequeos de diseño (skill web-design-reviewer). Devuelve una lista de textos.
 DISENO_JS = r"""
@@ -153,14 +168,15 @@ with sync_playwright() as p:
     for rol, rutas in RUTAS.items():
         estado = estado_de(rol)
         for tam, (ancho, alto) in TAMANOS.items():
+            # bypass_csp: la CSP del sitio no deja inyectar axe-core; solo afecta a esta prueba.
             ctx = browser.new_context(viewport={"width": ancho, "height": alto}, storage_state=estado,
-                                      locale="es-CR", timezone_id="America/Costa_Rica")
+                                      locale="es-CR", timezone_id="America/Costa_Rica", bypass_csp=True)
             page = ctx.new_page()
             if SHARE:
                 page.goto(SHARE)
             errores = []
             page.on("pageerror", lambda e: errores.append(f"página: {e}"))
-            page.on("console", lambda m: errores.append(f"consola: {m.text}") if m.type == "error" else None)
+            page.on("console", lambda m: errores.append(f"consola ({m.type}): {m.text}") if m.type == "error" or (m.type == "warning" and "browsing-topics" not in m.text) else None)
             for ruta in rutas:
                 errores.clear()
                 resp = page.goto(APP + ruta)
@@ -178,6 +194,19 @@ with sync_playwright() as p:
                     errores[:] = [e for e in errores if "status of 404" not in e]
                 for e in errores[:3]:
                     anotar(rol, tam, ruta, e[:300])
+                medida = page.evaluate(MEDIR_JS)
+                if medida["lcp"] > LCP_MAX:
+                    anotar(rol, tam, ruta, f"LCP de {medida['lcp']} ms (máximo {LCP_MAX})")
+                if medida["cls"] > CLS_MAX:
+                    anotar(rol, tam, ruta, f"CLS de {medida['cls']} (máximo {CLS_MAX})")
+                if AXE.exists():
+                    page.add_script_tag(path=str(AXE))
+                    violaciones = page.evaluate(
+                        "async () => (await axe.run(document, { resultTypes: ['violations'] })).violations"
+                        ".filter(v => v.impact === 'critical' || v.impact === 'serious')"
+                        ".map(v => `axe ${v.impact}: ${v.id} (${v.nodes.length}) ${v.nodes[0].target.join(' ')}`)")
+                    for v in violaciones[:5]:
+                        anotar(rol, tam, ruta, v[:300])
                 for que in page.evaluate(DISENO_JS, tam == "telefono"):
                     anotar(rol, tam, ruta, que)
                 page.keyboard.press("Tab")
