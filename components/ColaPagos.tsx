@@ -45,7 +45,9 @@ export function ColaPagos({ pagos: delServidor, hoy, abrir }: { pagos: Pago[]; h
     <div className="flex flex-col gap-5 px-5 pt-[52px] pb-8 lg:max-w-2xl lg:px-0 lg:pt-0">
       <h1 className="text-2xl font-bold lg:text-[32px]">Pagos por revisar</h1>
       {!actual ? (
-        <EmptyState icono={CircleCheckBig} titulo="No hay pagos por revisar" tono="positivo" />
+        <div data-pagos-al-dia>
+          <EmptyState icono={CircleCheckBig} titulo="No hay pagos por revisar" tono="positivo" />
+        </div>
       ) : (
         <ul className="flex flex-col gap-3">
           {pagos.map((p) => (

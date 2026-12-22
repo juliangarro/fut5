@@ -242,3 +242,9 @@
     bottom: calc(92px + env(safe-area-inset-bottom)) !important;
   }
 }
+
+/* Al resolver el último pago la cola se vacía al instante, pero el número del menú
+   esperaba al servidor: por un segundo decía "No hay pagos por revisar" con un 1. */
+body:has([data-pagos-al-dia]) a[href="/admin/validaciones"] [aria-label*="pendiente"] {
+  display: none;
+}
