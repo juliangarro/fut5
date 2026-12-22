@@ -1,0 +1,122 @@
+[
+  {
+    "recorrido": "Jugador",
+    "paso": "Buscar → detalle de cancha",
+    "respuestaMs": 62,
+    "contenidoMs": 489,
+    "saltos": 0,
+    "animado": true
+  },
+  {
+    "recorrido": "Jugador",
+    "paso": "Detalle → volver a Buscar",
+    "respuestaMs": 68,
+    "contenidoMs": 76,
+    "saltos": 0,
+    "animado": true
+  },
+  {
+    "recorrido": "Jugador",
+    "paso": "Buscar → Mis reservas (barra)",
+    "respuestaMs": 68,
+    "contenidoMs": 483,
+    "saltos": 0,
+    "animado": true
+  },
+  {
+    "recorrido": "Jugador",
+    "paso": "Mis reservas → detalle de reserva",
+    "respuestaMs": 47,
+    "contenidoMs": 819,
+    "saltos": 0,
+    "animado": true
+  },
+  {
+    "recorrido": "Jugador",
+    "paso": "Detalle de reserva → atrás",
+    "respuestaMs": 49,
+    "contenidoMs": 53,
+    "saltos": 0,
+    "animado": true
+  },
+  {
+    "recorrido": "Jugador",
+    "paso": "Mis reservas → Perfil (barra)",
+    "respuestaMs": 47,
+    "contenidoMs": 464,
+    "saltos": 0,
+    "animado": true
+  },
+  {
+    "recorrido": "Jugador",
+    "paso": "Perfil → Avisos (barra)",
+    "respuestaMs": 67,
+    "contenidoMs": 460,
+    "saltos": 0,
+    "animado": true
+  },
+  {
+    "recorrido": "Jugador",
+    "paso": "Avisos → Buscar (barra)",
+    "respuestaMs": 55,
+    "contenidoMs": 64,
+    "saltos": 0,
+    "animado": true
+  },
+  {
+    "recorrido": "Dueño",
+    "paso": "Inicio → Pagos (barra)",
+    "respuestaMs": 118,
+    "contenidoMs": 880,
+    "saltos": 0,
+    "animado": true
+  },
+  {
+    "recorrido": "Dueño",
+    "paso": "Pagos → Agenda (barra)",
+    "respuestaMs": 57,
+    "contenidoMs": 499,
+    "saltos": 0,
+    "animado": true
+  },
+  {
+    "recorrido": "Dueño",
+    "paso": "Agenda → Más (barra)",
+    "respuestaMs": 58,
+    "contenidoMs": 69,
+    "saltos": 0,
+    "animado": true
+  },
+  {
+    "recorrido": "Dueño",
+    "paso": "Más → Clientes",
+    "respuestaMs": 49,
+    "contenidoMs": 445,
+    "saltos": 0,
+    "animado": true
+  },
+  {
+    "recorrido": "Dueño",
+    "paso": "Clientes → Más (barra)",
+    "respuestaMs": 57,
+    "contenidoMs": 66,
+    "saltos": 0,
+    "animado": true
+  },
+  {
+    "recorrido": "Dueño",
+    "paso": "Más → Canchas",
+    "respuestaMs": 54,
+    "contenidoMs": 463,
+    "saltos": 0,
+    "animado": true
+  },
+  {
+    "recorrido": "Dueño",
+    "paso": "Canchas → Inicio (barra)",
+    "respuestaMs": 61,
+    "contenidoMs": 66,
+    "saltos": 0,
+    "animado": true
+  }
+]
