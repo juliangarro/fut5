@@ -49,9 +49,9 @@ export function componerAviso(
     case "comprobante_subido":
       return {
         tipo: "comprobante_subido",
-        titulo: "Comprobante por validar",
-        cuerpo: `${d.cancha}, ${d.cuando}. El horario queda apartado hasta que lo confirmes o lo rechaces.`,
-        url: "/admin/validaciones",
+        titulo: "Llegó un pago",
+        cuerpo: `${d.cancha}, ${d.cuando}. Revisalo para confirmar la reserva.`,
+        url: `/admin/validaciones?reserva=${d.reservaId}`,
       };
     case "confirmada":
       return {

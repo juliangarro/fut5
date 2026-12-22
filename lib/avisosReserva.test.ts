@@ -4,7 +4,7 @@ import { componerAviso } from "./avisosReserva";
 const d = { reservaId: "r1", cancha: "Norte", cuando: "Mañana 18:00 – 19:00", motivo: "Monto incompleto" };
 
 describe("componerAviso", () => {
-  test("comprobante subido va a la cola del dueño", () => expect(componerAviso("comprobante_subido", d).url).toBe("/admin/validaciones"));
+  test("comprobante subido va a la cola del dueño, abierta en esa reserva", () => expect(componerAviso("comprobante_subido", d).url).toBe("/admin/validaciones?reserva=r1"));
   test("confirmada lleva al detalle de la reserva", () =>
     expect(componerAviso("confirmada", d)).toMatchObject({ titulo: "¡Reserva confirmada!", url: "/futbolero/reservas/r1" }));
   test("rechazada incluye el motivo", () => expect(componerAviso("rechazada", d).cuerpo).toContain("Monto incompleto"));
@@ -23,6 +23,6 @@ describe("comprobante subido (decisión 20 dic: no vence)", () => {
     const { componerAviso } = await import("./avisosReserva");
     const aviso = componerAviso("comprobante_subido", { reservaId: "r", cancha: "El Sol", cuando: "lunes 21 de diciembre, 18:00–19:00", motivo: null });
     expect(aviso.cuerpo).not.toMatch(/venc/);
-    expect(aviso.cuerpo).toMatch(/apartado hasta que lo confirmes o lo rechaces/);
+    expect(aviso.cuerpo).toBe("El Sol, lunes 21 de diciembre, 18:00–19:00. Revisalo para confirmar la reserva.");
   });
 });

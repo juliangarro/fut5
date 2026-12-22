@@ -9,7 +9,8 @@ import { usuarioActual } from "@/lib/supabase/usuario";
 // Cola global: agrega pendiente_validacion de TODAS las canchas del admin
 // y los aportes de cobro grupal (doc plan-ui-ux-canchas-fut5-cr.md 6.2) — es la pantalla de mayor
 // frecuencia de uso, por eso no está recortada por cancha individual.
-export default async function ValidacionesPage() {
+export default async function PagosPage({ searchParams }: { searchParams: Promise<{ reserva?: string }> }) {
+  const { reserva: abrir } = await searchParams;
   const supabase = await createClient();
   const user = await usuarioActual();
   if (!user) return null;
@@ -141,5 +142,5 @@ export default async function ValidacionesPage() {
   };
 
   const [reservas, aportes] = await Promise.all([cargarCola(), cargarAportes()]);
-  return <ColaPagos pagos={[...reservas, ...aportes]} hoy={hoyCR()} />;
+  return <ColaPagos pagos={[...reservas, ...aportes]} hoy={hoyCR()} abrir={abrir} />;
 }

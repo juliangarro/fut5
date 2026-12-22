@@ -34,10 +34,10 @@ const clave = (p: Pago) => `${p.tipo}-${p.id}`;
 const cuando = (p: Pago, hoy: string) => `${primeraMayuscula(formatearDiaCorto(p.fecha, hoy))}, ${formatearHora(p.horaInicio)} · ${p.canchaNombre}`;
 
 /** Todos los pagos por revisar, uno abierto a la vez: ¿te llegó, sí o no? */
-export function ColaPagos({ pagos: delServidor, hoy }: { pagos: Pago[]; hoy: string }) {
+export function ColaPagos({ pagos: delServidor, hoy, abrir }: { pagos: Pago[]; hoy: string; /** Reserva a mostrar primero, al venir de un aviso. */ abrir?: string }) {
   // Lo ya resuelto sale al instante; el refresh del servidor lo quita igual.
   const [resueltos, setResueltos] = useState<ReadonlySet<string>>(() => new Set());
-  const [abierto, setAbierto] = useState<string | null>(null);
+  const [abierto, setAbierto] = useState<string | null>(abrir ? `reserva-${abrir}` : null);
   const pagos = delServidor.filter((p) => !resueltos.has(clave(p)));
   const actual = pagos.find((p) => clave(p) === abierto) ?? pagos[0];
 
