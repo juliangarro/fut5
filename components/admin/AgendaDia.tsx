@@ -71,9 +71,10 @@ export function AgendaDia({
     : agregando
       ? "Agregar una hora"
       : "";
-  // `key`: al pasar de una hora a otra, el panel vuelve a empezar.
+  // `key`: al pasar de una hora a otra, o si la hora cambia mientras está
+  // abierta (se reservó, se bloqueó), el panel vuelve a empezar.
   const detalle = hora ? (
-    <DetalleHora key={hora.slotId} hora={hora} accion={accion} />
+    <DetalleHora key={`${hora.slotId}-${hora.estado}-${hora.reserva?.id}`} hora={hora} accion={accion} />
   ) : agregando ? (
     <AgregarHora
       key={`${canchaId}-${dia}`}
