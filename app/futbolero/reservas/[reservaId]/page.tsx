@@ -31,13 +31,16 @@ export default async function ReservaDetallePage({
   // entre acciones".
   if (!user) redirect("/login");
 
-  const { data: reserva, error: reservaError } = await supabase
-    .from("reservas")
-    .select(
-      "id, futbolero_id, estado, monto, motivo_rechazo, expira_at, slot_id, comprobante_url, comprobante_subido_at, modo_cobro, token_cobro, cantidad_aportes"
-    )
-    .eq("id", reservaId)
-    .single();
+  const [{ data: reserva, error: reservaError }, cobroHabilitado] = await Promise.all([
+    supabase
+      .from("reservas")
+      .select(
+        "id, futbolero_id, estado, monto, motivo_rechazo, expira_at, slot_id, comprobante_url, comprobante_subido_at, modo_cobro, token_cobro, cantidad_aportes"
+      )
+      .eq("id", reservaId)
+      .single(),
+    cobroGrupalHabilitado(supabase),
+  ]);
 
   // Nota (2026-09-18): antes esto solo miraba `!reserva`, así que un error
   // real de Postgres (p.ej. una columna que no existe porque falta correr
@@ -58,15 +61,6 @@ export default async function ReservaDetallePage({
 
   if (!reserva || reserva.futbolero_id !== user.id) notFound();
 
-  const { data: aportes } =
-    reserva.modo_cobro === "grupal"
-      ? await supabase
-          .from("aportes")
-          .select("id, nombre, estado")
-          .eq("reserva_id", reserva.id)
-          .order("created_at", { ascending: true })
-      : { data: [] };
-
   // "origin" no siempre viene en una navegación GET normal (solo en
   // requests cross-origin) — se arma a partir de "host" + protocolo, como
   // hace Next internamente para request.nextUrl.origin en un Route Handler.
@@ -78,13 +72,18 @@ export default async function ReservaDetallePage({
   // El flag solo bloquea ARRANCAR un cobro grupal nuevo — una reserva que ya
   // está en modo_cobro='grupal' sigue mostrándose normal aunque se apague
   // después (ver lib/featureFlags.ts).
-  const mostrarCobroGrupal = reserva.modo_cobro === "grupal" || (await cobroGrupalHabilitado(supabase));
+  const mostrarCobroGrupal = reserva.modo_cobro === "grupal" || cobroHabilitado;
 
-  const { data: slot, error: slotError } = await supabase
-    .from("slots")
-    .select("fecha, hora_inicio, hora_fin, cancha_id")
-    .eq("id", reserva.slot_id)
-    .single();
+  const [{ data: slot, error: slotError }, { data: aportes }, comprobanteUrl] = await Promise.all([
+    supabase.from("slots").select("fecha, hora_inicio, hora_fin, cancha_id").eq("id", reserva.slot_id).single(),
+    reserva.modo_cobro === "grupal"
+      ? supabase.from("aportes").select("id, nombre, estado").eq("reserva_id", reserva.id).order("created_at", { ascending: true })
+      : { data: [] },
+    // Lectura nueva (Fase 8): el futbolero puede leer su propio comprobante vía
+    // la policy `comprobantes_select_dueno`. Se firma acá para no exponer la
+    // ruta cruda del bucket al cliente.
+    reserva.comprobante_url ? obtenerUrlComprobanteFirmada(supabase, reserva.comprobante_url, reserva.id) : null,
+  ]);
   if (slotError && slotError.code !== "PGRST116") {
     console.error("[reservas/[reservaId]] error consultando slot:", slotError);
     throw new Error("No se pudo cargar la reserva. Intentá de nuevo en un momento.");
@@ -103,13 +102,6 @@ export default async function ReservaDetallePage({
   if (!cancha) notFound();
 
   const fotoUrl = cancha.fotos?.[0] ? supabase.storage.from("fotos-cancha").getPublicUrl(cancha.fotos[0]).data.publicUrl : null;
-
-  // Lectura nueva (Fase 8): el futbolero puede leer su propio comprobante vía
-  // la policy `comprobantes_select_dueno`. Se firma acá para no exponer la
-  // ruta cruda del bucket al cliente.
-  const comprobanteUrl = reserva.comprobante_url
-    ? await obtenerUrlComprobanteFirmada(supabase, reserva.comprobante_url, reserva.id)
-    : null;
 
   const puedeCalificar = reserva.estado === "confirmada" && horarioTerminado(slot.fecha, slot.hora_fin);
   const { data: resena } = puedeCalificar

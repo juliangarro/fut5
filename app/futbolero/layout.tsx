@@ -14,13 +14,11 @@ export default async function FutboleroLayout({ children }: { children: React.Re
   let nombre = "";
   let avisosNuevos = 0;
   if (user) {
-    const { data: perfil } = await supabase.from("usuarios").select("nombre").eq("id", user.id).single();
+    const [{ data: perfil }, { count }] = await Promise.all([
+      supabase.from("usuarios").select("nombre").eq("id", user.id).single(),
+      supabase.from("notificaciones").select("id", { count: "exact", head: true }).eq("user_id", user.id).is("leida_at", null),
+    ]);
     nombre = perfil?.nombre ?? "";
-    const { count } = await supabase
-      .from("notificaciones")
-      .select("id", { count: "exact", head: true })
-      .eq("user_id", user.id)
-      .is("leida_at", null);
     avisosNuevos = count ?? 0;
   }
 

@@ -20,11 +20,25 @@ export default async function CanchaDetailPage({
   const supabase = await createClient();
   await vencerReservasAlVuelo(supabase);
 
-  const { data: cancha } = await supabase
-    .from("canchas")
-    .select("id, nombre, descripcion, politica_cancelacion, rating_promedio, amenidades, fotos, provincia, canton")
-    .eq("id", canchaId)
-    .single();
+  const hoy = hoyCR();
+  const dias = Array.from({ length: 7 }, (_, i) => sumarDiasCR(hoy, i));
+  const [{ data: cancha }, { data: slotsDesdeHoy }, { data: resenas }] = await Promise.all([
+    supabase
+      .from("canchas")
+      .select("id, nombre, descripcion, politica_cancelacion, rating_promedio, amenidades, fotos, provincia, canton")
+      .eq("id", canchaId)
+      .single(),
+    supabase
+      .from("slots")
+      .select("id, fecha, hora_inicio, hora_fin, precio")
+      .eq("cancha_id", canchaId)
+      .eq("estado", "disponible")
+      .gte("fecha", hoy)
+      .lte("fecha", dias[6])
+      .order("fecha")
+      .order("hora_inicio"),
+    supabase.rpc("resenas_de_cancha", { p_cancha_id: canchaId, p_limite: 10 }),
+  ]);
 
   if (!cancha) notFound();
 
@@ -33,21 +47,8 @@ export default async function CanchaDetailPage({
   );
   const amenidades = parsearAmenidades(cancha.amenidades);
 
-  const hoy = hoyCR();
-  const dias = Array.from({ length: 7 }, (_, i) => sumarDiasCR(hoy, i));
-  const { data: slotsDesdeHoy } = await supabase
-    .from("slots")
-    .select("id, fecha, hora_inicio, hora_fin, precio")
-    .eq("cancha_id", canchaId)
-    .eq("estado", "disponible")
-    .gte("fecha", hoy)
-    .lte("fecha", dias[6])
-    .order("fecha")
-    .order("hora_inicio");
   // Los horarios de hoy que ya empezaron no se ofrecen (la base igual los rechaza).
   const horas = (slotsDesdeHoy ?? []).filter((s) => !yaEmpezoCR(s.fecha, s.hora_inicio));
-
-  const { data: resenas } = await supabase.rpc("resenas_de_cancha", { p_cancha_id: canchaId, p_limite: 10 });
 
   return (
     <div className="flex flex-col">
