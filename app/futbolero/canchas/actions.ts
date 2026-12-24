@@ -15,7 +15,7 @@ import { vencerReservasAlVuelo } from "@/lib/vencerAlVuelo";
  * en staging el botón quedaba 4,3 s en "Apartando…". HojaApartar navega y
  * vacía el caché del cliente.
  */
-export async function apartarHora(slotId: string): Promise<{ reservaId: string } | { error: string }> {
+export async function apartarHora(slotId: string): Promise<{ reservaId: string } | { error: string; tope?: true }> {
   const supabase = await createClient();
   const [
     {
@@ -50,7 +50,7 @@ export async function apartarHora(slotId: string): Promise<{ reservaId: string }
 
   // Tope de reservas sin confirmar (migración 31).
   if (error?.code === "DC429") {
-    return { error: "Ya tenés varias reservas sin confirmar. Pagá o cancelá una, o esperá a que la cancha confirme, para apartar otra." };
+    return { error: "Ya tenés varias reservas sin confirmar. Pagá o cancelá una, o esperá a que la cancha confirme, para apartar otra.", tope: true };
   }
 
   // La base da el mismo código si la ganó otra persona o si ya empezó.

@@ -4,9 +4,10 @@ import { useEffect, useRef, useState, useTransition } from "react";
 import { unstable_rethrow, useRouter } from "next/navigation";
 import { apartarHora } from "@/app/futbolero/canchas/actions";
 import { Aviso } from "@/components/shared/Aviso";
+import Link from "@/components/shared/Enlace";
 import { FotoCancha } from "@/components/shared/FotoCancha";
 import { HojaInferior } from "@/components/shared/HojaInferior";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import type { HoraLibre } from "@/lib/buscar";
 import { yaEmpezoCR } from "@/lib/fecha";
 import { formatearColones, formatearFechaLarga, formatearRangoHoras, primeraMayuscula } from "@/lib/formato";
@@ -37,7 +38,7 @@ export function HojaApartar({ elegida, onCerrar }: { elegida: HoraElegida | null
     [router]
   );
   // El error es de una hora puntual: al abrir otra, ya no se muestra.
-  const [fallo, setFallo] = useState<{ horaId: string; texto: string; reintentar: boolean } | null>(null);
+  const [fallo, setFallo] = useState<{ horaId: string; texto: string; reintentar: boolean; tope?: boolean } | null>(null);
   const error = fallo && fallo.horaId === elegida?.hora.id ? fallo : null;
 
   function cerrar() {
@@ -54,7 +55,7 @@ export function HojaApartar({ elegida, onCerrar }: { elegida: HoraElegida | null
         const r = await apartarHora(hora.id);
         if ("error" in r) {
           startTransition(() => {
-            setFallo({ horaId: hora.id, texto: r.error, reintentar: false });
+            setFallo({ horaId: hora.id, texto: r.error, reintentar: false, tope: r.tope });
             router.refresh(); // la hora perdida sale de la lista
           });
           return;
@@ -95,7 +96,11 @@ export function HojaApartar({ elegida, onCerrar }: { elegida: HoraElegida | null
               pagués por SINPE Móvil. Si no pagás, se libera sola.
             </p>
           )}
-          {error && !error.reintentar ? (
+          {error?.tope ? (
+            <Link href="/futbolero/reservas" className={buttonVariants({ size: "lg", className: "w-full" })}>
+              Ver mis reservas
+            </Link>
+          ) : error && !error.reintentar ? (
             <Button size="lg" variant="outline" className="w-full" onClick={cerrar}>
               Ver otras horas
             </Button>
