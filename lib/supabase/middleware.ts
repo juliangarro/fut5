@@ -47,7 +47,9 @@ export async function updateSession(request: NextRequest) {
   if (esRutaProtegida && !user) {
     const url = request.nextUrl.clone();
     url.pathname = "/login";
-    url.searchParams.set("next", path);
+    // Con lo que venía en la dirección: un aviso de pago (?reserva=…) abre ese pago también después de entrar.
+    url.search = "";
+    url.searchParams.set("next", `${path}${request.nextUrl.search}`);
     return NextResponse.redirect(url);
   }
 

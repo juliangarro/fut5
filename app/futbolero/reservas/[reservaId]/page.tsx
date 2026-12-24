@@ -11,6 +11,8 @@ import { FormResena } from "@/components/futbolero/FormResena";
 import { PartidoDeReserva } from "@/components/futbolero/PartidoDeReserva";
 import { usuarioActual } from "@/lib/supabase/usuario";
 
+export const metadata = { title: "Tu reserva" };
+
 export default async function ReservaDetallePage({
   params,
 }: {
