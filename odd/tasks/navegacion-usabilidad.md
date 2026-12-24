@@ -25,7 +25,7 @@ L1 (24 dic, Julián): "desde la óptica de los usuarios y sus flujos de trabajo,
 | T1 | S1 | `BarraInferior`, `NavBar`, `SidebarAdmin`, `not-found.tsx` de cada sección, títulos de pestaña | hecho |
 | T2 | S2 | Inicio, lista de reservas, clientes y agenda del dueño (`?hora=`) | hecho |
 | T3 | S2, S3 | Amigos, equipos, avisos y reservas del jugador; ver la contraseña al escribirla | hecho |
-| T4 | S1–S4 | recorrido en staging, teléfono y escritorio, los dos roles | pendiente |
+| T4 | S1–S4 | recorrido en staging, teléfono y escritorio, los dos roles | hecho |
 
 ## Log
 - 24 dic · T1–T3 en feat (PR 35): QA automática 146 pantallas, 0 hallazgos.
@@ -34,3 +34,5 @@ L1 (24 dic, Julián): "desde la óptica de los usuarios y sus flujos de trabajo,
   - Una dirección inexistente dentro de la app perdía el menú: Next usaba el 404 de la raíz. Ahora hay `[...resto]` en cada sección.
   - Una reserva cancelada no ofrecía nada más que volver: ahora también "Elegir otra hora", y volver abre Historial.
   - Con la sesión cerrada, el enlace a un pago puntual abría la cola sin ese pago: el paso por Entrar perdía `?reserva=`.
+- 24 dic · T4 cerrada: PR 37 en feat y repetido en staging real. Dirección inexistente con menú (dueño y jugadora); Clientes y lista de reservas a 375 px, con el nombre entero y las flechas alineadas; reserva cancelada con "Elegir otra hora" y vuelta a Historial; enlace a un pago con la sesión cerrada, que conserva `?reserva=` al entrar; solicitud de amistad de Beto a Caro: contador en Perfil, un toque a Amigos, y se borra al aceptar.
+- Sin probar en staging: crear un equipo nuevo desde una reserva (la app no tiene cómo borrar un equipo; asociar uno existente sí se probó) y un teléfono físico.
