@@ -2,112 +2,112 @@
   {
     "recorrido": "Jugador",
     "paso": "Buscar → detalle de cancha",
-    "respuestaMs": 70,
-    "contenidoMs": 485,
+    "respuestaMs": 128,
+    "contenidoMs": 539,
     "saltos": 0,
     "animado": true
   },
   {
     "recorrido": "Jugador",
     "paso": "Detalle → volver a Buscar",
-    "respuestaMs": 76,
-    "contenidoMs": 87,
+    "respuestaMs": 71,
+    "contenidoMs": 78,
     "saltos": 0,
     "animado": true
   },
   {
     "recorrido": "Jugador",
     "paso": "Buscar → Mis reservas (barra)",
-    "respuestaMs": 76,
-    "contenidoMs": 523,
+    "respuestaMs": 63,
+    "contenidoMs": 484,
     "saltos": 0,
     "animado": true
   },
   {
     "recorrido": "Jugador",
     "paso": "Mis reservas → detalle de reserva",
-    "respuestaMs": 55,
-    "contenidoMs": 822,
+    "respuestaMs": 61,
+    "contenidoMs": 824,
     "saltos": 0,
     "animado": true
   },
   {
     "recorrido": "Jugador",
     "paso": "Detalle de reserva → atrás",
-    "respuestaMs": 74,
-    "contenidoMs": 88,
+    "respuestaMs": 67,
+    "contenidoMs": 75,
     "saltos": 0,
     "animado": true
   },
   {
     "recorrido": "Jugador",
     "paso": "Mis reservas → Perfil (barra)",
-    "respuestaMs": 67,
-    "contenidoMs": 499,
+    "respuestaMs": 55,
+    "contenidoMs": 470,
     "saltos": 0,
     "animado": true
   },
   {
     "recorrido": "Jugador",
     "paso": "Perfil → Avisos (barra)",
-    "respuestaMs": 68,
-    "contenidoMs": 485,
+    "respuestaMs": 67,
+    "contenidoMs": 458,
     "saltos": 0,
     "animado": true
   },
   {
     "recorrido": "Jugador",
     "paso": "Avisos → Buscar (barra)",
-    "respuestaMs": 66,
-    "contenidoMs": 79,
+    "respuestaMs": 70,
+    "contenidoMs": 481,
     "saltos": 0,
     "animado": true
   },
   {
     "recorrido": "Dueño",
     "paso": "Inicio → Pagos (barra)",
-    "respuestaMs": 90,
-    "contenidoMs": 833,
+    "respuestaMs": 58,
+    "contenidoMs": 821,
     "saltos": 0,
     "animado": true
   },
   {
     "recorrido": "Dueño",
     "paso": "Pagos → Agenda (barra)",
-    "respuestaMs": 74,
-    "contenidoMs": 522,
+    "respuestaMs": 66,
+    "contenidoMs": 495,
     "saltos": 0,
     "animado": true
   },
   {
     "recorrido": "Dueño",
     "paso": "Agenda → Más (barra)",
-    "respuestaMs": 75,
-    "contenidoMs": 88,
+    "respuestaMs": 62,
+    "contenidoMs": 72,
     "saltos": 0,
     "animado": true
   },
   {
     "recorrido": "Dueño",
     "paso": "Más → Clientes",
-    "respuestaMs": 59,
-    "contenidoMs": 471,
+    "respuestaMs": 67,
+    "contenidoMs": 462,
     "saltos": 0,
     "animado": true
   },
   {
     "recorrido": "Dueño",
     "paso": "Clientes → Más (barra)",
-    "respuestaMs": 65,
-    "contenidoMs": 74,
+    "respuestaMs": 67,
+    "contenidoMs": 75,
     "saltos": 0,
     "animado": true
   },
   {
     "recorrido": "Dueño",
     "paso": "Más → Canchas",
-    "respuestaMs": 65,
-    "contenidoMs": 478,
+    "respuestaMs": 66,
+    "contenidoMs": 483,
     "saltos": 0,
     "animado": true
   },
@@ -115,7 +115,7 @@
     "recorrido": "Dueño",
     "paso": "Canchas → Inicio (barra)",
     "respuestaMs": 69,
-    "contenidoMs": 77,
+    "contenidoMs": 75,
     "saltos": 0,
     "animado": true
   }
