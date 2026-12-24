@@ -245,7 +245,7 @@ function UploaderAporte({
           </Button>
         )}
         <Button type="button" className="min-w-0 flex-1" size="lg" disabled={!archivo || estado === "subiendo"} onClick={enviar}>
-          {estado === "subiendo" ? "Enviando…" : "Ya pagué, adjuntar comprobante"}
+          {estado === "subiendo" ? "Enviando…" : "Enviar comprobante"}
         </Button>
       </div>
     </div>
