@@ -6,7 +6,7 @@ import { createServiceRoleClient } from "@/lib/supabase/service-role";
 // con el token correcto" — la única verificación de acceso es que el token
 // (UUID random, no adivinable) coincida. Ver comentario en la migración
 // 00000000000007_cobro_grupal.sql.
-export async function GET(_request: NextRequest, { params }: { params: Promise<{ token: string }> }) {
+export async function GET(request: NextRequest, { params }: { params: Promise<{ token: string }> }) {
   const { token } = await params;
   const supabase = createServiceRoleClient();
 
@@ -41,7 +41,7 @@ export async function GET(_request: NextRequest, { params }: { params: Promise<{
 
   const { data: aportes } = await supabase
     .from("aportes")
-    .select("id, nombre, estado")
+    .select("id, nombre, estado, motivo_rechazo")
     .eq("reserva_id", reserva.id)
     .order("created_at", { ascending: true });
 
@@ -52,7 +52,12 @@ export async function GET(_request: NextRequest, { params }: { params: Promise<{
   }
   const confirmados = (aportes ?? []).filter((a) => a.estado === "confirmado").length;
 
+  // El motivo es solo para quien trae el id de su propio aporte.
+  const miAporteId = new URL(request.url).searchParams.get("aporte");
+  const motivoRechazo = aportes?.find((a) => a.id === miAporteId && a.estado === "rechazado")?.motivo_rechazo ?? null;
+
   return NextResponse.json({
+    motivoRechazo,
     reserva: { id: reserva.id, estado: reserva.estado, monto: reserva.monto },
     cancha: cancha ? { nombre: cancha.nombre, numeroSinpe: cancha.numero_sinpe } : null,
     slot: { fecha: slot.fecha, horaInicio: slot.hora_inicio, horaFin: slot.hora_fin },

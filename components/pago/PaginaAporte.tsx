@@ -18,6 +18,7 @@ type Resumen = {
   organizadorNombre: string;
   cantidadAportes: number;
   montoPorAporte: number;
+  motivoRechazo?: string | null;
   aportesConfirmados: number;
   aportes: { id: string; nombre: string; estado: string }[];
 };
@@ -257,10 +258,10 @@ export function PaginaAporte({ token }: { token: string }) {
   const [perdido, setPerdido] = useState(false);
 
   useEffect(() => {
-    fetch(`/api/pago/${token}`)
+    const guardado = leerMiAporte(token);
+    fetch(`/api/pago/${token}${guardado ? `?aporte=${guardado.id}` : ""}`)
       .then((res) => (res.ok ? res.json() : Promise.reject()))
       .then((r: Resumen) => {
-        const guardado = leerMiAporte(token);
         const vigente = guardado && r.aportes.find((a) => a.id === guardado.id);
         if (vigente) setMio({ ...guardado, estado: vigente.estado });
         setResumen(r);
@@ -371,7 +372,7 @@ export function PaginaAporte({ token }: { token: string }) {
       ) : (
         <>
           {mio.estado === "rechazado" && (
-            <Aviso tono="error">La cancha rechazó tu comprobante. Revisá el pago y enviá la captura de nuevo.</Aviso>
+            <Aviso tono="error">La cancha rechazó tu comprobante{resumen.motivoRechazo ? `: “${resumen.motivoRechazo}”` : ""}. Revisá el pago y enviá la captura de nuevo.</Aviso>
           )}
           {resumen.montoPorAporte === 0 && (
             <Aviso tono="atencion">

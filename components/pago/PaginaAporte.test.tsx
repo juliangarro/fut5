@@ -10,6 +10,7 @@ const resumen = {
   cantidadAportes: 3,
   montoPorAporte: 6667,
   confirmados: 0,
+  motivoRechazo: null as string | null,
   aportes: [] as { id: string; nombre: string; estado: string }[],
 };
 
@@ -43,6 +44,14 @@ describe("PaginaAporte", () => {
     render(<PaginaAporte token="t1" />);
     expect(await screen.findByText(/Comprobante enviado/)).toBeTruthy();
     expect(screen.queryByLabelText(/nombre/i)).toBeNull();
+  });
+
+  test("un pago rechazado muestra el motivo y deja mandar otra captura", async () => {
+    localStorage.setItem("dale-aporte-t1", JSON.stringify({ id: "a9", monto: 6666 }));
+    responder({ aportes: [{ id: "a9", nombre: "Beto", estado: "rechazado" }], motivoRechazo: "No me llegó" });
+    render(<PaginaAporte token="t1" />);
+    expect(await screen.findByText(/No me llegó/)).toBeTruthy();
+    expect(fetch).toHaveBeenCalledWith("/api/pago/t1?aporte=a9");
   });
 
   test("con el monto cubierto no pide plata", async () => {
