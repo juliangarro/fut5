@@ -474,6 +474,18 @@ export interface Database {
         Args: { p_cancha_id: string; p_limite?: number };
         Returns: { id: string; puntaje: number; comentario: string | null; created_at: string; autor: string }[];
       };
+      /** Solo service role: rutas públicas de /api/pago. */
+      crear_aporte: {
+        Args: { p_token: string; p_nombre: string; p_telefono?: string | null };
+        Returns: { aporte_id: string; monto: number }[];
+      };
+      /** Solo service role. null si el token no existe; 0 si el monto ya está cubierto. */
+      monto_proximo_aporte: { Args: { p_token: string }; Returns: number | null };
+      /** Nombre de los jugadores que reservaron en canchas propias, y teléfono si pagaron. */
+      jugadores_de_mis_canchas: {
+        Args: { p_ids: string[] };
+        Returns: { id: string; nombre: string; telefono: string | null }[];
+      };
       vencer_suscripciones_y_addons: {
         Args: Record<string, never>;
         Returns: void;

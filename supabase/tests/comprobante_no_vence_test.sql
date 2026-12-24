@@ -17,6 +17,7 @@ VALUES ('ab000000-0000-0000-0000-000000000001', 'd1000000-0000-0000-0000-0000000
 -- El jugador sube el comprobante.
 SET LOCAL ROLE authenticated;
 SELECT set_config('request.jwt.claims', '{"sub":"d1000000-0000-0000-0000-000000000001"}', true);
+INSERT INTO storage.objects (bucket_id, name) VALUES ('comprobantes', 'ab000000-0000-0000-0000-000000000001/c.jpg');
 UPDATE reservas SET comprobante_url = 'ab000000-0000-0000-0000-000000000001/c.jpg'
 WHERE id = 'ab000000-0000-0000-0000-000000000001';
 RESET ROLE;
