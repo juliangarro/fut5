@@ -2,10 +2,8 @@
 //   - nav-adelante: se entra a algo (una cancha, una reserva, un cliente).
 //   - nav-atras: se vuelve al nivel de arriba.
 //   - nav-lateral: se cambia de pestaña o de sección, sin profundidad.
-//   - nav-hoja: el detalle de la cancha abre o cierra la hoja de pago; el
-//     fondo no se mueve, solo sube o baja la hoja.
 // Las rutas sin cambio de pantalla (solo cambia ?query) no animan.
-export type TipoTransicion = "nav-adelante" | "nav-atras" | "nav-lateral" | "nav-hoja";
+export type TipoTransicion = "nav-adelante" | "nav-atras" | "nav-lateral";
 
 /** Pestañas de la barra inferior: moverse entre ellas es lateral. */
 export const PESTAÑAS = new Set([
@@ -18,8 +16,6 @@ export const PESTAÑAS = new Set([
   "/admin/agenda",
   "/admin/mas",
 ]);
-
-const HOJA = /^\/futbolero\/canchas\/[^/]+(\/reservar\/.*)?$/;
 
 /** Ruta sin query, hash ni barra final. `null` si es otro sitio. */
 export function rutaDe(href: string): string | null {
@@ -35,8 +31,6 @@ export function tipoDeTransicion(desde: string, href: string): TipoTransicion | 
   const origen = rutaDe(desde);
   const destino = rutaDe(href);
   if (!origen || !destino || origen === destino) return null;
-
-  if (HOJA.test(origen) && HOJA.test(destino) && origen.split("/")[3] === destino.split("/")[3]) return "nav-hoja";
 
   const origenPestaña = PESTAÑAS.has(origen);
   const destinoPestaña = PESTAÑAS.has(destino);

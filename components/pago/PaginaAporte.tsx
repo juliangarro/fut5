@@ -180,7 +180,6 @@ function UploaderAporte({ token, aporteId }: { token: string; aporteId: string }
         ref={inputRef}
         type="file"
         accept="image/jpeg,image/png,image/webp"
-        capture="environment"
         className="hidden"
         onChange={(e) => {
           const file = e.target.files?.[0];

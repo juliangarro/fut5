@@ -1,7 +1,7 @@
 import "server-only";
 import { idsDeFutboleros } from "@/lib/clienteReserva";
 import type { SupabaseClient } from "@supabase/supabase-js";
-import type { EstadoReserva } from "./types/database";
+import type { EstadoReserva, OrigenReserva } from "./types/database";
 
 export const PERIODOS = { "7": 7, "30": 30, "90": 90 } as const;
 export type PeriodoKey = keyof typeof PERIODOS;
@@ -31,6 +31,7 @@ export function rangoPeriodo(dias: number, hoy = new Date()) {
 
 type ReservaCruda = {
   id: string;
+  origen: OrigenReserva;
   futbolero_id: string | null;
   estado: EstadoReserva;
   monto: number;
@@ -46,6 +47,14 @@ type CalificacionCruda = { puntaje: number; created_at: string };
 export function variacionPorcentual(actual: number, anterior: number): number | undefined {
   if (anterior === 0) return undefined;
   return ((actual - anterior) / anterior) * 100;
+}
+
+/**
+ * Una hora que alguien apartó en la app y soltó sin pagar. Apartar es un toque
+ * y no compromete a nada, así que no cuenta como reserva cancelada.
+ */
+export function apartadaSinPagar(r: { estado: EstadoReserva; origen: OrigenReserva }): boolean {
+  return r.origen === "app" && (r.estado === "expirada" || r.estado === "cancelada");
 }
 
 /** La hora con más reservas, solo si hay una sola ganadora. */
@@ -107,7 +116,7 @@ export async function calcularInsights(
       const { data: reservas } = slotIds.length
         ? await supabase
             .from("reservas")
-            .select("id, futbolero_id, estado, monto, slot_id")
+            .select("id, origen, futbolero_id, estado, monto, slot_id")
             .in("slot_id", slotIds)
         : { data: [] };
       return { slotsList, reservas };
@@ -137,7 +146,8 @@ export async function calcularInsights(
   const slotsPeriodo = slotsList.filter((s) => enPeriodo(s.fecha));
 
   const confirmadasPeriodo = reservasPeriodo.filter((r) => r.estado === "confirmada");
-  const canceladasPeriodo = reservasPeriodo.filter((r) => ESTADOS_CANCELACION.includes(r.estado));
+  const conCompromiso = reservasPeriodo.filter((r) => !apartadaSinPagar(r));
+  const canceladasPeriodo = conCompromiso.filter((r) => ESTADOS_CANCELACION.includes(r.estado));
 
   const ingresos = confirmadasPeriodo.reduce((acc, r) => acc + Number(r.monto), 0);
   const ingresosPeriodoAnterior = reservasAnteriores
@@ -147,8 +157,8 @@ export async function calcularInsights(
   const ocupacionPct = slotsPeriodo.length
     ? (confirmadasPeriodo.length / slotsPeriodo.length) * 100
     : 0;
-  const tasaCancelacionPct = reservasPeriodo.length
-    ? (canceladasPeriodo.length / reservasPeriodo.length) * 100
+  const tasaCancelacionPct = conCompromiso.length
+    ? (canceladasPeriodo.length / conCompromiso.length) * 100
     : 0;
 
   const ratingPromedio = calificacionesList.length

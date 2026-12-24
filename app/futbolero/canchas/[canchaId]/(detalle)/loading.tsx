@@ -20,18 +20,16 @@ export default function CargandoCancha() {
           <Skeleton className="h-4 w-1/2" />
           <Skeleton className="h-4 w-1/3" />
         </div>
-        <div className="mt-1 flex flex-col gap-3">
-          <h2 className="text-lg font-bold">Horarios disponibles</h2>
-          <div className="flex gap-1.5">
-            {Array.from({ length: 6 }).map((_, i) => (
-              <Skeleton key={i} className="h-[62px] w-[52px] rounded-dia" />
-            ))}
-          </div>
-          <div className="flex flex-wrap gap-2.5 pt-3">
-            {Array.from({ length: 4 }).map((_, i) => (
-              <Skeleton key={i} className="h-12 w-[100px] rounded-slot" />
-            ))}
-          </div>
+        <div className="grid grid-cols-7 gap-1 md:max-w-[560px] md:gap-2">
+          {Array.from({ length: 7 }).map((_, i) => (
+            <Skeleton key={i} className="h-[58px] rounded-slot" />
+          ))}
+        </div>
+        <Skeleton className="h-[22px] w-3/4" />
+        <div className="grid grid-cols-3 gap-2 md:grid-cols-[repeat(auto-fill,minmax(112px,1fr))]">
+          {Array.from({ length: 6 }).map((_, i) => (
+            <Skeleton key={i} className="h-12 rounded-slot" />
+          ))}
         </div>
       </div>
     </PantallaCarga>

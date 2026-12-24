@@ -187,38 +187,28 @@
   --vt-dy: 6px;
   animation: 190ms ease-out 40ms both vt-aparecer, var(--vt-movimiento) var(--vt-curva) both vt-entrar;
 }
-/* Hoja de pago: el fondo es la misma cancha; solo un fundido corto. */
-::view-transition-old(.nav-hoja) { animation: 120ms ease-in both vt-desaparecer; }
-::view-transition-new(.nav-hoja) { animation: 120ms ease-out both vt-aparecer; }
 /* El esqueleto de carga se va rápido; el contenido llega con el fundido de la página. */
 ::view-transition-old(.esqueleto-sale) { animation: 120ms ease-out both vt-desaparecer; }
 
 /* Barras fijas: quietas si siguen; si aparecen o se van, suben o bajan. */
 ::view-transition-group(barra-inferior),
-::view-transition-group(barra-accion),
 ::view-transition-group(barra-superior),
 ::view-transition-group(barra-lateral) { animation: none; z-index: 10; }
 ::view-transition-old(barra-inferior),
-::view-transition-old(barra-accion),
 ::view-transition-old(barra-superior),
 ::view-transition-old(barra-lateral) { display: none; }
 ::view-transition-new(barra-inferior),
-::view-transition-new(barra-accion),
 ::view-transition-new(barra-superior),
 ::view-transition-new(barra-lateral) { animation: none; }
-::view-transition-old(barra-inferior):only-child,
-::view-transition-old(barra-accion):only-child { display: block; animation: 180ms ease-in both vt-bajar; }
-::view-transition-new(barra-inferior):only-child,
-::view-transition-new(barra-accion):only-child { animation: 240ms var(--vt-curva) both vt-subir; }
+::view-transition-old(barra-inferior):only-child { display: block; animation: 180ms ease-in both vt-bajar; }
+::view-transition-new(barra-inferior):only-child { animation: 240ms var(--vt-curva) both vt-subir; }
 
 /* Movimiento reducido: sin desplazamientos, solo fundidos cortos. */
 @media (prefers-reduced-motion: reduce) {
   ::view-transition-old(*),
   ::view-transition-new(*) { --vt-dx: 0px !important; --vt-dy: 0px !important; }
-  ::view-transition-old(barra-inferior):only-child,
-  ::view-transition-old(barra-accion):only-child { animation: 100ms ease-in both vt-desaparecer; }
-  ::view-transition-new(barra-inferior):only-child,
-  ::view-transition-new(barra-accion):only-child { animation: 100ms ease-out both vt-aparecer; }
+  ::view-transition-old(barra-inferior):only-child { animation: 100ms ease-in both vt-desaparecer; }
+  ::view-transition-new(barra-inferior):only-child { animation: 100ms ease-out both vt-aparecer; }
 }
 
 /* Indicador de "abriendo…" en un enlace (components/shared/EstadoEnlace.tsx). */

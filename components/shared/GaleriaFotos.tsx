@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useSearchParams } from "next/navigation";
 import { CanchaIlustracion } from "@/components/CanchaIlustracion";
 import { BotonVolver } from "@/components/shared/BotonVolver";
 
@@ -9,6 +10,8 @@ import { BotonVolver } from "@/components/shared/BotonVolver";
 // JS (IntersectionObserver por foto) para saber cuál está a la vista.
 export function GaleriaFotos({ urls, alt }: { urls: string[]; alt: string }) {
   const [indice, setIndice] = useState(0);
+  // El día y los filtros con los que se llegó desde Buscar.
+  const busqueda = useSearchParams().toString();
 
   function onScroll(e: React.UIEvent<HTMLDivElement>) {
     const contenedor = e.currentTarget;
@@ -21,7 +24,7 @@ export function GaleriaFotos({ urls, alt }: { urls: string[]; alt: string }) {
   return (
     <div className="relative h-[196px] w-full">
       <div className="absolute top-[52px] left-5 z-10">
-        <BotonVolver href="/futbolero/canchas" aria-label="Volver a Buscar" sobreFoto />
+        <BotonVolver href={`/futbolero/canchas${busqueda && `?${busqueda}`}`} aria-label="Volver a Buscar" sobreFoto />
       </div>
 
       {urls.length === 0 ? (

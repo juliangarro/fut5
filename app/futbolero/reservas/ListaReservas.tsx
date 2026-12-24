@@ -26,7 +26,7 @@ function ListaVacia({ activas }: { activas: boolean }) {
     <EmptyState
       icono={CalendarSearch}
       titulo={activas ? "No tenés reservas activas" : "Todavía no hay nada en tu historial"}
-      descripcion={activas ? "Buscá una cancha y elegí un horario." : undefined}
+      descripcion={activas ? "Buscá una cancha y apartá una hora." : undefined}
       accion={activas ? { texto: "Buscar una cancha", href: "/futbolero/canchas" } : undefined}
     />
   );
@@ -36,7 +36,7 @@ function ListaVacia({ activas }: { activas: boolean }) {
 // futbolero tiene algo pendiente de su lado o del lado de la cancha.
 function queSigueFila(estado: EstadoReserva): string | null {
   if (estado === "pendiente_validacion") return "Te avisamos cuando la cancha confirme el pago.";
-  if (estado === "creada") return "Falta adjuntar el comprobante.";
+  if (estado === "creada") return "Falta pagar y enviar la captura.";
   return null;
 }
 
@@ -52,10 +52,11 @@ function FilaReserva({ reserva, hoy }: { reserva: ReservaConDatos; hoy: string }
           reserva.estado === "pendiente_validacion" && "shadow-sm"
         )}
       >
-        <div className="flex flex-col gap-0.5">
-          <p className="text-[17px] font-bold">{reserva.canchaNombre}</p>
+        <div className="flex min-w-0 flex-col gap-0.5">
+          <p className="text-[17px] font-bold wrap-anywhere">{reserva.canchaNombre}</p>
           <p className="text-[15px] text-muted-foreground">
-            {formatearDiaCorto(reserva.fecha, hoy)} · {formatearRangoHoras(reserva.horaInicio, reserva.horaFin)}
+            {formatearDiaCorto(reserva.fecha, hoy)} ·{" "}
+            <span className="whitespace-nowrap">{formatearRangoHoras(reserva.horaInicio, reserva.horaFin)}</span>
           </p>
           {queSigue && <p className="text-sm text-muted-foreground">{queSigue}</p>}
         </div>

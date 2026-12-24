@@ -143,21 +143,23 @@ test("un pago de punta a punta: Ana paga, el dueño rechaza, Ana lee el motivo",
   const [ana, dueno] = [await entrar(browser, info, "ana", errores), await entrar(browser, info, "dueno", errores)];
 
   await ana.goto(`/futbolero/canchas/${NORTE}`);
-  const dias = ana.getByRole("tab");
+  const dias = ana.getByRole("group", { name: "Día", exact: true }).getByRole("button");
   await expect(dias.first()).toBeVisible();
-  const hora = ana.locator("button:enabled", { hasText: /^\d\d:\d\d/ }).first();
+  const hora = ana.locator("main button", { hasText: /^\d+:\d\d\s[ap]\.m\./ }).first();
   for (let i = (await dias.count()) - 1; i >= 0; i--) {
     await dias.nth(i).click();
     await ana.waitForTimeout(300);
     if (await hora.count()) break;
   }
+  await foto(ana, info, "18-ana-cancha");
   await hora.click();
-  await ana.getByRole("button", { name: "Continuar" }).click();
-  await ana.getByRole("button", { name: "Ya pagué, adjuntar comprobante" }).click();
-  await ana.locator('input[type="file"]').setInputFiles(comprobanteDePrueba());
-  await ana.getByRole("button", { name: "Enviar comprobante" }).click();
+  await ana.getByRole("button", { name: "Apartar y pagar" }).click();
   await ana.waitForURL(/\/futbolero\/reservas\/.+/);
-  await expect(ana.getByText("En revisión")).toBeVisible();
+  await expect(ana.getByRole("heading", { name: "Pagá por SINPE Móvil" })).toBeVisible();
+  await foto(ana, info, "19-ana-pagar");
+  await ana.locator('input[type="file"]').setInputFiles(comprobanteDePrueba());
+  await ana.getByRole("button", { name: "Enviar a la cancha" }).click();
+  await expect(ana.getByRole("heading", { name: "Listo, ya enviaste el pago" })).toBeVisible();
   const reservaId = new URL(ana.url()).pathname.split("/").pop()!;
   await foto(ana, info, "20-ana-en-revision");
 

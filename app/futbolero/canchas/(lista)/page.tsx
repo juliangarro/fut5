@@ -4,19 +4,12 @@ import { parsearAmenidades } from "@/lib/amenidades";
 import { hoyCR, sumarDiasCR, yaEmpezoCR } from "@/lib/fecha";
 import { Aviso } from "@/components/shared/Aviso";
 import { vencerReservasAlVuelo } from "@/lib/vencerAlVuelo";
-import { usuarioActual } from "@/lib/supabase/usuario";
+import { primerDiaConLugar } from "@/lib/primerDiaConLugar";
+import type { HoraLibre } from "@/lib/buscar";
 
 export default async function CanchasPage() {
   const supabase = await createClient();
   await vencerReservasAlVuelo(supabase);
-
-  const user = await usuarioActual();
-
-  let nombre = "";
-  if (user) {
-    const { data: perfil } = await supabase.from("usuarios").select("nombre").eq("id", user.id).single();
-    nombre = perfil?.nombre ?? "";
-  }
 
   const { data: canchas, error } = await supabase
     .from("canchas")
@@ -31,27 +24,23 @@ export default async function CanchasPage() {
     );
   }
 
-  // D4: mínimo de slots.precio disponible en los próximos 14 días, por cancha.
   const hoy = hoyCR();
-  const en14 = sumarDiasCR(hoy, 14);
+  const dias = Array.from({ length: 7 }, (_, i) => sumarDiasCR(hoy, i));
   const { data: slotsDisponibles } = await supabase
     .from("slots")
-    .select("cancha_id, precio, fecha, hora_inicio")
+    .select("id, cancha_id, precio, fecha, hora_inicio, hora_fin")
     .eq("estado", "disponible")
     .gte("fecha", hoy)
-    .lte("fecha", en14);
+    .lte("fecha", dias[6])
+    .order("fecha")
+    .order("hora_inicio");
 
-  const precioMinimoPorCancha = new Map<string, number>();
-  const disponiblesPorCancha = new Map<string, { fecha: string; hora_inicio: string }[]>();
-  for (const slot of slotsDisponibles ?? []) {
-    if (yaEmpezoCR(slot.fecha, slot.hora_inicio)) continue;
-    const lista = disponiblesPorCancha.get(slot.cancha_id) ?? [];
-    lista.push({ fecha: slot.fecha, hora_inicio: slot.hora_inicio });
-    disponiblesPorCancha.set(slot.cancha_id, lista);
-    const actual = precioMinimoPorCancha.get(slot.cancha_id);
-    if (actual === undefined || slot.precio < actual) {
-      precioMinimoPorCancha.set(slot.cancha_id, slot.precio);
-    }
+  const horasPorCancha = new Map<string, HoraLibre[]>();
+  for (const { cancha_id, ...hora } of slotsDisponibles ?? []) {
+    if (yaEmpezoCR(hora.fecha, hora.hora_inicio)) continue;
+    const lista = horasPorCancha.get(cancha_id) ?? [];
+    lista.push(hora);
+    horasPorCancha.set(cancha_id, lista);
   }
 
   const canchasConDatos = canchas.map((c) => ({
@@ -63,17 +52,20 @@ export default async function CanchasPage() {
       ? supabase.storage.from("fotos-cancha").getPublicUrl(c.fotos[0]).data.publicUrl
       : null,
     amenidades: parsearAmenidades(c.amenidades),
-    precioDesde: precioMinimoPorCancha.get(c.id) ?? null,
+    precioDesde: null,
     provincia: c.provincia,
     canton: c.canton,
-    disponibles: disponiblesPorCancha.get(c.id) ?? [],
+    horas: horasPorCancha.get(c.id) ?? [],
   }));
 
-  const dias = Array.from({ length: 7 }, (_, i) => sumarDiasCR(hoy, i));
-
   return (
-    <div className="flex flex-col gap-4 pb-6">
-      <ListaCanchas canchas={canchasConDatos} nombre={nombre} dias={dias} hoyISO={hoy} />
+    <div className="pb-6">
+      <ListaCanchas
+        canchas={canchasConDatos}
+        dias={dias}
+        diaInicial={primerDiaConLugar(dias, [...horasPorCancha.values()].flat())}
+        hoyISO={hoy}
+      />
     </div>
   );
 }

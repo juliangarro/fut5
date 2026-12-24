@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { rangoPeriodo, variacionPorcentual, horaMasLlena } from "./insights";
+import { apartadaSinPagar, rangoPeriodo, variacionPorcentual, horaMasLlena } from "./insights";
 
 describe("rangoPeriodo", () => {
   test("período de 7 días sin cruzar mes", () => {
@@ -56,5 +56,15 @@ describe("horaMasLlena", () => {
     expect(horaMasLlena([p(5, 20, 4), p(1, 18, 4)])).toBeNull();
     expect(horaMasLlena([p(5, 20, 1)])).toBeNull();
     expect(horaMasLlena([])).toBeNull();
+  });
+});
+
+describe("apartadaSinPagar", () => {
+  test("solo las de la app que se soltaron antes de pagar", () => {
+    expect(apartadaSinPagar({ origen: "app", estado: "expirada" })).toBe(true);
+    expect(apartadaSinPagar({ origen: "app", estado: "cancelada" })).toBe(true);
+    expect(apartadaSinPagar({ origen: "app", estado: "rechazada" })).toBe(false);
+    expect(apartadaSinPagar({ origen: "app", estado: "confirmada" })).toBe(false);
+    expect(apartadaSinPagar({ origen: "manual", estado: "cancelada" })).toBe(false);
   });
 });

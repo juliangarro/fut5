@@ -1,13 +1,15 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Camera, RotateCcw } from "lucide-react";
+import { ImageUp } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Aviso } from "@/components/shared/Aviso";
+import { cn } from "@/lib/utils";
 import { comprimirImagen } from "@/lib/comprimirImagen";
 
 const REINTENTOS_MAXIMOS = 3;
 const TIMEOUT_MS = 20_000;
+const TIPOS = ["image/jpeg", "image/png", "image/webp"];
 
 async function subirConReintentos(
   reservaId: string,
@@ -29,7 +31,7 @@ async function subirConReintentos(
       // "sin conexión": informamos según el status en vez de reintentar a ciegas.
       const json = await res.json().catch(() => null);
       if (res.status < 500) {
-        return { ok: false, error: json?.error ?? "Error al subir el comprobante." };
+        return { ok: false, error: json?.error ?? "No se pudo subir la captura." };
       }
       // 5xx: reintentar (probable problema de conectividad, contexto real en Costa Rica — ver 7.5/10.9)
     } catch {
@@ -39,14 +41,15 @@ async function subirConReintentos(
       await new Promise((r) => setTimeout(r, 1000 * intento));
     }
   }
-  return { ok: false, error: "No se pudo subir el comprobante. Revisá tu conexión e intentá de nuevo." };
+  return { ok: false, error: "No se pudo subir la captura. Revisá tu conexión e intentá de nuevo." };
 }
 
-// Ver plan-rediseno-dale-cancha.md Fase 7: preview antes de enviar, nunca
-// perder la imagen ya elegida por un error de red (SPEC 7.3) — el File
-// queda en estado local durante todo el ciclo de reintento/error. También
-// se usa fuera de la hoja (ReservaEstado, estado `creada`), así que no
-// depende de estar dentro de un HojaInferior.
+// Vista previa antes de enviar, y nunca perder la imagen ya elegida por un
+// error de red (SPEC 7.3): el File queda en estado local durante todo el ciclo
+// de reintento.
+//
+// El input va SIN `capture`: con capture="environment" Android abre la cámara
+// directo y no deja elegir la captura del SINPE, que está en la galería.
 export function ComprobanteUploader({
   reservaId,
   onExito,
@@ -61,6 +64,7 @@ export function ComprobanteUploader({
     "idle" | "comprimiendo" | "listo" | "subiendo" | "error" | "enviado"
   >("idle");
   const [error, setError] = useState<string | null>(null);
+  const [grande, setGrande] = useState(false);
 
   useEffect(() => {
     return () => {
@@ -69,6 +73,11 @@ export function ComprobanteUploader({
   }, [previewUrl]);
 
   async function elegirArchivo(file: File) {
+    // `accept` es solo una sugerencia: el explorador de archivos deja elegir un PDF.
+    if (!TIPOS.includes(file.type)) {
+      setError("Ese archivo no es una imagen. Elegí la captura en JPG, PNG o WEBP.");
+      return;
+    }
     setEstado("comprimiendo");
     setError(null);
     const comprimido = await comprimirImagen(file);
@@ -95,109 +104,82 @@ export function ComprobanteUploader({
     onExito?.();
   }
 
-  if (estado === "idle" || estado === "comprimiendo") {
+  if (estado === "enviado") {
+    return <Aviso tono="exito">Captura enviada. La cancha ya la puede revisar.</Aviso>;
+  }
+
+  const input = (
+    <input
+      ref={inputRef}
+      type="file"
+      accept={TIPOS.join(",")}
+      aria-label="Captura del pago"
+      className="hidden"
+      onChange={(e) => {
+        const file = e.target.files?.[0];
+        // Permite volver a elegir el mismo archivo.
+        e.target.value = "";
+        if (file) elegirArchivo(file);
+      }}
+    />
+  );
+
+  if (!archivo || !previewUrl) {
     return (
-      <div className="flex flex-col gap-2">
-        <input
-          ref={inputRef}
-          type="file"
-          accept="image/jpeg,image/png,image/webp"
-          capture="environment"
-          className="hidden"
-          onChange={(e) => {
-            const file = e.target.files?.[0];
-            if (file) elegirArchivo(file);
-          }}
-        />
-        <button
-          type="button"
+      <div className="flex flex-col gap-3">
+        {input}
+        {error && <Aviso tono="error">{error}</Aviso>}
+        <Button
+          size="lg"
+          className="w-full"
           aria-busy={estado === "comprimiendo"}
           disabled={estado === "comprimiendo"}
           onClick={() => inputRef.current?.click()}
-          className="flex w-full items-center gap-3.5 rounded-card bg-card px-4 py-3.5 text-left disabled:opacity-70"
         >
-          <span className="flex size-[52px] shrink-0 items-center justify-center rounded-thumb bg-neutral-300">
-            <Camera className="size-5 text-neutral-800" />
-          </span>
-          <span>
-            <span className="block text-[16px] font-bold">
-              {estado === "comprimiendo" ? "Preparando imagen…" : "Adjuntar comprobante"}
-            </span>
-            <span className="block text-[14px] text-neutral-700">Foto o captura del SINPE</span>
-          </span>
-        </button>
+          <ImageUp className="size-5" aria-hidden="true" />
+          {estado === "comprimiendo" ? "Preparando…" : "Elegir la captura"}
+        </Button>
       </div>
     );
   }
 
-  if (estado === "enviado") {
-    return (
-      <div className="flex flex-col gap-4">
-        {previewUrl && (
-          // eslint-disable-next-line @next/next/no-img-element
+  const ocupado = estado === "subiendo" || estado === "comprimiendo";
+  return (
+    <div className="flex flex-col gap-3.5">
+      {input}
+      <div className={cn("flex gap-3.5", grande ? "flex-col" : "items-center")}>
+        <button
+          type="button"
+          aria-expanded={grande}
+          aria-label={grande ? "Achicar la captura" : "Agrandar la captura"}
+          onClick={() => setGrande((g) => !g)}
+          className={cn("shrink-0 overflow-hidden rounded-slot bg-background", grande ? "w-full" : "h-[170px] w-[112px]")}
+        >
+          {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             src={previewUrl}
-            alt="Comprobante de pago SINPE"
-            className="h-[300px] w-full rounded-card bg-card object-contain"
+            alt="Captura del pago que elegiste"
+            className={cn("w-full object-contain", grande ? "max-h-[70dvh]" : "h-full")}
           />
-        )}
-        <Aviso tono="exito">
-          Comprobante enviado. La cancha ya lo puede revisar.
-        </Aviso>
-      </div>
-    );
-  }
-
-  return (
-    <div className="flex flex-col gap-4">
-      <div>
-        <h2 className="text-[27px] font-bold leading-tight">Revisá que se lea el monto</h2>
-        <p className="mt-1 text-[15px] text-neutral-800">
-          Así el dueño de la cancha lo valida de una.
-        </p>
+        </button>
+        <div className="flex flex-col items-start gap-1">
+          <p className="text-[16px]">¿Se leen bien el monto y el número?</p>
+          <button
+            type="button"
+            disabled={ocupado}
+            onClick={() => inputRef.current?.click()}
+            className="min-h-11 text-[16px] font-semibold text-terracota-700 disabled:opacity-50"
+          >
+            Cambiar captura
+          </button>
+        </div>
       </div>
 
-      {previewUrl && (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img
-          src={previewUrl}
-          alt="Comprobante de pago SINPE"
-          className="h-[300px] w-full rounded-card bg-card object-contain"
-        />
-      )}
+      {error && <Aviso tono="error">{error}</Aviso>}
 
-      {estado === "error" && error ? (
-        <Aviso tono="error">{error}</Aviso>
-      ) : (
-        <Aviso tono="exito">
-          Si se corta la señal, lo reintentamos solo y la imagen no se pierde.
-        </Aviso>
-      )}
-
-      <div className="flex gap-2.5">
-        <input
-          ref={inputRef}
-          type="file"
-          accept="image/jpeg,image/png,image/webp"
-          capture="environment"
-          className="hidden"
-          onChange={(e) => {
-            const file = e.target.files?.[0];
-            if (file) elegirArchivo(file);
-          }}
-        />
-        <Button
-          variant="outline"
-          size="icon-lg"
-          onClick={() => inputRef.current?.click()}
-          aria-label="Elegir otra imagen"
-        >
-          <RotateCcw />
-        </Button>
-        <Button size="lg" className="flex-1" disabled={estado === "subiendo"} onClick={enviar}>
-          {estado === "subiendo" ? "Enviando…" : estado === "error" ? "Reintentar envío" : "Enviar comprobante"}
-        </Button>
-      </div>
+      <Button size="lg" className="w-full" disabled={ocupado} aria-busy={ocupado} onClick={enviar}>
+        {estado === "subiendo" ? "Enviando…" : estado === "error" ? "Intentar de nuevo" : "Enviar a la cancha"}
+      </Button>
     </div>
   );
 }

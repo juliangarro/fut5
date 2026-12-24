@@ -3,6 +3,16 @@
 Ver SPEC.md 10.7. Registro breve de decisiones no cubiertas explícitamente por
 SPEC.md, para que el siguiente agente no tenga que re-descubrir el contexto.
 
+## 2026-12-22 — Jugador: apartar antes de pagar y una sola pantalla de pago
+
+**Qué:** la reserva se crea al tocar "Apartar y pagar" y retiene la hora 30 minutos; recién ahí se ve el número de SINPE. Buscar muestra las horas libres en cada tarjeta, y el día, la franja y los filtros viajan en la URL. El pago (número, monto, captura) vive entero en `/futbolero/reservas/[id]`; las direcciones viejas `/reservar/...` redirigen. Se quitaron "la más pedida" y las horas ocupadas.
+
+**Por qué:** antes la reserva se creaba al decir "Ya pagué", así que dos personas podían pagar la misma hora. Julián aprobó construir la propuesta completa el 22 dic. Plan en `odd/tasks/pantallas-jugador.md`.
+
+Los campos de comprobante no llevan `capture`: en Android abre la cámara y no deja elegir la captura de pantalla, que es lo que el jugador tiene. Una hora apartada y soltada sin pagar no cuenta en "Se cancelaron" del dueño (`apartadaSinPagar`), porque apartar es un toque.
+
+**A vigilar:** una persona puede apartar varias horas sin pagar ninguna; no hay tope. Si alguien paga y se le vence el plazo antes de mandar la captura, la hora queda libre y tiene que apartarla de nuevo. La lista trae las horas de siete días en una consulta y PostgREST corta en 1000 filas: con muchas canchas hay que paginar.
+
 ## 2026-12-22 — Las horas se muestran en 12 h
 
 **Qué:** toda hora visible sale de `lib/formato.ts` como "6:00 p.m." (rangos: "6:00–7:00 p.m.", y "11:00 a.m.–12:00 p.m." si cruza el mediodía). La base, las comparaciones y los valores de los formularios siguen en 24 h. Los avisos ya guardados en 24 h se convierten al mostrarlos.

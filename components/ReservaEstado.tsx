@@ -6,7 +6,8 @@ import { useRouter } from "next/navigation";
 import { Check, ChevronLeft } from "lucide-react";
 import { toast } from "sonner";
 import { createClient } from "@/lib/supabase/client";
-import { ComprobanteUploader } from "@/components/shared/ComprobanteUploader";
+import { PagarReserva } from "@/components/futbolero/PagarReserva";
+import { PagoEnviado } from "@/components/futbolero/PagoEnviado";
 import { FotoCancha } from "@/components/shared/FotoCancha";
 import { ETIQUETA_ESTADO_RESERVA, TONO_ESTADO_RESERVA } from "@/components/shared/EstadoReservaBadge";
 import { ConfirmDialog } from "@/components/shared/ConfirmDialog";
@@ -17,7 +18,6 @@ import { cn } from "@/lib/utils";
 import { conArticulo, formatearColones, formatearFechaLarga, formatearHoraDeTimestamp, formatearRangoHoras } from "@/lib/formato";
 import { yaEmpezoCR } from "@/lib/fecha";
 import type { EstadoAporte, EstadoReserva, ModoCobro } from "@/lib/types/database";
-import { formatearTelefono } from "@/lib/telefono";
 
 type ReservaVista = {
   id: string;
@@ -31,7 +31,7 @@ type ReservaVista = {
   cantidad_aportes: number | null;
 };
 
-const PASOS_TIMELINE = ["Reservado", "Comprobante", "Confirmado"] as const;
+const PASOS_TIMELINE = ["Apartado", "Pago", "Confirmado"] as const;
 
 function pasoActual(estado: EstadoReserva) {
   if (estado === "creada") return 0;
@@ -47,21 +47,20 @@ function pasoActual(estado: EstadoReserva) {
 function queSigue(reserva: ReservaVista, yaSeJugo: boolean): string {
   switch (reserva.estado) {
     case "creada":
-      return reserva.expira_at
-        ? `Transferí y adjuntá el comprobante antes de ${conArticulo(formatearHoraDeTimestamp(reserva.expira_at))}, o el horario se libera.`
-        : "Transferí y adjuntá el comprobante.";
+      // Solo cobro grupal: el pago individual tiene su propia pantalla (PagarReserva).
+      return "Mandales el link a tus amigos para que cada uno pague su parte.";
     case "pendiente_validacion":
       // Decisión de Julián (20 dic): el comprobante no vence; el horario
       // queda apartado hasta que la cancha confirme o rechace.
-      return "La cancha lo revisa. Tu horario queda apartado mientras tanto.";
+      return "La cancha revisa el pago. La hora sigue apartada para vos.";
     case "confirmada":
       return yaSeJugo ? "Partido jugado." : "Te esperamos en la cancha.";
     case "rechazada":
       return reserva.motivo_rechazo ? `Motivo: ${reserva.motivo_rechazo}` : "El comprobante fue rechazado.";
     case "expirada":
       return reserva.comprobante_subido_at
-        ? "Esta reserva venció porque no se confirmó el comprobante a tiempo. El horario fue liberado."
-        : "Esta reserva venció porque no se subió el comprobante a tiempo. El horario fue liberado.";
+        ? "Esta reserva venció porque no se confirmó el pago a tiempo. La hora quedó libre."
+        : "Se acabó el tiempo para pagar y la hora quedó libre. ¿Ya habías pagado? Apartala de nuevo y enviá la misma captura.";
     case "cancelada":
       return "Cancelaste esta reserva.";
   }
@@ -99,6 +98,7 @@ export function ReservaEstado({
   }
   const [pending, startTransition] = useTransition();
   const [dialogoAbierto, setDialogoAbierto] = useState(false);
+  const [recienEnviado, setRecienEnviado] = useState(false);
 
   useEffect(() => {
     const supabase = createClient();
@@ -122,7 +122,8 @@ export function ReservaEstado({
           (payload) => {
             const nueva = payload.new as ReservaVista;
             if (nueva.estado !== reserva.estado) {
-              toast.info(`Tu reserva pasó a: ${ETIQUETA_ESTADO_RESERVA[nueva.estado]}`);
+              // Mandar la captura ya lo dice en pantalla ("Listo, ya enviaste el pago").
+              if (nueva.estado !== "pendiente_validacion") toast.info(`Tu reserva pasó a: ${ETIQUETA_ESTADO_RESERVA[nueva.estado]}`);
               // La URL firmada del comprobante (si cambia) solo se puede
               // refrescar releyendo el Server Component.
               router.refresh();
@@ -152,6 +153,56 @@ export function ReservaEstado({
       setDialogoAbierto(false);
       router.refresh();
     }
+  }
+
+  const cobroGrupal = cobroGrupalHabilitado && (
+    <CobroGrupal
+      reservaId={reserva.id}
+      montoTotal={reserva.monto}
+      modoCobro={reserva.modo_cobro}
+      tokenCobro={reserva.token_cobro}
+      cantidadAportes={reserva.cantidad_aportes}
+      aportesIniciales={aportesIniciales}
+      origenSitio={origenSitio}
+    />
+  );
+  const dialogo = (
+    <ConfirmDialog
+      open={dialogoAbierto}
+      onOpenChange={setDialogoAbierto}
+      titulo="¿Cancelar esta reserva?"
+      descripcion="La hora queda libre para otra persona. Si ya pagaste, no canceles: enviá la captura."
+      textoConfirmar="Sí, cancelar"
+      textoCancelar="No, volver"
+      cargando={pending}
+      onConfirmar={() => startTransition(confirmarCancelacion)}
+    />
+  );
+
+  if (recienEnviado && (reserva.estado === "creada" || reserva.estado === "pendiente_validacion")) {
+    return <PagoEnviado cancha={cancha} slot={slot} />;
+  }
+  if (reserva.estado === "creada" && reserva.modo_cobro === "individual") {
+    return (
+      <>
+        <PagarReserva
+          reservaId={reserva.id}
+          cancha={cancha}
+          slot={slot}
+          monto={reserva.monto}
+          expiraAt={reserva.expira_at}
+          onEnviado={() => {
+            setRecienEnviado(true);
+            window.scrollTo(0, 0);
+            router.refresh();
+          }}
+          onCancelar={() => setDialogoAbierto(true)}
+        >
+          {cobroGrupal}
+        </PagarReserva>
+        {dialogo}
+      </>
+    );
   }
 
   const paso = pasoActual(reserva.estado);
@@ -187,8 +238,8 @@ export function ReservaEstado({
         </div>
 
         {(reserva.estado === "rechazada" || reserva.estado === "expirada") && cancha.id && (
-          <Link href={`/futbolero/canchas/${cancha.id}`} className={cn(buttonVariants(), "w-full")}>
-            Elegir otro horario
+          <Link href={`/futbolero/canchas/${cancha.id}?dia=${slot.fecha}`} className={cn(buttonVariants(), "w-full")}>
+            Elegir otra hora
           </Link>
         )}
 
@@ -255,7 +306,7 @@ export function ReservaEstado({
         <Card className="flex-row items-center gap-3 px-4 py-3.5">
           <FotoCancha url={cancha.foto} alt={cancha.nombre} className="size-16 shrink-0 rounded-slot" />
           <div className="flex flex-col gap-0.5">
-            <h2 className="text-[17px] font-bold">{cancha.nombre}</h2>
+            <h2 className="text-[17px] font-bold wrap-anywhere">{cancha.nombre}</h2>
             <p className="text-[15px] text-muted-foreground">{formatearFechaLarga(slot.fecha)}</p>
             <p className="text-[15px] text-muted-foreground">
               {formatearRangoHoras(slot.hora_inicio, slot.hora_fin)} · {formatearColones(reserva.monto)}
@@ -282,27 +333,7 @@ export function ReservaEstado({
           </Card>
         )}
 
-        {reserva.estado === "creada" && reserva.modo_cobro === "individual" && (
-          <Card className="gap-4 px-4 py-4">
-            <p className="text-[15px]">
-              Transferí <strong>{formatearColones(reserva.monto)}</strong> por SINPE Móvil al número{" "}
-              <strong>{formatearTelefono(cancha.numero_sinpe)}</strong> y subí el comprobante acá.
-            </p>
-            <ComprobanteUploader reservaId={reserva.id} />
-          </Card>
-        )}
-
-        {reserva.estado === "creada" && cobroGrupalHabilitado && (
-          <CobroGrupal
-            reservaId={reserva.id}
-            montoTotal={reserva.monto}
-            modoCobro={reserva.modo_cobro}
-            tokenCobro={reserva.token_cobro}
-            cantidadAportes={reserva.cantidad_aportes}
-            aportesIniciales={aportesIniciales}
-            origenSitio={origenSitio}
-          />
-        )}
+        {reserva.estado === "creada" && cobroGrupal}
 
         {reserva.estado === "creada" && (
           <Button
@@ -317,16 +348,7 @@ export function ReservaEstado({
         )}
       </div>
 
-      <ConfirmDialog
-        open={dialogoAbierto}
-        onOpenChange={setDialogoAbierto}
-        titulo="¿Cancelar esta reserva?"
-        descripcion="El horario se libera y otra persona podrá reservarlo."
-        textoConfirmar="Sí, cancelar"
-        textoCancelar="No, volver"
-        cargando={pending}
-        onConfirmar={() => startTransition(confirmarCancelacion)}
-      />
+      {dialogo}
     </div>
   );
 }

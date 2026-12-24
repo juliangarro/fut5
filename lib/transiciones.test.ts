@@ -26,11 +26,9 @@ describe("tipoDeTransicion", () => {
     expect(tipoDeTransicion("/login", "/register")).toBe("nav-lateral");
   });
 
-  test("abrir y cerrar la hoja de pago no mueve el fondo", () => {
-    expect(tipoDeTransicion("/futbolero/canchas/abc", "/futbolero/canchas/abc/reservar/s1")).toBe("nav-hoja");
-    expect(tipoDeTransicion("/futbolero/canchas/abc/reservar/s1", "/futbolero/canchas/abc")).toBe("nav-hoja");
-    expect(tipoDeTransicion("/futbolero/canchas/abc/reservar/s1", "/futbolero/canchas/abc/reservar/s1/comprobante")).toBe("nav-hoja");
-    expect(tipoDeTransicion("/futbolero/canchas/abc", "/futbolero/canchas/otra/reservar/s1")).toBe("nav-adelante");
+  test("de apartar una hora a pagarla se avanza; a Mis reservas se vuelve", () => {
+    expect(tipoDeTransicion("/futbolero/canchas", "/futbolero/reservas/r1")).toBe("nav-adelante");
+    expect(tipoDeTransicion("/futbolero/reservas/r1", "/futbolero/reservas")).toBe("nav-atras");
   });
 
   test("sin cambio de pantalla, o hacia otro sitio, no anima", () => {

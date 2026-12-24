@@ -33,8 +33,12 @@ async function tocarYMedir(page: Page, tocar: () => Promise<void>, señal: strin
     obs.observe(document.body, { subtree: true, childList: true, characterData: true });
   }, señal);
   await tocar();
-  await expect.poll(() => page.evaluate(() => sessionStorage.getItem("medida-toque")), { timeout: 5_000 }).not.toBeNull();
-  return Number(await page.evaluate(() => sessionStorage.getItem("medida-toque")));
+  // Leer en medio de la navegación corta la lectura: se vuelve a leer en la pantalla nueva.
+  let medida: string | null = null;
+  await expect
+    .poll(async () => (medida = await page.evaluate(() => sessionStorage.getItem("medida-toque")).catch(() => null)), { timeout: 5_000 })
+    .not.toBeNull();
+  return Number(medida);
 }
 
 /**
