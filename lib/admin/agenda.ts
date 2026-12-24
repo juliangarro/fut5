@@ -55,7 +55,7 @@ export async function cargarAgenda(
 
   const ids = idsDeFutboleros(reservas);
   const { data: usuarios } = ids.length
-    ? await supabase.from("usuarios").select("id, nombre").in("id", ids)
+    ? await supabase.rpc("jugadores_de_mis_canchas", { p_ids: ids })
     : { data: [] };
   const nombreUsuario = new Map((usuarios ?? []).map((u) => [u.id, u.nombre]));
 

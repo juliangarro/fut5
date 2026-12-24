@@ -50,8 +50,8 @@ describe("GET /api/insights/exportar", () => {
           canchas: [{ data: [{ id: "cancha-1", nombre: "=SUM(A1:A9)" }] }],
           slots: [{ data: [{ id: "slot-1", fecha: "2026-09-18", hora_inicio: "18:00:00", cancha_id: "cancha-1" }] }],
           reservas: [{ data: [{ futbolero_id: "futbolero-1", estado: "confirmada", monto: 10000, slot_id: "slot-1" }] }],
-          usuarios: [{ data: [{ id: "futbolero-1", nombre: "Pérez, Juan" }] }],
         },
+        rpc: { data: [{ id: "futbolero-1", nombre: "Pérez, Juan" }] },
       })
     );
     const res = await GET(req());

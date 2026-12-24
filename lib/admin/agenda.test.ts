@@ -41,8 +41,8 @@ describe("cargarAgenda", () => {
         canchas: [{ data: [{ id: "c1", nombre: "Norte" }] }],
         slots: [{ data: [{ id: "s1", cancha_id: "c1", fecha: "2026-12-20", hora_inicio: "18:00:00", hora_fin: "19:00:00" }] }],
         reservas: [{ data: [{ id: "r1", slot_id: "s1", futbolero_id: "u1", estado: "pendiente_validacion", monto: 15000 }] }],
-        usuarios: [{ data: [{ id: "u1", nombre: "Ana Soto" }] }],
       },
+      rpc: { data: [{ id: "u1", nombre: "Ana Soto" }] },
     });
     const filas = await cargarAgenda(mock as never, "a", "2026-12-01", "2026-12-31", null);
     expect(filas).toEqual([

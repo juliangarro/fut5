@@ -35,7 +35,7 @@ export async function cargarHoras(
 
   const ids = idsDeFutboleros(reservas ?? []);
   const { data: usuarios } = ids.length
-    ? await supabase.from("usuarios").select("id, nombre").in("id", ids)
+    ? await supabase.rpc("jugadores_de_mis_canchas", { p_ids: ids })
     : { data: [] };
   const nombrePorId = new Map((usuarios ?? []).map((u) => [u.id, u.nombre]));
   const reservaPorSlot = new Map((reservas ?? []).map((r) => [r.slot_id, r]));
