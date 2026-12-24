@@ -3,6 +3,16 @@
 Ver SPEC.md 10.7. Registro breve de decisiones no cubiertas explícitamente por
 SPEC.md, para que el siguiente agente no tenga que re-descubrir el contexto.
 
+## 2026-12-24 — Pago entre varios, tope de reservas y datos por rol
+
+**Qué:** migración 31. (1) En el pago entre varios cada quien paga su parte redondeada y el último solo lo que falta. Anotarse no aparta lugar: cuenta quien manda comprobante. Con al menos un comprobante en revisión o confirmado, la reserva no vence ni la cancela el organizador. (2) Una persona tiene como máximo 3 reservas por jugar sin confirmar (`configuracion.max_reservas_sin_confirmar`). (3) El dueño lee de sus jugadores solo nombre y, si pagaron, teléfono, con `jugadores_de_mis_canchas`; ya no lee filas de `usuarios`. (4) Correo, id y calificación son columnas de sistema. (5) Borrar una reserva libera su horario.
+
+**Por qué:** Julián eligió corregir todo lo alto y medio de la revisión previa a producción, con tope de 3. Reemplaza el "no hay tope" del 22 dic.
+
+El enlace de pago recuerda en el teléfono el aporte empezado, para que quien sale a hacer el SINPE vuelva al mismo. `SUPABASE_SECRET_KEY` es opcional: sin ella y sin "IP address forwarding" encendido en Supabase, el límite de intentos de entrada sigue contando por servidor.
+
+**A vigilar:** si el grupo no completa el monto, la hora queda apartada hasta que empieza el partido y ahí la reserva se cierra (salvo que haya un comprobante sin revisar). Antes de eso nadie puede cancelarla desde la app. Qué pasa con la plata ya enviada es parte de la regla de cancelación, que sigue abierta. Si dos amigos se anotan a la vez para la última parte, los dos comprobantes se aceptan y sobra plata: se prefiere registrarla a perderle el rastro. El que sobra le sigue apareciendo al dueño en Pagos.
+
 ## 2026-12-22 — Jugador: apartar antes de pagar y una sola pantalla de pago
 
 **Qué:** la reserva se crea al tocar "Apartar y pagar" y retiene la hora 30 minutos; recién ahí se ve el número de SINPE. Buscar muestra las horas libres en cada tarjeta, y el día, la franja y los filtros viajan en la URL. El pago (número, monto, captura) vive entero en `/futbolero/reservas/[id]`; las direcciones viejas `/reservar/...` redirigen. Se quitaron "la más pedida" y las horas ocupadas.
@@ -13,7 +23,7 @@ Los campos de comprobante no llevan `capture`: en Android abre la cámara y no d
 
 `apartarHora` devuelve el id y la hoja navega: con `redirect()` y `revalidatePath()` la respuesta esperaba a que el servidor armara la pantalla de pago, y en staging el botón quedaba 4,3 s en "Apartando…".
 
-**A vigilar:** una persona puede apartar varias horas sin pagar ninguna; no hay tope. Si alguien paga y se le vence el plazo antes de mandar la captura, la hora queda libre y tiene que apartarla de nuevo. La lista trae las horas de siete días en una consulta y PostgREST corta en 1000 filas: con muchas canchas hay que paginar.
+**A vigilar:** (el tope de horas sin pagar llegó con la migración 31). Si alguien paga y se le vence el plazo antes de mandar la captura, la hora queda libre y tiene que apartarla de nuevo. La lista trae las horas de siete días en una consulta y PostgREST corta en 1000 filas: con muchas canchas hay que paginar.
 
 ## 2026-12-22 — Las horas se muestran en 12 h
 

@@ -77,7 +77,7 @@ export default async function ReservaDetallePage({
   const [{ data: slot, error: slotError }, { data: aportes }, comprobanteUrl] = await Promise.all([
     supabase.from("slots").select("fecha, hora_inicio, hora_fin, cancha_id").eq("id", reserva.slot_id).single(),
     reserva.modo_cobro === "grupal"
-      ? supabase.from("aportes").select("id, nombre, estado").eq("reserva_id", reserva.id).order("created_at", { ascending: true })
+      ? supabase.from("aportes").select("id, nombre, estado, monto").eq("reserva_id", reserva.id).order("created_at", { ascending: true })
       : { data: [] },
     // Lectura nueva (Fase 8): el futbolero puede leer su propio comprobante vía
     // la policy `comprobantes_select_dueno`. Se firma acá para no exponer la

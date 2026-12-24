@@ -2,7 +2,7 @@
 
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
-import { createClient } from "@/lib/supabase/server";
+import { createClienteDeEntrada } from "@/lib/supabase/server";
 import { destinoSeguro } from "@/lib/destinoSeguro";
 import { VERSION_LEGAL } from "@/lib/legal";
 import type { RolUsuario } from "@/lib/types/database";
@@ -37,7 +37,7 @@ export async function registrar(_prevState: EstadoRegistro, formData: FormData):
   const h = await headers();
   const origen = `${h.get("x-forwarded-proto") ?? "https"}://${h.get("host")}`;
 
-  const supabase = await createClient();
+  const supabase = await createClienteDeEntrada();
   const { data, error } = await supabase.auth.signUp({
     email,
     password,

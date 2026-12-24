@@ -24,12 +24,16 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
   // El endpoint de subida de comprobante del amigo acepta re-subir mientras
   // el aporte esté en 'pendiente' o 'rechazado' (ver ese route.ts), así que
   // rechazar no bloquea reintentar desde el mismo link.
-  const { error: errorUpdate } = await service
+  const { data: cambiado, error: errorUpdate } = await service
     .from("aportes")
     .update({ estado: "rechazado", motivo_rechazo: motivo, resuelto_at: new Date().toISOString() })
-    .eq("id", aporteId);
+    .eq("id", aporteId)
+    .eq("estado", "comprobante_subido")
+    .select("id");
 
-  if (errorUpdate) return NextResponse.json({ error: errorUpdate.message }, { status: 500 });
+  if (errorUpdate) return NextResponse.json({ error: "No se pudo guardar. Intentá de nuevo." }, { status: 500 });
+  // Otra pestaña u otro teléfono lo resolvió primero.
+  if (!cambiado?.length) return NextResponse.json({ error: "Este pago ya se revisó." }, { status: 409 });
 
   return NextResponse.json({ ok: true });
 }

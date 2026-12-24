@@ -22,7 +22,7 @@ export async function contarPendientes(supabase: SupabaseClient<Database>, admin
       .select("id", { count: "exact", head: true })
       .eq("estado", "pendiente_validacion")
       .in("slot_id", slotIds),
-    supabase.from("reservas").select("id").eq("modo_cobro", "grupal").eq("estado", "creada").in("slot_id", slotIds),
+    supabase.from("reservas").select("id").eq("modo_cobro", "grupal").in("estado", ["creada", "confirmada"]).in("slot_id", slotIds),
   ]);
   if (!grupales?.length) return reservas ?? 0;
 

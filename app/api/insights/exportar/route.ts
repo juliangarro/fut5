@@ -66,7 +66,7 @@ export async function GET(request: NextRequest) {
 
   const futboleroIds = idsDeFutboleros(reservas ?? []);
   const { data: futboleros } = futboleroIds.length
-    ? await supabase.from("usuarios").select("id, nombre").in("id", futboleroIds)
+    ? await supabase.rpc("jugadores_de_mis_canchas", { p_ids: futboleroIds })
     : { data: [] };
   const nombrePorId = new Map((futboleros ?? []).map((f) => [f.id, f.nombre]));
 

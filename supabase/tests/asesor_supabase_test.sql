@@ -14,7 +14,8 @@ SELECT is(
   0, 'los ayudantes de políticas ya no están en public');
 SELECT is(
   (SELECT count(*)::int FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace
-   WHERE n.nspname = 'privado'),
+   WHERE n.nspname = 'privado' AND p.proname IN ('es_capitan_de', 'es_miembro_de', 'es_futbolero',
+     'equipo_de_partido', 'inicio_slot', 'slot_se_superpone')),
   6, 'los seis ayudantes están en privado');
 SELECT ok(NOT has_schema_privilege('anon', 'privado', 'usage'), 'anon no usa el esquema privado');
 
@@ -73,7 +74,7 @@ SELECT is((SELECT estado::text FROM reservas WHERE slot_id = 'a5200000-0000-0000
 -- 6. Admin: ve al futbolero que le reservó, carga una reserva manual y edita un horario (proteger_slot usa privado.slot_se_superpone)
 SELECT set_config('request.jwt.claims', '{"sub":"a5000000-0000-0000-0000-000000000001","role":"authenticated"}', true);
 SET LOCAL ROLE authenticated;
-SELECT ok((SELECT count(*) FROM usuarios WHERE id = 'a5000000-0000-0000-0000-000000000002') = 1, 'el admin ve al futbolero que le reservó');
+SELECT is((SELECT count(*)::int FROM jugadores_de_mis_canchas(ARRAY['a5000000-0000-0000-0000-000000000002'::uuid])), 1, 'el admin ve el nombre del futbolero que le reservó');
 SELECT lives_ok($$ INSERT INTO reservas (slot_id, futbolero_id, monto, origen, estado, cliente_nombre)
   VALUES ('a5200000-0000-0000-0000-000000000002', NULL, 1000, 'manual', 'confirmada', 'Juan') $$,
   'el admin carga una reserva manual');

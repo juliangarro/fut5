@@ -2,7 +2,10 @@ import { beforeEach, describe, expect, test, vi } from "vitest";
 import { crearSupabaseMock } from "@/tests/helpers/supabaseMock";
 
 const mockCreateClient = vi.fn();
-vi.mock("@/lib/supabase/server", () => ({ createClient: () => mockCreateClient() }));
+vi.mock("@/lib/supabase/server", () => ({
+  createClient: () => mockCreateClient(),
+  createClienteDeEntrada: () => mockCreateClient(),
+}));
 vi.mock("next/headers", () => ({ headers: async () => new Headers({ host: "app.test" }) }));
 const redirect = vi.fn((url: string) => {
   throw new Error(`REDIRECT:${url}`);

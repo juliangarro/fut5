@@ -22,13 +22,37 @@ type Resumen = {
   aportes: { id: string; nombre: string; estado: string }[];
 };
 
+type MiAporte = { id: string; monto: number };
+
+// Quien sale a hacer el SINPE y vuelve sigue con su mismo pago. Si el
+// navegador no deja guardar, la página anda igual, solo no recuerda.
+const claveGuardada = (token: string) => `dale-aporte-${token}`;
+
+function leerMiAporte(token: string): MiAporte | null {
+  try {
+    const v = JSON.parse(localStorage.getItem(claveGuardada(token)) ?? "null");
+    return typeof v?.id === "string" && typeof v?.monto === "number" ? { id: v.id, monto: v.monto } : null;
+  } catch {
+    return null;
+  }
+}
+
+function guardarMiAporte(token: string, aporte: MiAporte | null) {
+  try {
+    if (aporte) localStorage.setItem(claveGuardada(token), JSON.stringify(aporte));
+    else localStorage.removeItem(claveGuardada(token));
+  } catch {
+    // sin almacenamiento
+  }
+}
+
 const REINTENTOS_MAXIMOS = 3;
 
 async function subirComprobante(
   token: string,
   aporteId: string,
   file: File
-): Promise<{ ok: boolean; error?: string }> {
+): Promise<{ ok: boolean; error?: string; perdido?: boolean }> {
   const formData = new FormData();
   formData.append("file", file);
 
@@ -41,6 +65,7 @@ async function subirComprobante(
       });
       if (res.ok) return { ok: true };
       const json = await res.json().catch(() => null);
+      if (res.status === 404) return { ok: false, perdido: true };
       if (res.status < 500) return { ok: false, error: json?.error ?? "Error al subir el comprobante." };
     } catch {
       // sin conexión / timeout — reintentar
@@ -68,11 +93,13 @@ function LinkNoEncontrado() {
 }
 
 function FormularioNombre({
+  token,
   montoPorAporte,
   onListo,
 }: {
+  token: string;
   montoPorAporte: number;
-  onListo: (aporteId: string) => void;
+  onListo: (aporte: MiAporte) => void;
 }) {
   const [nombre, setNombre] = useState("");
   const [telefono, setTelefono] = useState("");
@@ -87,19 +114,23 @@ function FormularioNombre({
     }
     setCargando(true);
     setError(null);
-    const token = window.location.pathname.split("/").pop() ?? "";
-    const res = await fetch(`/api/pago/${token}/aportes`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ nombre: nombre.trim(), telefono: telefono.trim() || undefined }),
-    });
-    const json = await res.json();
-    setCargando(false);
-    if (!res.ok) {
-      setError(json.error ?? "No se pudo registrar tu pago.");
-      return;
+    try {
+      const res = await fetch(`/api/pago/${token}/aportes`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ nombre: nombre.trim(), telefono: telefono.trim() || undefined }),
+      });
+      const json = await res.json().catch(() => null);
+      if (!res.ok || !json) {
+        setError(json?.error ?? "No se pudo registrar tu pago. Intentá de nuevo.");
+        return;
+      }
+      onListo({ id: json.aporteId, monto: json.monto });
+    } catch {
+      setError("No se pudo registrar tu pago. Revisá tu conexión e intentá de nuevo.");
+    } finally {
+      setCargando(false);
     }
-    onListo(json.aporteId);
   }
 
   return (
@@ -133,11 +164,21 @@ function FormularioNombre({
   );
 }
 
-function UploaderAporte({ token, aporteId }: { token: string; aporteId: string }) {
+function UploaderAporte({
+  token,
+  aporteId,
+  onEnviado,
+  onPerdido,
+}: {
+  token: string;
+  aporteId: string;
+  onEnviado: () => void;
+  onPerdido: () => void;
+}) {
   const inputRef = useRef<HTMLInputElement>(null);
   const [archivo, setArchivo] = useState<File | null>(null);
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
-  const [estado, setEstado] = useState<"idle" | "listo" | "subiendo" | "error" | "enviado">("idle");
+  const [estado, setEstado] = useState<"idle" | "listo" | "subiendo" | "error">("idle");
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
@@ -158,20 +199,13 @@ function UploaderAporte({ token, aporteId }: { token: string; aporteId: string }
     setEstado("subiendo");
     setError(null);
     const resultado = await subirComprobante(token, aporteId, archivo);
+    if (resultado.perdido) return onPerdido();
     if (!resultado.ok) {
       setEstado("error");
       setError(resultado.error ?? "Error desconocido");
       return;
     }
-    setEstado("enviado");
-  }
-
-  if (estado === "enviado") {
-    return (
-      <Aviso tono="exito">
-        Comprobante enviado. El organizador lo ve al instante y la cancha lo confirma pronto.
-      </Aviso>
-    );
+    onEnviado();
   }
 
   return (
@@ -219,12 +253,18 @@ function UploaderAporte({ token, aporteId }: { token: string; aporteId: string }
 
 export function PaginaAporte({ token }: { token: string }) {
   const [resumen, setResumen] = useState<Resumen | null | "error">(null);
-  const [aporteId, setAporteId] = useState<string | null>(null);
+  const [mio, setMio] = useState<(MiAporte & { estado: string }) | null>(null);
+  const [perdido, setPerdido] = useState(false);
 
   useEffect(() => {
     fetch(`/api/pago/${token}`)
       .then((res) => (res.ok ? res.json() : Promise.reject()))
-      .then(setResumen)
+      .then((r: Resumen) => {
+        const guardado = leerMiAporte(token);
+        const vigente = guardado && r.aportes.find((a) => a.id === guardado.id);
+        if (vigente) setMio({ ...guardado, estado: vigente.estado });
+        setResumen(r);
+      })
       .catch(() => setResumen("error"));
   }, [token]);
 
@@ -238,6 +278,24 @@ export function PaginaAporte({ token }: { token: string }) {
     );
   }
 
+  function empezar(aporte: MiAporte) {
+    guardarMiAporte(token, aporte);
+    setPerdido(false);
+    setMio({ ...aporte, estado: "pendiente" });
+  }
+
+  function soltar() {
+    guardarMiAporte(token, null);
+    setMio(null);
+    // Lo que falta pudo cambiar mientras tanto.
+    fetch(`/api/pago/${token}`)
+      .then((res) => (res.ok ? res.json() : null))
+      .then((r) => r && setResumen(r))
+      .catch(() => {});
+  }
+
+  const enviado = mio?.estado === "comprobante_subido" || mio?.estado === "confirmado";
+  const cubierto = !mio && resumen.montoPorAporte === 0;
   const otros = resumen.aportes.filter((a) => a.estado === "confirmado").slice(0, 3);
 
   return (
@@ -268,10 +326,11 @@ export function PaginaAporte({ token }: { token: string }) {
         )}
       </div>
 
+      {!cubierto && !enviado && (
       <div className="flex flex-col items-center gap-1 rounded-card bg-terracota-100 px-[18px] py-5 text-center">
         <span className="text-[12px] font-semibold text-terracota-800">Te toca pagar</span>
         <span className="text-[34px] font-extrabold text-terracota-900">
-          {formatearColones(resumen.montoPorAporte)}
+          {formatearColones(mio?.monto ?? resumen.montoPorAporte)}
         </span>
         {resumen.cancha && (
           <div className="mt-1.5 flex w-full items-center justify-between rounded-[14px] bg-white px-3.5 py-2.5">
@@ -289,11 +348,46 @@ export function PaginaAporte({ token }: { token: string }) {
           </div>
         )}
       </div>
+      )}
 
-      {!aporteId ? (
-        <FormularioNombre montoPorAporte={resumen.montoPorAporte} onListo={setAporteId} />
+      {perdido && !mio && (
+        <Aviso tono="atencion">No encontramos tu registro anterior. Escribí tu nombre otra vez y enviá la misma captura.</Aviso>
+      )}
+      {cubierto ? (
+        <Aviso tono="info">Ya se completó el monto de este partido, así que no hace falta pagar.</Aviso>
+      ) : !mio ? (
+        <FormularioNombre token={token} montoPorAporte={resumen.montoPorAporte} onListo={empezar} />
+      ) : enviado ? (
+        <>
+          <Aviso tono="exito">
+            {mio.estado === "confirmado"
+              ? "La cancha ya confirmó tu pago."
+              : "Comprobante enviado. El organizador ya lo ve y la cancha lo va a revisar."}
+          </Aviso>
+          <Button type="button" variant="ghost" onClick={soltar}>
+            Pagar la parte de otra persona
+          </Button>
+        </>
       ) : (
-        <UploaderAporte token={token} aporteId={aporteId} />
+        <>
+          {mio.estado === "rechazado" && (
+            <Aviso tono="error">La cancha rechazó tu comprobante. Revisá el pago y enviá la captura de nuevo.</Aviso>
+          )}
+          {resumen.montoPorAporte === 0 && (
+            <Aviso tono="atencion">
+              El grupo ya completó el monto. Si todavía no pagaste, no hace falta. Si ya hiciste el SINPE, enviá la captura para que la cancha lo sepa.
+            </Aviso>
+          )}
+          <UploaderAporte
+            token={token}
+            aporteId={mio.id}
+            onEnviado={() => setMio({ ...mio, estado: "comprobante_subido" })}
+            onPerdido={() => {
+              setPerdido(true);
+              soltar();
+            }}
+          />
+        </>
       )}
 
       <Aviso tono="info">

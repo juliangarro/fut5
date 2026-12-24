@@ -211,7 +211,7 @@ export async function calcularInsights(
         .select("futbolero_id, slot_id")
         .eq("estado", "confirmada")
         .in("futbolero_id", futboleroIdsPeriodo),
-      supabase.from("usuarios").select("id, nombre").in("id", futboleroIdsPeriodo),
+      supabase.rpc("jugadores_de_mis_canchas", { p_ids: futboleroIdsPeriodo }),
     ]);
     const conteoPorFutbolero = new Map<string, number>();
     for (const r of todasConfirmadas ?? []) {
@@ -221,7 +221,7 @@ export async function calcularInsights(
     const recurrentes = [...conteoPorFutbolero.values()].filter((n) => n > 1).length;
     proporcionRecurrentesPct = (recurrentes / futboleroIdsPeriodo.length) * 100;
 
-    const nombrePorId = new Map((futboleros ?? []).map((f) => [f.id, f.nombre]));
+    const nombrePorId = new Map<string, string>((futboleros ?? []).map((f: { id: string; nombre: string }) => [f.id, f.nombre]));
     clientesTop = [...conteoPorFutbolero.entries()]
       .sort((a, b) => b[1] - a[1])
       .slice(0, 10)
