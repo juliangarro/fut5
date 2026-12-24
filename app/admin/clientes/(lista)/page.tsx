@@ -50,8 +50,10 @@ export default async function ClientesPage() {
             {inactivos.map((c) => (
               <li key={c.clave}>
                 <Link href={`/admin/clientes/${encodeURIComponent(c.clave)}`} className="flex items-center gap-3 px-4 py-3 hover:bg-accent">
-                  <span className="min-w-0 flex-1 font-semibold break-words">{c.nombre}</span>
-                  <span className="text-right text-[14px] text-neutral-700">Última vez: {formatearFechaLarga(c.ultima_fecha)}</span>
+                  <span className="min-w-0 flex-1">
+                    <span className="block font-semibold break-words">{c.nombre}</span>
+                    <span className="block text-[14px] text-neutral-700">Última vez: {formatearFechaLarga(c.ultima_fecha)}</span>
+                  </span>
                   <ChevronRight className="size-5 shrink-0 text-neutral-700" aria-hidden="true" />
                 </Link>
               </li>
