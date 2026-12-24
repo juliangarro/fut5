@@ -54,7 +54,7 @@ export function ConfirmDialog({
             disabled={cargando}
             onClick={onConfirmar}
           >
-            {cargando ? "…" : textoConfirmar}
+            {cargando ? "Un momento…" : textoConfirmar}
           </Button>
         </DialogFooter>
       </DialogContent>

@@ -52,7 +52,7 @@ describe("ConfirmDialog", () => {
 
   test("cargando deshabilita el botón de confirmar y cambia su texto", () => {
     render(<ConfirmDialogControlado onConfirmar={() => {}} cargando />);
-    const boton = screen.getByRole("button", { name: "…" });
+    const boton = screen.getByRole("button", { name: "Un momento…" });
     expect(boton).toBeDisabled();
   });
 
