@@ -106,7 +106,7 @@ export default async function AgendaPage({
                     href={f.estado === "pendiente_validacion" ? `/admin/validaciones?reserva=${f.reservaId}` : rutaDeHora(f)}
                     className="flex min-w-0 flex-1 basis-52 items-center gap-1.5 rounded-slot hover:underline"
                   >
-                    <span className="min-w-0">
+                    <span className="min-w-0 max-sm:flex-1">
                       <span className="block font-bold break-words">
                         {formatearRangoHoras(f.horaInicio, f.horaFin)} · {f.cliente}
                       </span>

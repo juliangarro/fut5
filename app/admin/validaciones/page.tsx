@@ -6,6 +6,8 @@ import { obtenerUrlComprobanteFirmada } from "@/lib/obtenerUrlComprobanteFirmada
 import { ColaPagos, type Pago } from "@/components/ColaPagos";
 import { usuarioActual } from "@/lib/supabase/usuario";
 
+export const metadata = { title: "Pagos por revisar" };
+
 // Cola global: agrega pendiente_validacion de TODAS las canchas del admin
 // y los aportes de cobro grupal (doc plan-ui-ux-canchas-fut5-cr.md 6.2) — es la pantalla de mayor
 // frecuencia de uso, por eso no está recortada por cancha individual.

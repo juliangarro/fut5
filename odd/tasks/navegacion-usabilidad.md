@@ -28,3 +28,9 @@ L1 (24 dic, Julián): "desde la óptica de los usuarios y sus flujos de trabajo,
 | T4 | S1–S4 | recorrido en staging, teléfono y escritorio, los dos roles | pendiente |
 
 ## Log
+- 24 dic · T1–T3 en feat (PR 35): QA automática 146 pantallas, 0 hallazgos.
+- 24 dic · T4 en staging real (Chrome, 1400 px y ancho de teléfono 375 px), dueño y Ana: de Inicio, la lista y la ficha de un cliente a la hora abierta; cerrar y volver atrás; historial de reservas; reserva → equipo → reserva; apartar, salir de la pantalla de pago por el menú, volver y cancelar. Sin desbordes. Errores encontrados y arreglados:
+  - En el teléfono, "Dejaron de venir" partía el nombre ("Ramír / ez"): la fecha le quitaba el ancho. Ahora va abajo.
+  - Una dirección inexistente dentro de la app perdía el menú: Next usaba el 404 de la raíz. Ahora hay `[...resto]` en cada sección.
+  - Una reserva cancelada no ofrecía nada más que volver: ahora también "Elegir otra hora", y volver abre Historial.
+  - Con la sesión cerrada, el enlace a un pago puntual abría la cola sin ese pago: el paso por Entrar perdía `?reserva=`.

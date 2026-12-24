@@ -3,6 +3,14 @@
 Ver SPEC.md 10.7. Registro breve de decisiones no cubiertas explícitamente por
 SPEC.md, para que el siguiente agente no tenga que re-descubrir el contexto.
 
+## 2026-12-24 — Navegación: menú siempre a la vista y enlaces directos
+
+**Qué:** el menú de abajo del jugador se ve en todas sus pantallas (antes solo en las cuatro pestañas), también en la de pago. La Agenda del dueño acepta `?hora=18:00` y abre esa hora; Inicio, la lista de reservas y la ficha de un cliente enlazan así (`rutaDeHora`). Mis reservas guarda la pestaña en `?ver=historial`. Perfil lleva un contador de solicitudes de amistad.
+
+**Por qué:** Julián pidió medir la usabilidad por lo simple y rápido que es llegar a un lugar, sin tocar requerimientos. El diseño original escondía el menú en las pantallas de detalle: salir de un equipo hacia Mis reservas tomaba tres toques. En la de pago la hora queda retenida igual, y Mis reservas la muestra primero. Plan en `odd/tasks/navegacion-usabilidad.md`.
+
+Una ruta que no existe dentro de `/admin` o `/futbolero` cae en `[...resto]`, para que el 404 conserve el menú.
+
 ## 2026-12-24 — Pago entre varios, tope de reservas y datos por rol
 
 **Qué:** migración 31. (1) En el pago entre varios cada quien paga su parte redondeada y el último solo lo que falta. Anotarse no aparta lugar: cuenta quien manda comprobante. Con al menos un comprobante en revisión o confirmado, la reserva no vence ni la cancela el organizador. (2) Una persona tiene como máximo 3 reservas por jugar sin confirmar (`configuracion.max_reservas_sin_confirmar`). (3) El dueño lee de sus jugadores solo nombre y, si pagaron, teléfono, con `jugadores_de_mis_canchas`; ya no lee filas de `usuarios`. (4) Correo, id y calificación son columnas de sistema. (5) Borrar una reserva libera su horario.

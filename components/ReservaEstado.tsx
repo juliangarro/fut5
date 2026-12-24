@@ -16,7 +16,7 @@ import { Button, buttonVariants } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
 import { conArticulo, formatearColones, formatearFechaLarga, formatearHoraDeTimestamp, formatearRangoHoras } from "@/lib/formato";
-import { yaEmpezoCR } from "@/lib/fecha";
+import { hoyCR, yaEmpezoCR } from "@/lib/fecha";
 import type { EstadoReserva, ModoCobro } from "@/lib/types/database";
 
 type ReservaVista = {
@@ -228,7 +228,8 @@ export function ReservaEstado({
         )}
       >
         <Link
-          href="/futbolero/reservas"
+          // A la pestaña donde quedó esta reserva: una cancelada ya no está en Activas.
+          href={pasoActual(reserva.estado) < 0 || (reserva.estado === "confirmada" && slot.fecha < hoyCR()) ? "/futbolero/reservas?ver=historial" : "/futbolero/reservas"}
           className="flex h-11 w-fit items-center gap-1 rounded-full pl-1 pr-3 text-[15px] font-semibold"
         >
           <ChevronLeft className="size-5" aria-hidden="true" />
@@ -245,7 +246,7 @@ export function ReservaEstado({
           </div>
         </div>
 
-        {(reserva.estado === "rechazada" || reserva.estado === "expirada") && cancha.id && (
+        {["rechazada", "expirada", "cancelada"].includes(reserva.estado) && cancha.id && (
           <Link href={`/futbolero/canchas/${cancha.id}?dia=${slot.fecha}`} className={cn(buttonVariants(), "w-full")}>
             Elegir otra hora
           </Link>
