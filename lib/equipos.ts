@@ -6,6 +6,11 @@ export function validarEquipo(formData: FormData): { nombre: string; descripcion
   return { nombre, descripcion: descripcion || null };
 }
 
+/** Para no armar rutas con lo que venga en la dirección. */
+export function esUuid(texto: unknown): texto is string {
+  return typeof texto === "string" && /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(texto);
+}
+
 /** Cuántos faltan para completar el cupo; nunca negativo. */
 export function faltan(cupo: number, van: number): number {
   return Math.max(0, cupo - van);

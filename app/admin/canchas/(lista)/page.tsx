@@ -8,6 +8,8 @@ import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/shared/EmptyState";
 import { usuarioActual } from "@/lib/supabase/usuario";
 
+export const metadata = { title: "Canchas" };
+
 export default async function CanchasAdminPage() {
   const supabase = await createClient();
   const user = await usuarioActual();

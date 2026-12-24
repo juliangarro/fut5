@@ -4,7 +4,7 @@ import { useActionState } from "react";
 import { establecerPassword } from "./actions";
 import { Marca } from "@/components/shared/Marca";
 import { Aviso } from "@/components/shared/Aviso";
-import { Input } from "@/components/ui/input";
+import { CampoContrasena } from "@/components/shared/CampoContrasena";
 import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
 import { enviarSinReiniciar } from "@/lib/forms/enviarSinReiniciar";
@@ -26,13 +26,12 @@ export function SetPasswordForm({ recuperar }: { recuperar: boolean }) {
       <form action={formAction} onSubmit={enviarSinReiniciar(formAction)} className="flex flex-col gap-4">
         <div className="flex flex-col gap-1.5">
           <Label htmlFor="password">Contraseña</Label>
-          <Input id="password" type="password" name="password" required minLength={8} autoComplete="new-password" />
+          <CampoContrasena id="password" name="password" required minLength={8} autoComplete="new-password" />
         </div>
         <div className="flex flex-col gap-1.5">
           <Label htmlFor="confirmacion">Confirmar contraseña</Label>
-          <Input
+          <CampoContrasena
             id="confirmacion"
-            type="password"
             name="confirmacion"
             required
             minLength={8}

@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { enlaceWhatsApp, faltan, textoInvitacion, validarEquipo } from "./equipos";
+import { esUuid, enlaceWhatsApp, faltan, textoInvitacion, validarEquipo } from "./equipos";
 
 function fd(c: Record<string, string>) {
   const f = new FormData();
@@ -30,4 +30,9 @@ describe("resumenAsistencia", () => {
     const { resumenAsistencia } = await import("./equipos");
     expect(resumenAsistencia(10, 0, true)).toBe("Confirmaron 0 de 10");
   });
+});
+
+test("esUuid no deja pasar una ruta armada a mano", () => {
+  expect(esUuid("5ea90000-0000-4000-8000-0000000000e1")).toBe(true);
+  for (const malo of ["", "../admin", "//otro.sitio", "5ea90000-0000-4000-8000-0000000000e1/x", undefined, ["a"]]) expect(esUuid(malo)).toBe(false);
 });

@@ -16,6 +16,8 @@ const GRUPOS = [
   ],
 ];
 
+export const metadata = { title: "Más" };
+
 export default function MasAdminPage() {
   return (
     <div className="flex flex-col gap-5 px-5 pt-[52px] pb-6 lg:max-w-lg lg:px-0 lg:pt-0">

@@ -9,10 +9,11 @@ import { Button } from "@/components/ui/button";
 import { Aviso } from "@/components/shared/Aviso";
 import { enviarSinReiniciar } from "@/lib/forms/enviarSinReiniciar";
 
-export function CrearEquipoForm() {
+export function CrearEquipoForm({ reserva }: { /** Reserva desde la que se vino a crear el equipo. */ reserva?: string }) {
   const [state, formAction, pending] = useActionState(crearEquipo, undefined);
   return (
     <form action={formAction} onSubmit={enviarSinReiniciar(formAction)} className="flex flex-col gap-3">
+      {reserva && <input type="hidden" name="reserva" value={reserva} />}
       <div className="flex flex-col gap-1.5">
         <Label htmlFor="nombre">Nombre</Label>
         <Input id="nombre" name="nombre" required maxLength={50} />

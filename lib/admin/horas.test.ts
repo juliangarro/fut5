@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { diasDeLaTira, enRangoDeAgenda, esFechaValida, etiquetaDia, HORAS_DEL_DIA, horasVisibles, partidosDeInicio, sumarMinutos, textoDuracion, type HoraAgenda } from "./horas";
+import { diasDeLaTira, enRangoDeAgenda, esFechaValida, etiquetaDia, HORAS_DEL_DIA, horasVisibles, partidosDeInicio, rutaDeHora, sumarMinutos, textoDuracion, type HoraAgenda } from "./horas";
 
 const hora = (h: Partial<HoraAgenda>): HoraAgenda => ({
   slotId: "s", canchaId: "c1", fecha: "2026-12-25", horaInicio: "18:00:00", horaFin: "19:00:00",
@@ -72,4 +72,8 @@ describe("partidosDeInicio", () => {
     expect(r.deHoy).toEqual([]);
     expect(r.proximo?.fecha).toBe("2026-12-23");
   });
+});
+
+test("la ruta de una hora la abre en la agenda", () => {
+  expect(rutaDeHora(hora({ canchaId: "c 1&x" }))).toBe("/admin/agenda?dia=2026-12-25&cancha=c+1%26x&hora=18%3A00");
 });

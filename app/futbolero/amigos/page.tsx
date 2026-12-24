@@ -8,6 +8,8 @@ import { BotonAmistad } from "@/components/futbolero/BotonAmistad";
 import { usuarioActual } from "@/lib/supabase/usuario";
 import { Button } from "@/components/ui/button";
 
+export const metadata = { title: "Amigos" };
+
 // Jugador #3 (odd/tasks/fase-1-2.md S12): buscar amigos, enviar y aceptar solicitudes.
 export default async function AmigosPage({ searchParams }: { searchParams: Promise<{ q?: string }> }) {
   const { q = "" } = await searchParams;

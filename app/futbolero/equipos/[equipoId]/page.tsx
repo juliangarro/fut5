@@ -1,7 +1,8 @@
+import Link from "@/components/shared/Enlace";
 import { notFound, redirect } from "next/navigation";
 import { headers } from "next/headers";
 import { createClient } from "@/lib/supabase/server";
-import { faltan } from "@/lib/equipos";
+import { esUuid, faltan } from "@/lib/equipos";
 import { hoyCR } from "@/lib/fecha";
 import { formatearDiaCorto, formatearRangoHoras } from "@/lib/formato";
 import { Avatar } from "@/components/shared/Avatar";
@@ -13,8 +14,15 @@ import { BotonQuitarMiembro, ImagenEquipo, InvitarEquipo } from "@/components/fu
 import { usuarioActual } from "@/lib/supabase/usuario";
 
 // Jugador #11a, #13 y #N3 (odd/tasks/fase-1-2.md S13, S14).
-export default async function EquipoPage({ params }: { params: Promise<{ equipoId: string }> }) {
-  const { equipoId } = await params;
+export default async function EquipoPage({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ equipoId: string }>;
+  /** `reserva`: se llegó desde esa reserva, y ahí vuelve la flecha. */
+  searchParams: Promise<{ reserva?: string }>;
+}) {
+  const [{ equipoId }, { reserva }] = await Promise.all([params, searchParams]);
   const supabase = await createClient();
   const user = await usuarioActual();
   if (!user) redirect("/login");
@@ -32,6 +40,11 @@ export default async function EquipoPage({ params }: { params: Promise<{ equipoI
   ]);
   const hoy = hoyCR();
   const proximos = (partidos ?? []).filter((p) => p.fecha >= hoy && ["creada", "pendiente_validacion", "confirmada"].includes(p.estado_reserva));
+  // La reserva solo la puede abrir quien la hizo (RLS): el enlace sale solo para esa persona.
+  const { data: mias } = proximos.length
+    ? await supabase.from("reservas").select("id").eq("futbolero_id", user.id).in("id", proximos.map((p) => p.reserva_id))
+    : { data: [] };
+  const esMia = new Set((mias ?? []).map((r) => r.id));
   const esCapitan = equipo.capitan_id === user.id;
 
   const h = await headers();
@@ -45,7 +58,11 @@ export default async function EquipoPage({ params }: { params: Promise<{ equipoI
 
   return (
     <div className="flex flex-col gap-5 px-5 pt-[52px] pb-6">
-      <BotonVolver href="/futbolero/equipos" aria-label="Volver a mis equipos" />
+      {reserva && esUuid(reserva) ? (
+        <BotonVolver href={`/futbolero/reservas/${reserva}`} aria-label="Volver a la reserva" />
+      ) : (
+        <BotonVolver href="/futbolero/equipos" aria-label="Volver a mis equipos" />
+      )}
       <div className="flex flex-col items-center gap-2 text-center">
         {esCapitan ? <ImagenEquipo equipoId={equipoId}>{avatarEquipo}</ImagenEquipo> : avatarEquipo}
         <h1 className="text-2xl font-bold">{equipo.nombre}</h1>
@@ -61,7 +78,11 @@ export default async function EquipoPage({ params }: { params: Promise<{ equipoI
         <h2 className="text-[17px] font-bold">Próximos partidos</h2>
         {proximos.length === 0 ? (
           <p className="text-[15px] text-neutral-700">
-            Cuando alguien del equipo reserve, puede asociar la reserva al equipo desde el detalle de la reserva.
+            Todavía no hay. Quien reserve puede sumar al equipo desde{" "}
+            <Link href="/futbolero/reservas" className="font-semibold text-terracota-700 underline">
+              su reserva
+            </Link>
+            .
           </p>
         ) : (
           <ul className="flex flex-col gap-2">
@@ -76,6 +97,11 @@ export default async function EquipoPage({ params }: { params: Promise<{ equipoI
                     {faltan(p.cupo, p.van) > 0 ? ` · faltan ${faltan(p.cupo, p.van)}` : " · ¡completos!"}
                   </p>
                   <RespuestaAsistencia partidoId={p.partido_id} actual={p.mi_respuesta} rutas={[ruta]} />
+                  {esMia.has(p.reserva_id) && (
+                    <Link href={`/futbolero/reservas/${p.reserva_id}`} className="inline-flex min-h-11 items-center self-start text-[15px] font-semibold text-terracota-700">
+                      Ver mi reserva
+                    </Link>
+                  )}
                 </Card>
               </li>
             ))}

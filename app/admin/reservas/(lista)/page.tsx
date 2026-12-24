@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { vencerReservasAlVuelo } from "@/lib/vencerAlVuelo";
 import { agruparPorFecha, cargarAgenda } from "@/lib/admin/agenda";
+import { rutaDeHora } from "@/lib/admin/horas";
 import { hoyCR, sumarDiasCR, yaEmpezoCR } from "@/lib/fecha";
 import { formatearColones, formatearDiaCorto, formatearRangoHoras, primeraMayuscula } from "@/lib/formato";
 import { EstadoReservaBadge } from "@/components/shared/EstadoReservaBadge";
@@ -10,13 +11,15 @@ import { EmptyState } from "@/components/shared/EmptyState";
 import { Aviso } from "@/components/shared/Aviso";
 import { BotonCancelarManual } from "../BotonCancelarManual";
 import { BotonAsistencia } from "../BotonAsistencia";
-import { CalendarDays } from "lucide-react";
+import { CalendarDays, ChevronRight } from "lucide-react";
 import { BotonVolver } from "@/components/shared/BotonVolver";
 import { claseChip } from "@/components/admin/chips";
 import { usuarioActual } from "@/lib/supabase/usuario";
 
 const DIAS_AGENDA = 14;
 const RANGOS = { proximos: { desde: 0, hasta: DIAS_AGENDA, texto: `Próximos ${DIAS_AGENDA} días` }, pasados: { desde: -14, hasta: -1, texto: "Últimos 14 días" } } as const;
+
+export const metadata = { title: "Todas las reservas" };
 
 // Dueño #12: todas las reservas activas y su estado. La columna "confirmó
 // x horas antes" queda pendiente (DECISIÓN D1 en odd/tasks/fase-1-2.md).
@@ -99,14 +102,20 @@ export default async function AgendaPage({
             <ul className="flex flex-col divide-y divide-border overflow-hidden rounded-card bg-card">
               {g.filas.map((f) => (
                 <li key={f.reservaId} className="flex flex-wrap items-center justify-between gap-2 px-4 py-3">
-                  <div className="min-w-0">
-                    <p className="font-bold">
-                      {formatearRangoHoras(f.horaInicio, f.horaFin)} · {f.cliente}
-                    </p>
-                    <p className="text-[14px] text-neutral-700">
-                      {f.canchaNombre} · {formatearColones(f.monto)}
-                    </p>
-                  </div>
+                  <Link
+                    href={f.estado === "pendiente_validacion" ? `/admin/validaciones?reserva=${f.reservaId}` : rutaDeHora(f)}
+                    className="flex min-w-0 flex-1 basis-52 items-center gap-1.5 rounded-slot hover:underline"
+                  >
+                    <span className="min-w-0">
+                      <span className="block font-bold break-words">
+                        {formatearRangoHoras(f.horaInicio, f.horaFin)} · {f.cliente}
+                      </span>
+                      <span className="block text-[14px] text-neutral-700">
+                        {f.canchaNombre} · {formatearColones(f.monto)}
+                      </span>
+                    </span>
+                    <ChevronRight className="size-5 shrink-0 text-neutral-700" aria-hidden="true" />
+                  </Link>
                   <div className="flex items-center gap-2">
                     <EstadoReservaBadge estado={f.estado} />
                     {rango === "proximos" && f.manual && f.estado === "confirmada" && !yaEmpezoCR(g.fecha, f.horaInicio) && (

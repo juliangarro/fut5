@@ -1,6 +1,6 @@
 import Link from "@/components/shared/Enlace";
 import { redirect } from "next/navigation";
-import { Users } from "lucide-react";
+import { ChevronRight, Users } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 import { clientesQueDejaronDeVenir, tasaAusencia } from "@/lib/admin/clientes";
 import { hoyCR } from "@/lib/fecha";
@@ -8,6 +8,8 @@ import { formatearColones, formatearFechaLarga } from "@/lib/formato";
 import { EmptyState } from "@/components/shared/EmptyState";
 import { usuarioActual } from "@/lib/supabase/usuario";
 import { BotonVolver } from "@/components/shared/BotonVolver";
+
+export const metadata = { title: "Clientes" };
 
 // Dueño #6, #11 y #5 (odd/tasks/fase-1-2.md S15).
 export default async function ClientesPage() {
@@ -47,9 +49,10 @@ export default async function ClientesPage() {
           <ul className="divide-y divide-border overflow-hidden rounded-card bg-card">
             {inactivos.map((c) => (
               <li key={c.clave}>
-                <Link href={`/admin/clientes/${encodeURIComponent(c.clave)}`} className="flex justify-between gap-3 px-4 py-3">
-                  <span className="font-semibold">{c.nombre}</span>
-                  <span className="text-[14px] text-neutral-700">Última vez: {formatearFechaLarga(c.ultima_fecha)}</span>
+                <Link href={`/admin/clientes/${encodeURIComponent(c.clave)}`} className="flex items-center gap-3 px-4 py-3 hover:bg-accent">
+                  <span className="min-w-0 flex-1 font-semibold break-words">{c.nombre}</span>
+                  <span className="text-right text-[14px] text-neutral-700">Última vez: {formatearFechaLarga(c.ultima_fecha)}</span>
+                  <ChevronRight className="size-5 shrink-0 text-neutral-700" aria-hidden="true" />
                 </Link>
               </li>
             ))}
@@ -64,8 +67,8 @@ export default async function ClientesPage() {
             const tasa = tasaAusencia(c);
             return (
               <li key={c.clave}>
-                <Link href={`/admin/clientes/${encodeURIComponent(c.clave)}`} className="flex flex-wrap items-center justify-between gap-2 px-4 py-3">
-                  <div className="min-w-0">
+                <Link href={`/admin/clientes/${encodeURIComponent(c.clave)}`} className="flex items-center gap-3 px-4 py-3 hover:bg-accent">
+                  <div className="min-w-0 flex-1">
                     <p className="font-semibold">
                       {c.nombre}
                       {c.manual && <span className="font-normal text-neutral-700"> (fuera de la app)</span>}
@@ -75,6 +78,7 @@ export default async function ClientesPage() {
                       {tasa !== null && c.ausencias > 0 && ` · faltó ${c.ausencias} (${tasa}%)`}
                     </p>
                   </div>
+                  <ChevronRight className="size-5 shrink-0 text-neutral-700" aria-hidden="true" />
                 </Link>
               </li>
             );

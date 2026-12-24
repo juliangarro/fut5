@@ -5,6 +5,7 @@ import { useActionState } from "react";
 import { useSearchParams } from "next/navigation";
 import { login } from "./actions";
 import { enviarSinReiniciar } from "@/lib/forms/enviarSinReiniciar";
+import { CampoContrasena } from "@/components/shared/CampoContrasena";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
@@ -45,7 +46,7 @@ export function LoginForm() {
           <Label htmlFor="password" className="text-[14px]">
             Contraseña
           </Label>
-          <Input id="password" type="password" name="password" required autoComplete="current-password" />
+          <CampoContrasena id="password" name="password" required autoComplete="current-password" />
         </div>
 
         {state?.error && <Aviso tono="error">{state.error}</Aviso>}

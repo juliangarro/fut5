@@ -11,7 +11,7 @@ const figtree = Figtree({
 });
 
 export const metadata: Metadata = {
-  title: "Dale Cancha",
+  title: { default: "Dale Cancha", template: "%s · Dale Cancha" },
   description: "Reservá canchas de fútbol 5 en Costa Rica y pagá por SINPE Móvil.",
   appleWebApp: { capable: true, title: "Dale Cancha", statusBarStyle: "default" },
 };

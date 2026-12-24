@@ -58,6 +58,11 @@ export function horasVisibles(horas: HoraAgenda[], canchaId: string, fecha: stri
     .sort((a, b) => a.horaInicio.localeCompare(b.horaInicio));
 }
 
+/** Dirección de la agenda con esa hora ya abierta. */
+export function rutaDeHora(h: { fecha: string; canchaId: string; horaInicio: string }): string {
+  return `/admin/agenda?${new URLSearchParams({ dia: h.fecha, cancha: h.canchaId, hora: h.horaInicio.slice(0, 5) })}`;
+}
+
 /** Horas en punto y medias, "05:00" a "23:30", para los selectores. */
 export const HORAS_DEL_DIA: string[] = Array.from({ length: 38 }, (_, i) => aHora(5 * 60 + i * 30));
 

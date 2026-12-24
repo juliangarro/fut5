@@ -7,6 +7,8 @@ import { vencerReservasAlVuelo } from "@/lib/vencerAlVuelo";
 import { primerDiaConLugar } from "@/lib/primerDiaConLugar";
 import type { HoraLibre } from "@/lib/buscar";
 
+export const metadata = { title: "Buscar" };
+
 export default async function CanchasPage() {
   const supabase = await createClient();
   await vencerReservasAlVuelo(supabase);
