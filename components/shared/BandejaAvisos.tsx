@@ -1,5 +1,5 @@
 import Link from "@/components/shared/Enlace";
-import { Bell } from "lucide-react";
+import { Bell, ChevronRight } from "lucide-react";
 import { EmptyState } from "@/components/shared/EmptyState";
 import { formatearFechaLarga, formatearHoraDeTimestamp, horasDeAvisoEn12h } from "@/lib/formato";
 
@@ -26,7 +26,12 @@ export function BandejaAvisos({ avisos }: { avisos: AvisoVista[] }) {
             {a.nota && <p className={a.url ? "text-[15px] font-semibold text-terracota-700" : "text-[15px] text-neutral-700"}>{a.nota}</p>}
           </div>
         );
-        return <li key={a.id}>{a.url ? <Link href={a.url}>{contenido}</Link> : contenido}</li>;
+        return <li key={a.id}>{a.url ? (
+          <Link href={a.url} className="flex items-center pr-3 hover:bg-accent">
+            <div className="min-w-0 flex-1">{contenido}</div>
+            <ChevronRight className="size-5 shrink-0 text-neutral-700" aria-hidden="true" />
+          </Link>
+        ) : contenido}</li>;
       })}
     </ul>
   );

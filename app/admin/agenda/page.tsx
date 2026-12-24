@@ -10,6 +10,8 @@ import { AgendaDia } from "@/components/admin/AgendaDia";
 import { EmptyState } from "@/components/shared/EmptyState";
 import { MARCO } from "@/components/shared/Carga";
 
+export const metadata = { title: "Agenda" };
+
 // Horarios y Reservas en una sola pantalla, un día y una cancha a la vez
 // (odd/tasks/pantallas-dueno.md S1).
 export default async function AgendaPage({ searchParams }: { searchParams: Promise<{ dia?: string }> }) {

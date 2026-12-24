@@ -4,6 +4,8 @@ import { ListaResenas } from "@/components/shared/ListaResenas";
 import { usuarioActual } from "@/lib/supabase/usuario";
 import { BotonVolver } from "@/components/shared/BotonVolver";
 
+export const metadata = { title: "Reseñas" };
+
 // Dueño #3: ver las reseñas que dejan los jugadores en sus canchas.
 export default async function ResenasAdminPage() {
   const supabase = await createClient();

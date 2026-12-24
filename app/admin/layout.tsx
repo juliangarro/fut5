@@ -43,7 +43,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
           <TransicionPantalla por="ruta">{children}</TransicionPantalla>
         </main>
         <div className="lg:hidden">
-          <BarraInferior items={itemsBarra} />
+          <BarraInferior items={itemsBarra} raiz="/admin" />
         </div>
       </div>
     </div>

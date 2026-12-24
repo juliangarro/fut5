@@ -26,6 +26,8 @@ const ETIQUETAS_PERIODO: Record<PeriodoKey, string> = {
 // (heatmap) y lib/insightsPro.ts (tendenciasDemanda).
 const DIAS_LARGOS_DOM = ["domingo", "lunes", "martes", "miércoles", "jueves", "viernes", "sábado"];
 
+export const metadata = { title: "Cómo va el negocio" };
+
 export default async function InsightsPage({
   searchParams,
 }: {
@@ -111,8 +113,10 @@ export default async function InsightsPage({
                 {datos.proporcionRecurrentesPct !== null && <p>{datos.proporcionRecurrentesPct.toFixed(0)}% de tus clientes ya volvió.</p>}
                 <ul className="flex flex-col divide-y divide-border">
                   {datos.clientesTop.map((c) => (
-                    <li key={c.futboleroId} className="flex items-center justify-between gap-3 py-2.5">
-                      <span className="min-w-0 break-words">{c.nombre}</span>
+                    <li key={c.futboleroId} className="flex items-center justify-between gap-3">
+                      <Link href={`/admin/clientes/${c.futboleroId}`} className="inline-flex min-h-11 min-w-0 items-center font-semibold break-words text-terracota-700 underline-offset-4 hover:underline">
+                        {c.nombre}
+                      </Link>
                       <span className="shrink-0 text-neutral-800">{contar(c.reservasConfirmadas, "reserva")}</span>
                     </li>
                   ))}

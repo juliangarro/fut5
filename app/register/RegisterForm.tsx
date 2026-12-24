@@ -5,6 +5,7 @@ import { useActionState } from "react";
 import { useSearchParams } from "next/navigation";
 import { registrar } from "./actions";
 import { enviarSinReiniciar } from "@/lib/forms/enviarSinReiniciar";
+import { CampoContrasena } from "@/components/shared/CampoContrasena";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
@@ -56,7 +57,7 @@ export function RegisterForm() {
           <Label htmlFor="password" className="text-[14px]">
             Contraseña
           </Label>
-          <Input id="password" type="password" name="password" required minLength={8} autoComplete="new-password" />
+          <CampoContrasena id="password" name="password" required minLength={8} autoComplete="new-password" />
           <p className="text-[14px] text-neutral-700">Mínimo 8 caracteres.</p>
         </div>
 

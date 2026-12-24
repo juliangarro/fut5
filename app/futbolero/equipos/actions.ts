@@ -3,7 +3,7 @@
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
-import { validarEquipo } from "@/lib/equipos";
+import { esUuid, validarEquipo } from "@/lib/equipos";
 
 async function sesion() {
   const supabase = await createClient();
@@ -20,7 +20,9 @@ export async function crearEquipo(_prev: { error: string } | undefined, formData
   const { supabase, user } = await sesion();
   const { data, error } = await supabase.from("equipos").insert({ ...datos, capitan_id: user.id }).select("id").single();
   if (error || !data) return { error: "No se pudo crear el equipo." };
-  redirect(`/futbolero/equipos/${data.id}`);
+  // Quien vino desde una reserva vuelve a ella para asociar el equipo nuevo.
+  const reserva = formData.get("reserva");
+  redirect(esUuid(reserva) ? `/futbolero/reservas/${reserva}` : `/futbolero/equipos/${data.id}`);
 }
 
 export async function editarEquipo(equipoId: string, _prev: { error: string } | { exito: true } | undefined, formData: FormData) {

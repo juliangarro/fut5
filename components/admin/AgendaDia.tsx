@@ -40,21 +40,29 @@ export function AgendaDia({
   const [cargandoDia, iniciarCambio] = useTransition();
   const escritorio = useEsEscritorio();
   // Id de la hora abierta, o AGREGAR para el formulario de hora nueva.
-  const [abierto, setAbierto] = useState<string | null>(null);
-
   const canchaId = canchas.find((c) => c.id === params.get("cancha"))?.id ?? canchas[0].id;
   const pedido = params.get("dia");
   const dia = esFechaValida(pedido) && enRangoDeAgenda(pedido, hoy) ? pedido : hoy;
 
   const visibles = horasVisibles(horas, canchaId, dia);
+  // Desde Inicio, la lista de reservas o un cliente se llega con la hora ya
+  // elegida (?hora=18:00): se abre sola. Un pago por revisar se abre en Pagos.
+  const [abierto, setAbierto] = useState<string | null>(() => {
+    const pedida = params.get("hora");
+    return (pedida && visibles.find((h) => h.horaInicio.startsWith(pedida) && h.reserva?.estado !== "pendiente_validacion")?.slotId) || null;
+  });
   const hora = visibles.find((h) => h.slotId === abierto);
   const agregando = abierto === AGREGAR;
-  const accion = useAccion(() => setAbierto(null));
+  const accion = useAccion(() => {
+    setAbierto(null);
+    quitarHoraDeLaDireccion();
+  });
   const abrir = (id: string | null) => {
     // En el teléfono el aviso anterior taparía los botones de la hoja.
     if (id) toast.dismiss();
     accion.limpiarError();
     setAbierto(id);
+    quitarHoraDeLaDireccion();
   };
   const cerrar = () => abrir(null);
 
@@ -151,6 +159,14 @@ export function AgendaDia({
       )}
     </div>
   );
+}
+
+/** Al cerrar o elegir otra hora, recargar o volver no debe reabrir la primera. */
+function quitarHoraDeLaDireccion() {
+  const url = new URL(window.location.href);
+  if (!url.searchParams.has("hora")) return;
+  url.searchParams.delete("hora");
+  window.history.replaceState(null, "", url);
 }
 
 const ENLACE = "inline-flex min-h-11 items-center text-[16px] font-semibold text-terracota-700 underline-offset-4 hover:underline";
@@ -286,7 +302,7 @@ function FilaHora({ hora: h, abierta, onAbrir }: { hora: HoraAgenda; abierta: bo
   );
   if (porRevisar) {
     return (
-      <Link href="/admin/validaciones" className={clase}>
+      <Link href={`/admin/validaciones?reserva=${h.reserva?.id}`} className={clase}>
         {contenido}
       </Link>
     );

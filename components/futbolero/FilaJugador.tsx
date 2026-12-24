@@ -1,4 +1,5 @@
 import Link from "@/components/shared/Enlace";
+import { ChevronRight } from "lucide-react";
 import { Avatar } from "@/components/shared/Avatar";
 
 export function FilaJugador({
@@ -18,7 +19,8 @@ export function FilaJugador({
     <li className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 px-4 py-3">
       <Link href={`/futbolero/jugadores/${id}`} className="flex min-w-0 flex-1 basis-40 items-center gap-3">
         <Avatar nombre={nombre} fotoUrl={fotoUrl} />
-        <span className="truncate font-semibold">{nombre}</span>
+        <span className="min-w-0 flex-1 truncate font-semibold">{nombre}</span>
+        {!children && <ChevronRight className="size-5 shrink-0 text-neutral-700" aria-hidden="true" />}
       </Link>
       {children && <div className="flex shrink-0 flex-wrap gap-2">{children}</div>}
     </li>

@@ -1,4 +1,5 @@
 import Link from "@/components/shared/Enlace";
+import { ChevronRight } from "lucide-react";
 import type { createClient } from "@/lib/supabase/server";
 import { resumenAsistencia } from "@/lib/equipos";
 import { Card } from "@/components/ui/card";
@@ -37,7 +38,7 @@ export async function PartidoDeReserva({
         <h2 className="text-[17px] font-bold">¿Juegan con un equipo?</h2>
         {(equipos ?? []).length === 0 ? (
           <p className="text-[15px] text-neutral-800">
-            <Link href="/futbolero/equipos" className="font-semibold text-terracota-700 underline">
+            <Link href={`/futbolero/equipos?reserva=${reservaId}`} className="font-semibold text-terracota-700 underline">
               Creá un equipo
             </Link>{" "}
             para que cada integrante confirme si viene.
@@ -61,7 +62,12 @@ export async function PartidoDeReserva({
   return (
     <Card className="mx-[22px] mb-6 gap-3 px-4 py-4">
       <div>
-        <h2 className="text-[17px] font-bold">{equipo?.nombre ?? "Equipo"}</h2>
+        <h2 className="text-[17px] font-bold">
+          <Link href={`/futbolero/equipos/${partido.equipo_id}?reserva=${reservaId}`} className="-my-2 inline-flex min-h-11 items-center gap-1">
+            {equipo?.nombre ?? "Equipo"}
+            <ChevronRight className="size-5 shrink-0 text-neutral-700" aria-hidden="true" />
+          </Link>
+        </h2>
         <p className="text-[15px] text-neutral-800">{resumenAsistencia(partido.cupo, van, jugado)}</p>
       </div>
       {activa && <RespuestaAsistencia partidoId={partido.id} actual={mia} rutas={[`/futbolero/reservas/${reservaId}`]} />}

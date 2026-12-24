@@ -37,7 +37,9 @@ export function SidebarAdmin({
       className="sticky top-0 flex h-dvh w-[252px] shrink-0 flex-col gap-[26px] overflow-y-auto bg-card px-[18px] py-[26px] [@media(max-height:760px)]:gap-3 [@media(max-height:760px)]:py-4"
       style={{ viewTransitionName: "barra-lateral" }}
     >
-      <Marca tamaño="sm" />
+      <Link href="/admin" aria-label="Dale Cancha: ir a Inicio" className="flex min-h-11 w-fit shrink-0 items-center rounded-full">
+        <Marca tamaño="sm" />
+      </Link>
 
       <nav className="flex flex-col gap-1.5">
         {ITEMS.map((item) => {
@@ -74,7 +76,7 @@ export function SidebarAdmin({
       </nav>
 
       <div className="mt-auto flex flex-col gap-2.5">
-        <div className="flex items-center gap-2.5 rounded-full bg-background px-3.5 py-2.5">
+        <Link href="/admin/perfil" aria-label={`Mi negocio, ${nombre}`} className="flex items-center gap-2.5 rounded-full bg-background px-3.5 py-2.5 hover:bg-accent">
           <Avatar nombre={nombre} />
           <div className="min-w-0">
             <p className="truncate text-[15px] font-bold">{nombre}</p>
@@ -82,7 +84,7 @@ export function SidebarAdmin({
               Dueño · {cantidadCanchas} {cantidadCanchas === 1 ? "cancha" : "canchas"}
             </p>
           </div>
-        </div>
+        </Link>
         <BotonCerrarSesion variante="menu" className="w-full justify-start" />
       </div>
     </aside>

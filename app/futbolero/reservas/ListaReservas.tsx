@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useSearchParams } from "next/navigation";
 import Link from "@/components/shared/Enlace";
 import { CalendarSearch } from "lucide-react";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
@@ -67,7 +67,10 @@ function FilaReserva({ reserva, hoy }: { reserva: ReservaConDatos; hoy: string }
 }
 
 export function ListaReservas({ reservas, hoy }: { reservas: ReservaConDatos[]; hoy: string }) {
-  const [tab, setTab] = useState<"activas" | "pasadas">("activas");
+  // En la dirección y no en el estado: al volver de una reserva del historial
+  // la lista abría otra vez en Activas.
+  const tab = useSearchParams().get("ver") === "historial" ? "pasadas" : "activas";
+  const elegir = (v: string) => window.history.replaceState(null, "", v === "pasadas" ? "?ver=historial" : window.location.pathname);
   const { activas, pasadas } = separarPorPartido(reservas);
 
   return (
@@ -80,7 +83,7 @@ export function ListaReservas({ reservas, hoy }: { reservas: ReservaConDatos[]; 
         </div>
       ) : (
         <div className="flex flex-col gap-4 px-[22px]">
-          <Tabs value={tab} onValueChange={(v) => setTab(v as "activas" | "pasadas")}>
+          <Tabs value={tab} onValueChange={elegir}>
             <TabsList className="w-full">
               <TabsTrigger value="activas" className="flex-1">
                 Activas

@@ -13,6 +13,8 @@ function esActiva(estado: string, fecha: string, hoy: string): boolean {
   return false;
 }
 
+export const metadata = { title: "Mis reservas" };
+
 export default async function MisReservasPage() {
   const supabase = await createClient();
   const user = await usuarioActual();

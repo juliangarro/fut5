@@ -8,6 +8,8 @@ import { ActivarAvisos } from "@/components/shared/ActivarAvisos";
 import { usuarioActual } from "@/lib/supabase/usuario";
 import { BotonVolver } from "@/components/shared/BotonVolver";
 
+export const metadata = { title: "Avisos" };
+
 export default async function AvisosPage() {
   const supabase = await createClient();
   const user = await usuarioActual();

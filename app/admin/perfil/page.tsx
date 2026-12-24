@@ -6,6 +6,8 @@ import { NegocioForm } from "./NegocioForm";
 import { usuarioActual } from "@/lib/supabase/usuario";
 import { BotonVolver } from "@/components/shared/BotonVolver";
 
+export const metadata = { title: "Mi negocio" };
+
 export default async function PerfilNegocioPage() {
   const supabase = await createClient();
   const user = await usuarioActual();

@@ -4,7 +4,7 @@ import Link from "@/components/shared/Enlace";
 import { usePathname } from "next/navigation";
 import { Search, Calendar, User, House, ClipboardCheck, Ellipsis, Bell } from "lucide-react";
 import { contar } from "@/lib/plural";
-import { entradaActiva } from "@/lib/navegacion";
+import { entradaActiva, rutaParaPestaña } from "@/lib/navegacion";
 import { ContenidoPestaña } from "@/components/shared/EstadoEnlace";
 import { useContadorAvisos } from "@/components/shared/AvisosLeidos";
 
@@ -23,25 +23,28 @@ export type ItemBarraInferior = {
   label: string;
   icono: keyof typeof ICONOS;
   contador?: number;
+  /** El contador en palabras, para lectores de pantalla: "2 avisos nuevos". */
+  leyenda?: string;
 };
 
 export function BarraInferior({
   items,
-  ocultarEnSubrutas = false,
+  raiz,
+  alias = {},
 }: {
   items: ItemBarraInferior[];
-  /** Futbolero: la barra solo aparece en las rutas de primer nivel (Buscar,
-   * Mis reservas, Perfil). En detalle/reservar/comprobante/estado no
-   * aparece — son pantallas "empujadas", como en el diseño. */
-  ocultarEnSubrutas?: boolean;
+  /** La portada de la sección: solo se marca con la ruta exacta. */
+  raiz: string;
+  /** Rutas sin pestaña propia que marcan otra (ver ALIAS_FUTBOLERO). */
+  alias?: Record<string, string>;
 }) {
   const pathname = usePathname();
   const esAvisos = (href: string) => href.endsWith("/avisos");
   const contadorAvisos = useContadorAvisos(items.find((i) => esAvisos(i.href))?.contador);
 
-  if (ocultarEnSubrutas && !items.some((item) => item.href === pathname)) {
-    return null;
-  }
+  const hrefs = items.map((i) => i.href);
+  const mas = hrefs.find((h) => h.endsWith("/mas"));
+  const pestañaActiva = entradaActiva(hrefs, rutaParaPestaña(pathname, alias), raiz, mas);
 
   return (
     <nav
@@ -50,10 +53,7 @@ export function BarraInferior({
       className="fixed inset-x-0 bottom-0 z-30 flex items-stretch border-t border-border bg-card pt-2.5 pb-[max(26px,env(safe-area-inset-bottom))]"
     >
       {items.map((item) => {
-        const hrefs = items.map((i) => i.href);
-        const raiz = hrefs[0];
-        const mas = hrefs.find((h) => h.endsWith("/mas"));
-        const activo = entradaActiva(hrefs, pathname, raiz, mas) === item.href;
+        const activo = pestañaActiva === item.href;
         const Icono = ICONOS[item.icono];
         const contador = esAvisos(item.href) ? contadorAvisos : item.contador;
         return (
@@ -72,7 +72,7 @@ export function BarraInferior({
                 <Icono className="size-6" />
                 {typeof contador === "number" && contador > 0 && (
                   <span
-                    aria-label={contar(contador, "pendiente")}
+                    aria-label={item.leyenda ?? contar(contador, "pendiente")}
                     className="absolute -top-1.5 -right-2 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-primary px-1 text-[11px] font-bold text-primary-foreground"
                   >
                     {contador}

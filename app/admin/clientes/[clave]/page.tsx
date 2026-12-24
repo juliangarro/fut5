@@ -4,7 +4,9 @@ import { createClient } from "@/lib/supabase/server";
 import { tasaAusencia } from "@/lib/admin/clientes";
 import { hoyCR } from "@/lib/fecha";
 import { formatearColones, formatearDiaCorto, formatearRangoHoras } from "@/lib/formato";
-import { BotonVolver } from "@/components/shared/BotonVolver";
+import { BotonVolverAtras } from "@/components/shared/BotonVolverAtras";
+import Link from "@/components/shared/Enlace";
+import { enRangoDeAgenda, rutaDeHora } from "@/lib/admin/horas";
 import { EstadoReservaBadge } from "@/components/shared/EstadoReservaBadge";
 import { StatCard } from "@/components/shared/StatCard";
 import { usuarioActual } from "@/lib/supabase/usuario";
@@ -45,7 +47,7 @@ export default async function FichaClientePage({ params }: { params: Promise<{ c
   return (
     <div className="flex flex-col gap-5 px-5 pt-[52px] pb-6 lg:px-0 lg:pt-0">
       <div className="flex items-center gap-3">
-        <BotonVolver href="/admin/clientes" aria-label="Volver a clientes" />
+        <BotonVolverAtras href="/admin/clientes" aria-label="Volver" />
         <div>
           <h1 className="text-2xl font-bold">{cliente.nombre}</h1>
           {cliente.telefono && <p className="text-[15px] text-neutral-700">{formatearTelefono(cliente.telefono)}</p>}
@@ -67,7 +69,16 @@ export default async function FichaClientePage({ params }: { params: Promise<{ c
             <li key={r.id} className="flex flex-wrap items-center justify-between gap-2 px-4 py-3">
               <div>
                 <p className="font-semibold">
-                  {formatearDiaCorto(r.fecha, hoy)} · {formatearRangoHoras(r.hora_inicio, r.hora_fin)}
+                  {r.estado === "confirmada" && enRangoDeAgenda(r.fecha, hoy) ? (
+                    <Link
+                      href={rutaDeHora({ fecha: r.fecha, canchaId: r.cancha_id, horaInicio: r.hora_inicio })}
+                      className="-my-2 inline-flex min-h-11 items-center text-terracota-700 underline-offset-4 hover:underline"
+                    >
+                      {formatearDiaCorto(r.fecha, hoy)} · {formatearRangoHoras(r.hora_inicio, r.hora_fin)}
+                    </Link>
+                  ) : (
+                    `${formatearDiaCorto(r.fecha, hoy)} · ${formatearRangoHoras(r.hora_inicio, r.hora_fin)}`
+                  )}
                 </p>
                 <p className="text-[14px] text-neutral-700">
                   {r.cancha} · {formatearColones(r.monto)}
