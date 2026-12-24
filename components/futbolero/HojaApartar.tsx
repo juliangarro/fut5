@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, useTransition } from "react";
-import { unstable_rethrow, useRouter } from "next/navigation";
+import { unstable_isUnrecognizedActionError, unstable_rethrow, useRouter } from "next/navigation";
 import { apartarHora } from "@/app/futbolero/canchas/actions";
 import { Aviso } from "@/components/shared/Aviso";
 import Link from "@/components/shared/Enlace";
@@ -64,6 +64,8 @@ export function HojaApartar({ elegida, onCerrar }: { elegida: HoraElegida | null
         startTransition(() => router.push(`/futbolero/reservas/${r.reservaId}`));
       } catch (e) {
         unstable_rethrow(e); // la redirección a entrar
+        // Pestaña abierta desde antes de un despliegue: solo recargar la arregla.
+        if (unstable_isUnrecognizedActionError(e)) return window.location.reload();
         // Sin sesión (la cerró en otra pestaña) el servidor manda a entrar, y eso
         // llega acá como un fallo de red cualquiera.
         if (await haySesionCerrada()) return window.location.reload();

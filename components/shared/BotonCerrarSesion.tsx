@@ -1,12 +1,26 @@
 "use client";
 
 import { useState } from "react";
+import { unstable_isUnrecognizedActionError } from "next/navigation";
 import { LoaderCircle, LogOut } from "lucide-react";
 import { toast } from "sonner";
 import { cerrarSesion, logout } from "@/app/login/actions";
 import { Button } from "@/components/ui/button";
+import { createClient } from "@/lib/supabase/client";
 import { avisarSesionCerrada } from "@/components/shared/VigiaSesion";
 import { cn } from "@/lib/utils";
+
+// Una pestaña abierta desde antes de un despliegue llama a una acción que el
+// servidor ya no conoce, y reintentar nunca funciona. Ahí la sesión se cierra
+// desde el navegador, con el mismo alcance "local".
+async function cerrarDesdeElNavegador(): Promise<boolean> {
+  try {
+    await createClient().auth.signOut({ scope: "local" });
+    return true;
+  } catch {
+    return false;
+  }
+}
 
 /**
  * "Cerrar sesión", igual en todas partes (Perfil, Más, barra de arriba y
@@ -32,10 +46,13 @@ export function BotonCerrarSesion({
     setCerrando(true);
     try {
       await cerrarSesion();
-    } catch {
-      setCerrando(false);
-      toast.error("No pudimos cerrar la sesión. Revisá tu conexión y probá de nuevo.");
-      return;
+    } catch (error) {
+      const cerrada = unstable_isUnrecognizedActionError(error) && (await cerrarDesdeElNavegador());
+      if (!cerrada) {
+        setCerrando(false);
+        toast.error("No pudimos cerrar la sesión. Revisá tu conexión y probá de nuevo.");
+        return;
+      }
     }
     avisarSesionCerrada();
     window.location.replace("/login?sesion=cerrada");
