@@ -240,12 +240,12 @@ function UploaderAporte({
 
       <div className="flex gap-2">
         {previewUrl && (
-          <Button type="button" variant="outline" onClick={() => inputRef.current?.click()}>
+          <Button type="button" variant="outline" size="lg" onClick={() => inputRef.current?.click()}>
             Cambiar
           </Button>
         )}
         <Button type="button" className="min-w-0 flex-1" size="lg" disabled={!archivo || estado === "subiendo"} onClick={enviar}>
-          {estado === "subiendo" ? "Enviando…" : "Ya pagué, adjuntar comprobante"}
+          {estado === "subiendo" ? "Enviando…" : "Enviar comprobante"}
         </Button>
       </div>
     </div>
@@ -334,12 +334,12 @@ export function PaginaAporte({ token }: { token: string }) {
           {formatearColones(mio?.monto ?? resumen.montoPorAporte)}
         </span>
         {resumen.cancha && (
-          <div className="mt-1.5 flex w-full items-center justify-between rounded-[14px] bg-white px-3.5 py-2.5">
+          <div className="mt-1.5 flex w-full items-center justify-between gap-3 rounded-[14px] bg-white px-3.5 py-2.5">
             <div className="text-left">
               <div className="text-[10px] font-bold uppercase tracking-wide text-terracota-800 opacity-75">
                 SINPE Móvil
               </div>
-              <div className="text-[15px] font-bold text-terracota-900">{formatearTelefono(resumen.cancha.numeroSinpe)}</div>
+              <div className="text-[15px] whitespace-nowrap font-bold text-terracota-900">{formatearTelefono(resumen.cancha.numeroSinpe)}</div>
             </div>
             <div className="text-right text-[10px] font-bold uppercase tracking-wide text-terracota-800 opacity-75">
               a nombre de
