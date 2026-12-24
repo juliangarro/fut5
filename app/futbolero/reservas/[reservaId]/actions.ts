@@ -31,7 +31,8 @@ export async function cancelarReserva(reservaId: string) {
     .update({ estado: "cancelada" })
     .eq("id", reservaId);
 
-  if (error) throw new Error(error.message);
+  if (error?.code === "DC409") throw new Error("Tus amigos ya mandaron pagos, así que no se puede cancelar desde acá.");
+  if (error) throw new Error("No se pudo cancelar la reserva.");
 
   revalidatePath(`/futbolero/reservas/${reservaId}`);
   revalidatePath("/futbolero/reservas");

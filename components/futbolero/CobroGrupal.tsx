@@ -8,10 +8,10 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card } from "@/components/ui/card";
 import { Aviso } from "@/components/shared/Aviso";
-import { formatearColones } from "@/lib/formato";
+import { conArticulo, formatearColones, formatearFechaLarga, formatearHoraDeTimestamp } from "@/lib/formato";
 import type { EstadoAporte } from "@/lib/types/database";
 
-type Aporte = { id: string; nombre: string; estado: EstadoAporte };
+export type Aporte = { id: string; nombre: string; estado: EstadoAporte; monto: number };
 
 const ETIQUETA_ESTADO_APORTE: Record<EstadoAporte, string> = {
   pendiente: "Pendiente",
@@ -149,7 +149,10 @@ export function CobroGrupal({
   modoCobro,
   tokenCobro,
   cantidadAportes,
-  aportesIniciales,
+  aportes,
+  onAportes,
+  hayPagos,
+  expiraAt,
   origenSitio,
 }: {
   reservaId: string;
@@ -157,11 +160,13 @@ export function CobroGrupal({
   modoCobro: "individual" | "grupal";
   tokenCobro: string | null;
   cantidadAportes: number | null;
-  aportesIniciales: Aporte[];
+  aportes: Aporte[];
+  onAportes: React.Dispatch<React.SetStateAction<Aporte[]>>;
+  /** Hay comprobantes en revisión o confirmados: la hora ya no vence sola. */
+  hayPagos: boolean;
+  expiraAt: string | null;
   origenSitio: string;
 }) {
-  const [aportes, setAportes] = useState(aportesIniciales);
-
   useEffect(() => {
     if (modoCobro !== "grupal") return;
     const supabase = createClient();
@@ -171,14 +176,17 @@ export function CobroGrupal({
         "postgres_changes",
         { event: "*", schema: "public", table: "aportes", filter: `reserva_id=eq.${reservaId}` },
         (payload) => {
-          setAportes((actuales) => {
+          onAportes((actuales) => {
             if (payload.eventType === "INSERT") {
               const nuevo = payload.new as Aporte;
-              return [...actuales, nuevo];
+              return actuales.some((a) => a.id === nuevo.id) ? actuales : [...actuales, nuevo];
             }
             if (payload.eventType === "UPDATE") {
               const actualizado = payload.new as Aporte;
               return actuales.map((a) => (a.id === actualizado.id ? actualizado : a));
+            }
+            if (payload.eventType === "DELETE") {
+              return actuales.filter((a) => a.id !== (payload.old as Partial<Aporte>).id);
             }
             return actuales;
           });
@@ -189,15 +197,16 @@ export function CobroGrupal({
     return () => {
       supabase.removeChannel(canal);
     };
-  }, [reservaId, modoCobro]);
+  }, [reservaId, modoCobro, onAportes]);
 
   if (modoCobro !== "grupal" || !tokenCobro) {
     return <FormularioIniciar reservaId={reservaId} montoTotal={montoTotal} />;
   }
 
-  const montoPorAporte = Math.ceil(montoTotal / (cantidadAportes ?? 1));
-  const confirmados = aportes.filter((a) => a.estado === "confirmado").length;
-  const totalConfirmado = confirmados * montoPorAporte;
+  const pagados = aportes.filter((a) => a.estado === "confirmado");
+  const confirmados = pagados.length;
+  // El último paga solo lo que falta, así que se suma lo que pagó cada uno.
+  const totalConfirmado = Math.min(montoTotal, pagados.reduce((suma, a) => suma + a.monto, 0));
   const porcentaje = Math.min(100, Math.round((totalConfirmado / montoTotal) * 100));
   const faltantes = Math.max(0, montoTotal - totalConfirmado);
 
@@ -253,8 +262,11 @@ export function CobroGrupal({
       )}
 
       <Aviso tono="info">
-        Si a la hora del partido falta plata, te avisamos para que decidas: cubrir la diferencia o
-        cancelar sin costo.
+        {hayPagos
+          ? "Ya hay pagos de tus amigos: la hora sigue apartada mientras juntan el resto. Mientras haya pagos no se puede cancelar desde acá."
+          : expiraAt
+            ? `La hora es tuya hasta ${conArticulo(formatearHoraDeTimestamp(expiraAt))} del ${formatearFechaLarga(expiraAt)}. Si nadie manda su pago antes, se libera.`
+            : "Si nadie manda su pago a tiempo, la hora se libera."}
       </Aviso>
     </div>
   );

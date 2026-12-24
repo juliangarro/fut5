@@ -53,7 +53,7 @@ export default async function PagosPage({ searchParams }: { searchParams: Promis
     const futboleroIds = idsDeFutboleros(reservas ?? []);
     const [{ data: futboleros }, urls] = await Promise.all([
       futboleroIds.length
-        ? supabase.from("usuarios").select("id, nombre, telefono").in("id", futboleroIds)
+        ? supabase.rpc("jugadores_de_mis_canchas", { p_ids: futboleroIds })
         : Promise.resolve({ data: [] as { id: string; nombre: string; telefono: string | null }[] }),
       Promise.all(
         (reservas ?? []).map((reserva) =>
@@ -89,7 +89,8 @@ export default async function PagosPage({ searchParams }: { searchParams: Promis
           .from("reservas")
           .select("id, futbolero_id, slot_id")
           .eq("modo_cobro", "grupal")
-          .eq("estado", "creada")
+          // Un pago que llegó de más queda en una reserva ya confirmada: también se revisa.
+          .in("estado", ["creada", "confirmada"])
           .in("slot_id", slotIds)
       : { data: [] };
     const reservaGrupalPorId = new Map((reservasGrupales ?? []).map((r) => [r.id, r]));
@@ -98,7 +99,7 @@ export default async function PagosPage({ searchParams }: { searchParams: Promis
 
     const [{ data: organizadores }, aportes] = await Promise.all([
       organizadorIds.length
-        ? supabase.from("usuarios").select("id, nombre").in("id", organizadorIds)
+        ? supabase.rpc("jugadores_de_mis_canchas", { p_ids: organizadorIds })
         : Promise.resolve({ data: [] as { id: string; nombre: string }[] }),
       (async () => {
         const { data: aportesPendientes } = reservaGrupalIds.length

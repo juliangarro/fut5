@@ -45,7 +45,11 @@ export async function GET(_request: NextRequest, { params }: { params: Promise<{
     .eq("reserva_id", reserva.id)
     .order("created_at", { ascending: true });
 
-  const montoPorAporte = Math.ceil(reserva.monto / (reserva.cantidad_aportes ?? 1));
+  // Lo que le toca al próximo: su parte pareja, o lo que falte. 0 = ya está cubierto.
+  const { data: montoPorAporte, error: errorMonto } = await supabase.rpc("monto_proximo_aporte", { p_token: token });
+  if (errorMonto || montoPorAporte === null) {
+    return NextResponse.json({ error: "No se pudo cargar el cobro." }, { status: 500 });
+  }
   const confirmados = (aportes ?? []).filter((a) => a.estado === "confirmado").length;
 
   return NextResponse.json({

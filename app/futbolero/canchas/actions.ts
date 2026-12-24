@@ -31,7 +31,7 @@ export async function apartarHora(slotId: string): Promise<{ reservaId: string }
   if (!user) redirect("/login");
   if (!slot) return { error: "Esa hora ya no está. Elegí otra." };
 
-  const { data: nueva } = await supabase
+  const { data: nueva, error } = await supabase
     .from("reservas")
     .insert({ futbolero_id: user.id, slot_id: slot.id, monto: slot.precio })
     .select("id")
@@ -47,6 +47,11 @@ export async function apartarHora(slotId: string): Promise<{ reservaId: string }
     .in("estado", ["creada", "pendiente_validacion"])
     .maybeSingle();
   if (propia) return { reservaId: propia.id };
+
+  // Tope de reservas sin confirmar (migración 31).
+  if (error?.code === "DC429") {
+    return { error: "Ya tenés varias reservas sin confirmar. Pagá o cancelá una, o esperá a que la cancha confirme, para apartar otra." };
+  }
 
   // La base da el mismo código si la ganó otra persona o si ya empezó.
   return { error: yaEmpezoCR(slot.fecha, slot.hora_inicio) ? "Esa hora ya empezó. Elegí otra." : "Esa hora ya no está libre. Elegí otra." };

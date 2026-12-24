@@ -11,13 +11,13 @@ import { PagoEnviado } from "@/components/futbolero/PagoEnviado";
 import { FotoCancha } from "@/components/shared/FotoCancha";
 import { ETIQUETA_ESTADO_RESERVA, TONO_ESTADO_RESERVA } from "@/components/shared/EstadoReservaBadge";
 import { ConfirmDialog } from "@/components/shared/ConfirmDialog";
-import { CobroGrupal } from "@/components/futbolero/CobroGrupal";
+import { CobroGrupal, type Aporte } from "@/components/futbolero/CobroGrupal";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
 import { conArticulo, formatearColones, formatearFechaLarga, formatearHoraDeTimestamp, formatearRangoHoras } from "@/lib/formato";
 import { yaEmpezoCR } from "@/lib/fecha";
-import type { EstadoAporte, EstadoReserva, ModoCobro } from "@/lib/types/database";
+import type { EstadoReserva, ModoCobro } from "@/lib/types/database";
 
 type ReservaVista = {
   id: string;
@@ -44,7 +44,7 @@ function pasoActual(estado: EstadoReserva) {
 
 // Copy honesto por estado (Fase 8): nunca prometer un tiempo de respuesta
 // que no controlamos ("en menos de 30 min"), sí mostrar el vencimiento real.
-function queSigue(reserva: ReservaVista, yaSeJugo: boolean): string {
+function queSigue(reserva: ReservaVista, yaSeJugo: boolean, hayPagosDeAmigos: boolean): string {
   switch (reserva.estado) {
     case "creada":
       // Solo cobro grupal: el pago individual tiene su propia pantalla (PagarReserva).
@@ -58,6 +58,7 @@ function queSigue(reserva: ReservaVista, yaSeJugo: boolean): string {
     case "rechazada":
       return reserva.motivo_rechazo ? `Motivo: ${reserva.motivo_rechazo}` : "El comprobante fue rechazado.";
     case "expirada":
+      if (hayPagosDeAmigos) return "Llegó la hora del partido sin que se completara el monto entre todos.";
       return reserva.comprobante_subido_at
         ? "Esta reserva venció porque no se confirmó el pago a tiempo. La hora quedó libre."
         : "Se acabó el tiempo para pagar y la hora quedó libre. ¿Ya habías pagado? Apartala de nuevo y enviá la misma captura.";
@@ -81,7 +82,7 @@ export function ReservaEstado({
   cancha: { id?: string; nombre: string; numero_sinpe: string; foto: string | null };
   slot: { fecha: string; hora_inicio: string; hora_fin: string };
   onCancelar: (reservaId: string) => Promise<void>;
-  aportesIniciales: { id: string; nombre: string; estado: EstadoAporte }[];
+  aportesIniciales: Aporte[];
   origenSitio: string;
   cobroGrupalHabilitado: boolean;
 }) {
@@ -90,11 +91,13 @@ export function ReservaEstado({
   // Tras un router.refresh() (por ejemplo al generar el link de cobro grupal)
   // llegan props nuevas: hay que tomarlas, porque Realtime no siempre avisa
   // y la pantalla se quedaba en el formulario hasta recargar.
-  const firmaInicial = JSON.stringify(reservaInicial);
+  const [aportes, setAportes] = useState(aportesIniciales);
+  const firmaInicial = JSON.stringify([reservaInicial, aportesIniciales]);
   const [firmaPrevia, setFirmaPrevia] = useState(firmaInicial);
   if (firmaInicial !== firmaPrevia) {
     setFirmaPrevia(firmaInicial);
     setReserva(reservaInicial);
+    setAportes(aportesIniciales);
   }
   const [pending, startTransition] = useTransition();
   const [dialogoAbierto, setDialogoAbierto] = useState(false);
@@ -155,6 +158,8 @@ export function ReservaEstado({
     }
   }
 
+  // Con pagos de por medio la base no deja cancelar ni vence la hora (migración 31).
+  const hayPagosDeAmigos = aportes.some((a) => a.estado === "comprobante_subido" || a.estado === "confirmado");
   const cobroGrupal = cobroGrupalHabilitado && (
     <CobroGrupal
       reservaId={reserva.id}
@@ -162,7 +167,10 @@ export function ReservaEstado({
       modoCobro={reserva.modo_cobro}
       tokenCobro={reserva.token_cobro}
       cantidadAportes={reserva.cantidad_aportes}
-      aportesIniciales={aportesIniciales}
+      aportes={aportes}
+      onAportes={setAportes}
+      hayPagos={hayPagosDeAmigos}
+      expiraAt={reserva.expira_at}
       origenSitio={origenSitio}
     />
   );
@@ -233,7 +241,7 @@ export function ReservaEstado({
           </div>
           <div className="flex flex-col gap-1">
             <h1 className={cn("text-[22px] font-bold", tono.cabeceraTexto)}>{ETIQUETA_ESTADO_RESERVA[reserva.estado]}</h1>
-            <p className={cn("text-[15px]", tono.cabeceraTexto)}>{queSigue(reserva, yaEmpezoCR(slot.fecha, slot.hora_fin))}</p>
+            <p className={cn("text-[15px]", tono.cabeceraTexto)}>{queSigue(reserva, yaEmpezoCR(slot.fecha, slot.hora_fin), hayPagosDeAmigos)}</p>
           </div>
         </div>
 
@@ -335,7 +343,7 @@ export function ReservaEstado({
 
         {reserva.estado === "creada" && cobroGrupal}
 
-        {reserva.estado === "creada" && (
+        {reserva.estado === "creada" && !hayPagosDeAmigos && (
           <Button
             type="button"
             variant="outline"

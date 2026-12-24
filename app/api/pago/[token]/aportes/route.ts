@@ -20,44 +20,16 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
     return NextResponse.json({ error: "Escribí tu nombre (máximo 60 caracteres)." }, { status: 400 });
   }
 
-  const { data: reserva } = await supabase
-    .from("reservas")
-    .select("id, estado, monto, modo_cobro, cantidad_aportes")
-    .eq("token_cobro", token)
-    .maybeSingle();
-
-  if (!reserva || reserva.modo_cobro !== "grupal") {
-    return NextResponse.json({ error: "Link no encontrado" }, { status: 404 });
-  }
-  if (reserva.estado !== "creada") {
-    return NextResponse.json({ error: "Esta reserva ya no está aceptando pagos." }, { status: 409 });
-  }
-
-  const montoPorAporte = Math.ceil(reserva.monto / (reserva.cantidad_aportes ?? 1));
-
-  const { data: aportesExistentes } = await supabase
-    .from("aportes")
-    .select("monto, estado")
-    .eq("reserva_id", reserva.id)
-    .neq("estado", "rechazado");
-
-  const totalReservado = (aportesExistentes ?? []).reduce((suma, a) => suma + a.monto, 0);
-  if (totalReservado + montoPorAporte > reserva.monto) {
-    return NextResponse.json(
-      { error: "Ya se completó el monto de esta reserva. Consultá con el organizador." },
-      { status: 409 }
-    );
-  }
-
-  const { data: aporte, error } = await supabase
-    .from("aportes")
-    .insert({ reserva_id: reserva.id, nombre, telefono, monto: montoPorAporte })
-    .select("id, monto")
-    .single();
-
+  // La base decide el monto y si todavía hace falta plata, con la reserva
+  // bloqueada (migración 31).
+  const { data, error } = await supabase.rpc("crear_aporte", { p_token: token, p_nombre: nombre, p_telefono: telefono });
+  const aporte = data?.[0];
   if (error || !aporte) {
-    return NextResponse.json({ error: error?.message ?? "No se pudo registrar el aporte." }, { status: 500 });
+    if (error?.code === "DC404" || error?.code === "22P02") return NextResponse.json({ error: "Link no encontrado" }, { status: 404 });
+    if (error?.code === "DC409") return NextResponse.json({ error: error.message }, { status: 409 });
+    console.error("[aportes] no se pudo crear:", error?.code, error?.message);
+    return NextResponse.json({ error: "No se pudo registrar tu pago. Intentá de nuevo." }, { status: 500 });
   }
 
-  return NextResponse.json({ aporteId: aporte.id, monto: aporte.monto });
+  return NextResponse.json({ aporteId: aporte.aporte_id, monto: aporte.monto });
 }

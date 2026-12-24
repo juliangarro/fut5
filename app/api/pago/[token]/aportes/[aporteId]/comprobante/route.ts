@@ -83,7 +83,7 @@ export async function POST(
     );
   }
 
-  const { error: errorUpdate } = await supabase
+  const { data: guardado, error: errorUpdate } = await supabase
     .from("aportes")
     .update({
       comprobante_url: path,
@@ -91,11 +91,23 @@ export async function POST(
       estado: "comprobante_subido",
       motivo_rechazo: null,
     })
-    .eq("id", aporteId);
+    .eq("id", aporteId)
+    .in("estado", ["pendiente", "rechazado"])
+    .select("id");
+
+  if (!errorUpdate && !guardado?.length) {
+    // Otro envío del mismo comprobante llegó primero, o el registro ya no está.
+    await supabase.storage.from("comprobantes").remove([path]);
+    const { data: actual } = await supabase.from("aportes").select("estado").eq("id", aporteId).maybeSingle();
+    if (actual?.estado === "comprobante_subido") return NextResponse.json({ ok: true, already: true });
+    return NextResponse.json({ error: "No encontramos tu registro. Escribí tu nombre de nuevo." }, { status: actual ? 409 : 404 });
+  }
 
   if (errorUpdate) {
     await supabase.storage.from("comprobantes").remove([path]);
-    return NextResponse.json({ error: errorUpdate.message }, { status: 500 });
+    // La reserva se cerró mientras subía la imagen.
+    if (errorUpdate.code === "DC409") return NextResponse.json({ error: errorUpdate.message }, { status: 409 });
+    return NextResponse.json({ error: "No se pudo guardar el comprobante." }, { status: 500 });
   }
 
   return NextResponse.json({ ok: true });
