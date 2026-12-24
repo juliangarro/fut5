@@ -2,7 +2,7 @@
 
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
-import { createClient } from "@/lib/supabase/server";
+import { createClient, createClienteDeEntrada } from "@/lib/supabase/server";
 import { destinoSeguro } from "@/lib/destinoSeguro";
 
 // Login con correo y contraseña (odd/tasks/fase-1-2.md S1). Reemplaza el
@@ -22,8 +22,8 @@ export async function login(_prevState: { error: string; email?: string } | unde
     return { error: "Correo y contraseña son requeridos.", email };
   }
 
-  const supabase = await createClient();
-  const { data, error } = await supabase.auth.signInWithPassword({ email, password });
+  const entrada = await createClienteDeEntrada();
+  const { data, error } = await entrada.auth.signInWithPassword({ email, password });
 
   if (error) {
     if (error.code === "email_not_confirmed") {
@@ -32,6 +32,8 @@ export async function login(_prevState: { error: string; email?: string } | unde
     return { error: "Correo o contraseña incorrectos.", email };
   }
 
+  // El perfil se lee con el cliente normal, bajo RLS.
+  const supabase = await createClient();
   const { data: perfil } = await supabase.from("usuarios").select("rol").eq("id", data.user.id).single();
 
   redirect(destinoSeguro(next, perfil?.rol));
@@ -51,7 +53,7 @@ export async function recuperarPassword(
   const h = await headers();
   const origen = `${h.get("x-forwarded-proto") ?? "https"}://${h.get("host")}`;
 
-  const supabase = await createClient();
+  const supabase = await createClienteDeEntrada();
   await supabase.auth.resetPasswordForEmail(email, {
     redirectTo: `${origen}/auth/callback?next=${encodeURIComponent("/auth/set-password?modo=recuperar")}`,
   });

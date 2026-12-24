@@ -3,7 +3,7 @@ import { crearSupabaseMock } from "@/tests/helpers/supabaseMock";
 import { VERSION_LEGAL } from "@/lib/legal";
 
 const mockCreateClient = vi.fn();
-vi.mock("@/lib/supabase/server", () => ({ createClient: () => mockCreateClient() }));
+vi.mock("@/lib/supabase/server", () => ({ createClienteDeEntrada: () => mockCreateClient() }));
 vi.mock("next/headers", () => ({ headers: async () => new Headers({ host: "app.test" }) }));
 vi.mock("next/navigation", () => ({
   redirect: (u: string) => {
