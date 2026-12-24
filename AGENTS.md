@@ -75,6 +75,7 @@ Todo cambio pasa por este ciclo completo antes de decir "listo" o pedirle algo a
 
 - **Enlaces:** `import Link from "@/components/shared/Enlace"`, nunca `next/link` (ESLint lo frena). Así cada paso entre pantallas anima con la dirección correcta (`lib/transiciones.ts`). Un `router.push` pasa `transitionTypes` a mano.
 - **loading.tsx va al lado de su page.tsx, y si la carpeta tiene subrutas, los dos van en un grupo de rutas** (`clientes/(lista)/page.tsx` + `loading.tsx`). Un loading.tsx en una carpeta con subrutas también se muestra al entrar a cada subruta y corta el prefetch ahí: el detalle de un cliente mostraba primero el esqueleto de la lista.
+- **Una pestaña abierta antes de un despliegue llama a acciones que ya no existen.** Si un `catch` de una server action muestra "revisá tu conexión", antes mirá `unstable_isUnrecognizedActionError` y recargá: reintentar nunca funciona. Le pasó a "Cerrar sesión" (24 dic).
 - Una barra fija nueva lleva `view-transition-name` propio y su regla en `app/globals.css`. Dos elementos con el mismo nombre en la misma pantalla cancelan la animación.
 
 ## Verificar antes de decir "listo"
