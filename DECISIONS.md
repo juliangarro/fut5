@@ -11,6 +11,8 @@ SPEC.md, para que el siguiente agente no tenga que re-descubrir el contexto.
 
 Los campos de comprobante no llevan `capture`: en Android abre la cámara y no deja elegir la captura de pantalla, que es lo que el jugador tiene. Una hora apartada y soltada sin pagar no cuenta en "Se cancelaron" del dueño (`apartadaSinPagar`), porque apartar es un toque.
 
+`apartarHora` devuelve el id y la hoja navega: con `redirect()` y `revalidatePath()` la respuesta esperaba a que el servidor armara la pantalla de pago, y en staging el botón quedaba 4,3 s en "Apartando…".
+
 **A vigilar:** una persona puede apartar varias horas sin pagar ninguna; no hay tope. Si alguien paga y se le vence el plazo antes de mandar la captura, la hora queda libre y tiene que apartarla de nuevo. La lista trae las horas de siete días en una consulta y PostgREST corta en 1000 filas: con muchas canchas hay que paginar.
 
 ## 2026-12-22 — Las horas se muestran en 12 h

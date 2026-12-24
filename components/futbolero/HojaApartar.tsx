@@ -1,7 +1,7 @@
 "use client";
 
-import { useState, useTransition } from "react";
-import { unstable_rethrow } from "next/navigation";
+import { useEffect, useRef, useState, useTransition } from "react";
+import { unstable_rethrow, useRouter } from "next/navigation";
 import { apartarHora } from "@/app/futbolero/canchas/actions";
 import { Aviso } from "@/components/shared/Aviso";
 import { FotoCancha } from "@/components/shared/FotoCancha";
@@ -25,7 +25,17 @@ async function haySesionCerrada(): Promise<boolean> {
 
 /** Confirma la hora antes de retenerla: qué se aparta, cuánto cuesta y por cuánto tiempo. */
 export function HojaApartar({ elegida, onCerrar }: { elegida: HoraElegida | null; onCerrar: () => void }) {
+  const router = useRouter();
   const [pending, startTransition] = useTransition();
+  // Al llegar a la pantalla de pago se vacía el caché del cliente, para que la
+  // hora no siga libre al volver a Buscar o a la cancha.
+  const apartada = useRef(false);
+  useEffect(
+    () => () => {
+      if (apartada.current) router.refresh();
+    },
+    [router]
+  );
   // El error es de una hora puntual: al abrir otra, ya no se muestra.
   const [fallo, setFallo] = useState<{ horaId: string; texto: string; reintentar: boolean } | null>(null);
   const error = fallo && fallo.horaId === elegida?.hora.id ? fallo : null;
@@ -42,9 +52,17 @@ export function HojaApartar({ elegida, onCerrar }: { elegida: HoraElegida | null
     startTransition(async () => {
       try {
         const r = await apartarHora(hora.id);
-        if (r?.error) startTransition(() => setFallo({ horaId: hora.id, texto: r.error, reintentar: false }));
+        if ("error" in r) {
+          startTransition(() => {
+            setFallo({ horaId: hora.id, texto: r.error, reintentar: false });
+            router.refresh(); // la hora perdida sale de la lista
+          });
+          return;
+        }
+        apartada.current = true;
+        startTransition(() => router.push(`/futbolero/reservas/${r.reservaId}`));
       } catch (e) {
-        unstable_rethrow(e); // la redirección a la pantalla de pago
+        unstable_rethrow(e); // la redirección a entrar
         // Sin sesión (la cerró en otra pestaña) el servidor manda a entrar, y eso
         // llega acá como un fallo de red cualquiera.
         if (await haySesionCerrada()) return window.location.reload();

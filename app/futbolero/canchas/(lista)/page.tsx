@@ -11,10 +11,22 @@ export default async function CanchasPage() {
   const supabase = await createClient();
   await vencerReservasAlVuelo(supabase);
 
-  const { data: canchas, error } = await supabase
-    .from("canchas")
-    .select("id, nombre, descripcion, rating_promedio, fotos, amenidades, provincia, canton")
-    .order("rating_promedio", { ascending: false });
+  const hoy = hoyCR();
+  const dias = Array.from({ length: 7 }, (_, i) => sumarDiasCR(hoy, i));
+  const [{ data: canchas, error }, { data: slotsDisponibles }] = await Promise.all([
+    supabase
+      .from("canchas")
+      .select("id, nombre, descripcion, rating_promedio, fotos, amenidades, provincia, canton")
+      .order("rating_promedio", { ascending: false }),
+    supabase
+      .from("slots")
+      .select("id, cancha_id, precio, fecha, hora_inicio, hora_fin")
+      .eq("estado", "disponible")
+      .gte("fecha", hoy)
+      .lte("fecha", dias[6])
+      .order("fecha")
+      .order("hora_inicio"),
+  ]);
 
   if (error) {
     return (
@@ -23,17 +35,6 @@ export default async function CanchasPage() {
       </div>
     );
   }
-
-  const hoy = hoyCR();
-  const dias = Array.from({ length: 7 }, (_, i) => sumarDiasCR(hoy, i));
-  const { data: slotsDisponibles } = await supabase
-    .from("slots")
-    .select("id, cancha_id, precio, fecha, hora_inicio, hora_fin")
-    .eq("estado", "disponible")
-    .gte("fecha", hoy)
-    .lte("fecha", dias[6])
-    .order("fecha")
-    .order("hora_inicio");
 
   const horasPorCancha = new Map<string, HoraLibre[]>();
   for (const { cancha_id, ...hora } of slotsDisponibles ?? []) {

@@ -2,11 +2,11 @@ import { beforeEach, describe, expect, test, vi } from "vitest";
 import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 
-const { apartarHora } = vi.hoisted(() => ({ apartarHora: vi.fn() }));
+const { apartarHora, router } = vi.hoisted(() => ({ apartarHora: vi.fn(), router: { push: vi.fn(), refresh: vi.fn() } }));
 vi.mock("@/app/futbolero/canchas/actions", () => ({ apartarHora }));
 vi.mock("next/navigation", async (original) => ({
   ...(await original<typeof import("next/navigation")>()),
-  useRouter: () => ({ push: vi.fn() }),
+  useRouter: () => router,
   usePathname: () => "/futbolero/canchas",
 }));
 
@@ -21,13 +21,17 @@ beforeEach(() => vi.clearAllMocks());
 
 describe("HojaApartar", () => {
   test("dice qué se aparta y cuánto cuesta, y no aparta nada hasta tocar el botón", async () => {
-    apartarHora.mockResolvedValue(undefined);
-    render(<HojaApartar elegida={elegida} onCerrar={vi.fn()} />);
+    apartarHora.mockResolvedValue({ reservaId: "r1" });
+    const { unmount } = render(<HojaApartar elegida={elegida} onCerrar={vi.fn()} />);
     expect(screen.getByText("El Sol Sur")).toBeInTheDocument();
     expect(screen.getByText("₡18.000")).toBeInTheDocument();
     expect(apartarHora).not.toHaveBeenCalled();
     await userEvent.setup().click(screen.getByRole("button", { name: "Apartar y pagar" }));
     expect(apartarHora).toHaveBeenCalledWith("s1");
+    await waitFor(() => expect(router.push).toHaveBeenCalledWith("/futbolero/reservas/r1"));
+    expect(router.refresh).not.toHaveBeenCalled();
+    unmount();
+    expect(router.refresh).toHaveBeenCalledOnce();
   });
 
   test("si otra persona ganó la hora, lo dice y ofrece ver otras", async () => {
