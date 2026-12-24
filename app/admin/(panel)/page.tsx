@@ -122,12 +122,12 @@ function Partido({ hora: h, cancha }: { hora: HoraAgenda; cancha?: string }) {
   return (
     <li>
       <Link href={rutaDeHora(h)} className="-mx-2 flex items-center gap-4 rounded-slot px-2 py-3 hover:bg-accent">
-      <HoraFila hora={h.horaInicio} />
-      <span className="min-w-0 flex-1">
-        <span className="block text-[17px] font-semibold break-words">{h.reserva?.cliente}</span>
-        {cancha && <span className="block text-[15px] text-neutral-800">{cancha}</span>}
-      </span>
-      <ChevronRight className="size-5 shrink-0 text-neutral-700" aria-hidden="true" />
+        <HoraFila hora={h.horaInicio} />
+        <span className="min-w-0 flex-1">
+          <span className="block text-[17px] font-semibold break-words">{h.reserva?.cliente}</span>
+          {cancha && <span className="block text-[15px] text-neutral-800">{cancha}</span>}
+        </span>
+        <ChevronRight className="size-5 shrink-0 text-neutral-700" aria-hidden="true" />
       </Link>
     </li>
   );

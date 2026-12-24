@@ -11,7 +11,7 @@ import { EmptyState } from "@/components/shared/EmptyState";
 import { Aviso } from "@/components/shared/Aviso";
 import { BotonCancelarManual } from "../BotonCancelarManual";
 import { BotonAsistencia } from "../BotonAsistencia";
-import { CalendarDays } from "lucide-react";
+import { CalendarDays, ChevronRight } from "lucide-react";
 import { BotonVolver } from "@/components/shared/BotonVolver";
 import { claseChip } from "@/components/admin/chips";
 import { usuarioActual } from "@/lib/supabase/usuario";
@@ -104,14 +104,17 @@ export default async function AgendaPage({
                 <li key={f.reservaId} className="flex flex-wrap items-center justify-between gap-2 px-4 py-3">
                   <Link
                     href={f.estado === "pendiente_validacion" ? `/admin/validaciones?reserva=${f.reservaId}` : rutaDeHora(f)}
-                    className="min-w-0 flex-1 basis-52 rounded-slot hover:underline"
+                    className="flex min-w-0 flex-1 basis-52 items-center gap-1.5 rounded-slot hover:underline"
                   >
-                    <p className="font-bold break-words">
-                      {formatearRangoHoras(f.horaInicio, f.horaFin)} · {f.cliente}
-                    </p>
-                    <p className="text-[14px] text-neutral-700">
-                      {f.canchaNombre} · {formatearColones(f.monto)}
-                    </p>
+                    <span className="min-w-0">
+                      <span className="block font-bold break-words">
+                        {formatearRangoHoras(f.horaInicio, f.horaFin)} · {f.cliente}
+                      </span>
+                      <span className="block text-[14px] text-neutral-700">
+                        {f.canchaNombre} · {formatearColones(f.monto)}
+                      </span>
+                    </span>
+                    <ChevronRight className="size-5 shrink-0 text-neutral-700" aria-hidden="true" />
                   </Link>
                   <div className="flex items-center gap-2">
                     <EstadoReservaBadge estado={f.estado} />
