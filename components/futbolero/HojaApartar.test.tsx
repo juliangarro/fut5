@@ -45,6 +45,14 @@ describe("HojaApartar", () => {
     expect(onCerrar).toHaveBeenCalled();
   });
 
+  test("con el tope de reservas lleva a Mis reservas, no a otras horas", async () => {
+    apartarHora.mockResolvedValue({ error: "Ya tenés varias reservas sin confirmar.", tope: true });
+    render(<HojaApartar elegida={elegida} onCerrar={vi.fn()} />);
+    await userEvent.setup().click(screen.getByRole("button", { name: "Apartar y pagar" }));
+    expect(await screen.findByRole("link", { name: "Ver mis reservas" })).toHaveAttribute("href", "/futbolero/reservas");
+    expect(screen.queryByRole("button", { name: "Ver otras horas" })).toBeNull();
+  });
+
   test("sin conexión avisa y deja intentar de nuevo", async () => {
     apartarHora.mockRejectedValue(new TypeError("Failed to fetch"));
     render(<HojaApartar elegida={elegida} onCerrar={vi.fn()} />);

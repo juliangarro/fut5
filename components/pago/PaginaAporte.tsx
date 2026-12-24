@@ -18,6 +18,7 @@ type Resumen = {
   organizadorNombre: string;
   cantidadAportes: number;
   montoPorAporte: number;
+  motivoRechazo?: string | null;
   aportesConfirmados: number;
   aportes: { id: string; nombre: string; estado: string }[];
 };
@@ -243,7 +244,7 @@ function UploaderAporte({
             Cambiar
           </Button>
         )}
-        <Button type="button" className="w-full" size="lg" disabled={!archivo || estado === "subiendo"} onClick={enviar}>
+        <Button type="button" className="min-w-0 flex-1" size="lg" disabled={!archivo || estado === "subiendo"} onClick={enviar}>
           {estado === "subiendo" ? "Enviando…" : "Ya pagué, adjuntar comprobante"}
         </Button>
       </div>
@@ -257,10 +258,10 @@ export function PaginaAporte({ token }: { token: string }) {
   const [perdido, setPerdido] = useState(false);
 
   useEffect(() => {
-    fetch(`/api/pago/${token}`)
+    const guardado = leerMiAporte(token);
+    fetch(`/api/pago/${token}${guardado ? `?aporte=${guardado.id}` : ""}`)
       .then((res) => (res.ok ? res.json() : Promise.reject()))
       .then((r: Resumen) => {
-        const guardado = leerMiAporte(token);
         const vigente = guardado && r.aportes.find((a) => a.id === guardado.id);
         if (vigente) setMio({ ...guardado, estado: vigente.estado });
         setResumen(r);
@@ -299,7 +300,7 @@ export function PaginaAporte({ token }: { token: string }) {
   const otros = resumen.aportes.filter((a) => a.estado === "confirmado").slice(0, 3);
 
   return (
-    <div className="flex flex-col gap-4 px-5 pt-10 pb-10">
+    <div className="mx-auto flex w-full max-w-lg flex-col gap-4 px-5 pt-10 pb-10">
       <div className="flex flex-col gap-1 rounded-card bg-terracota-900 px-[18px] py-[18px] text-terracota-100">
         <span className="text-[12px] opacity-80">{resumen.organizadorNombre} te invitó a jugar</span>
         <span className="text-[18px] font-extrabold">{resumen.cancha?.nombre ?? "Cancha"}</span>
@@ -326,7 +327,7 @@ export function PaginaAporte({ token }: { token: string }) {
         )}
       </div>
 
-      {!cubierto && !enviado && (
+      {!enviado && resumen.montoPorAporte > 0 && (
       <div className="flex flex-col items-center gap-1 rounded-card bg-terracota-100 px-[18px] py-5 text-center">
         <span className="text-[12px] font-semibold text-terracota-800">Te toca pagar</span>
         <span className="text-[34px] font-extrabold text-terracota-900">
@@ -371,7 +372,7 @@ export function PaginaAporte({ token }: { token: string }) {
       ) : (
         <>
           {mio.estado === "rechazado" && (
-            <Aviso tono="error">La cancha rechazó tu comprobante. Revisá el pago y enviá la captura de nuevo.</Aviso>
+            <Aviso tono="error">La cancha rechazó tu comprobante{resumen.motivoRechazo ? `: “${resumen.motivoRechazo}”` : ""}. Revisá el pago y enviá la captura de nuevo.</Aviso>
           )}
           {resumen.montoPorAporte === 0 && (
             <Aviso tono="atencion">
