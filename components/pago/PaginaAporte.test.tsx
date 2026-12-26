@@ -12,8 +12,7 @@ const resumen = {
   cantidadAportes: 3,
   montoPorAporte: 6667,
   aportesConfirmados: 0,
-  motivoRechazo: null as string | null,
-  aportes: [] as { id: string; nombre: string; estado: string }[],
+  aportes: [] as { id: string; nombre: string; estado: string; motivoRechazo?: string }[],
 };
 
 function responder(cambios: Partial<typeof resumen>) {
@@ -37,7 +36,7 @@ describe("PaginaAporte", () => {
     fireEvent.change(await screen.findByLabelText(/nombre/i), { target: { value: "Beto" } });
     fireEvent.submit(screen.getByLabelText(/nombre/i).closest("form")!);
     expect(await screen.findByText("₡6.666")).toBeTruthy();
-    expect(JSON.parse(localStorage.getItem("dale-aporte-t1")!)).toEqual({ id: "a9", monto: 6666 });
+    expect(JSON.parse(localStorage.getItem("dale-aporte-t1")!)).toEqual([{ id: "a9", monto: 6666 }]);
   });
 
   test("al volver sigue con el mismo pago en vez de pedir el nombre", async () => {
@@ -50,7 +49,7 @@ describe("PaginaAporte", () => {
 
   test("un pago rechazado muestra el motivo y deja mandar otra captura", async () => {
     localStorage.setItem("dale-aporte-t1", JSON.stringify({ id: "a9", monto: 6666 }));
-    responder({ aportes: [{ id: "a9", nombre: "Beto", estado: "rechazado" }], motivoRechazo: "No me llegó" });
+    responder({ aportes: [{ id: "a9", nombre: "Beto", estado: "rechazado", motivoRechazo: "No me llegó" }] });
     render(<PaginaAporte token="t1" />);
     expect(await screen.findByText(/No me llegó/)).toBeTruthy();
     expect(fetch).toHaveBeenCalledWith("/api/pago/t1?aporte=a9");
@@ -88,7 +87,6 @@ describe("PaginaAporte", () => {
     render(<PaginaAporte token="t1" />);
     fireEvent.click(await screen.findByRole("button", { name: /otra persona/ }));
     expect(screen.getByLabelText(/nombre/i)).toBeTruthy();
-    expect(JSON.parse(localStorage.getItem("dale-aporte-t1")!).id).toBe("a9");
     fireEvent.click(screen.getByRole("button", { name: "Volver a mi pago" }));
     expect(screen.getByText(/ya enviaste tu parte/)).toBeTruthy();
   });
@@ -115,5 +113,37 @@ describe("PaginaAporte", () => {
     responder(conMio("confirmado"));
     fireEvent(document, new Event("visibilitychange"));
     expect(await screen.findByText(/Tu parte ya está pagada/)).toBeTruthy();
+  });
+
+  test("quien paga por dos personas ve los dos pagos, y el rechazado se puede corregir", async () => {
+    const dos = [{ id: "a1", monto: 6667 }, { id: "a2", monto: 6667 }];
+    localStorage.setItem("dale-aporte-t1", JSON.stringify(dos));
+    responder({
+      aportes: [
+        { id: "a1", nombre: "Beto", estado: "rechazado", motivoRechazo: "No me llegó" },
+        { id: "a2", nombre: "Caro", estado: "comprobante_subido" },
+      ],
+    });
+    render(<PaginaAporte token="t1" />);
+    expect(await screen.findByText(/No me llegó/)).toBeTruthy();
+    expect(fetch).toHaveBeenCalledWith("/api/pago/t1?aporte=a1,a2");
+    fireEvent.click(screen.getByRole("button", { name: "Volver a mi pago" }));
+    expect(screen.getByText("Beto")).toBeTruthy();
+    expect(screen.getByText("Rechazado")).toBeTruthy();
+    expect(screen.queryByText(/nada más/)).toBeNull();
+    expect(screen.getByText("En revisión")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Enviar otra captura" }));
+    expect(screen.getByText(/No me llegó/)).toBeTruthy();
+  });
+
+  test("anotar a otra persona suma un pago y conserva el anterior", async () => {
+    localStorage.setItem("dale-aporte-t1", JSON.stringify({ id: "a1", monto: 6667 }));
+    responder({ aportes: [{ id: "a1", nombre: "Beto", estado: "comprobante_subido" }] });
+    render(<PaginaAporte token="t1" />);
+    fireEvent.click(await screen.findByRole("button", { name: /otra persona/ }));
+    fireEvent.change(screen.getByLabelText(/nombre/i), { target: { value: "Caro" } });
+    fireEvent.submit(screen.getByLabelText(/nombre/i).closest("form")!);
+    expect(await screen.findByText("₡6.666")).toBeTruthy();
+    expect(JSON.parse(localStorage.getItem("dale-aporte-t1")!).map((a: { id: string }) => a.id)).toEqual(["a1", "a9"]);
   });
 });

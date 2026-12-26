@@ -20,34 +20,39 @@ type Resumen = {
   organizadorNombre: string;
   cantidadAportes: number;
   montoPorAporte: number;
-  motivoRechazo?: string | null;
   aportesConfirmados: number;
-  aportes: { id: string; nombre: string; estado: string }[];
+  aportes: { id: string; nombre: string; estado: string; motivoRechazo?: string | null }[];
 };
 
 type MiAporte = { id: string; monto: number };
+type MiPago = MiAporte & { nombre: string; estado: string; motivoRechazo?: string | null };
 
-// Quien sale a hacer el SINPE y vuelve sigue con su mismo pago. Si el
-// navegador no deja guardar, la página anda igual, solo no recuerda.
+// Quien sale a hacer el SINPE y vuelve sigue con su mismo pago, y quien paga
+// por varias personas ve todos los que hizo. Si el navegador no deja guardar,
+// la página anda igual, solo no recuerda.
 const claveGuardada = (token: string) => `dale-aporte-${token}`;
 
-function leerMiAporte(token: string): MiAporte | null {
+function leerMisAportes(token: string): MiAporte[] {
   try {
-    const v = JSON.parse(localStorage.getItem(claveGuardada(token)) ?? "null");
-    return typeof v?.id === "string" && typeof v?.monto === "number" ? { id: v.id, monto: v.monto } : null;
+    const v = JSON.parse(localStorage.getItem(claveGuardada(token)) ?? "[]");
+    // Antes se guardaba uno solo, sin lista.
+    return (Array.isArray(v) ? v : [v])
+      .filter((a) => typeof a?.id === "string" && typeof a?.monto === "number")
+      .map(({ id, monto }) => ({ id, monto }));
   } catch {
-    return null;
+    return [];
   }
 }
 
-function guardarMiAporte(token: string, aporte: MiAporte | null) {
+function guardarMisAportes(token: string, aportes: MiAporte[]) {
   try {
-    if (aporte) localStorage.setItem(claveGuardada(token), JSON.stringify(aporte));
-    else localStorage.removeItem(claveGuardada(token));
+    localStorage.setItem(claveGuardada(token), JSON.stringify(aportes));
   } catch {
     // sin almacenamiento
   }
 }
+
+const estaEnviado = (p: MiPago) => p.estado === "comprobante_subido" || p.estado === "confirmado";
 
 const REINTENTOS_MAXIMOS = 3;
 
@@ -102,7 +107,7 @@ function FormularioNombre({
 }: {
   token: string;
   montoPorAporte: number;
-  onListo: (aporte: MiAporte) => void;
+  onListo: (aporte: MiAporte & { nombre: string }) => void;
 }) {
   const [nombre, setNombre] = useState("");
   const [telefono, setTelefono] = useState("");
@@ -128,7 +133,7 @@ function FormularioNombre({
         setError(json?.error ?? "No se pudo registrar tu pago. Intentá de nuevo.");
         return;
       }
-      onListo({ id: json.aporteId, monto: json.monto });
+      onListo({ id: json.aporteId, monto: json.monto, nombre: nombre.trim() });
     } catch {
       setError("No se pudo registrar tu pago. Revisá tu conexión e intentá de nuevo.");
     } finally {
@@ -256,20 +261,26 @@ function UploaderAporte({
 
 export function PaginaAporte({ token, conSesion = false }: { token: string; conSesion?: boolean }) {
   const [resumen, setResumen] = useState<Resumen | null | "error">(null);
-  const [mio, setMio] = useState<(MiAporte & { estado: string }) | null>(null);
+  const [pagos, setPagos] = useState<MiPago[]>([]);
   const [perdido, setPerdido] = useState(false);
-  const [pagandoOtra, setPagandoOtra] = useState(false);
+  // "auto": lo que falte terminar o, si no falta nada, el cierre.
+  const [vista, setVista] = useState<"auto" | "otra" | "cierre">("auto");
 
-  // El resumen del cobro y, si este teléfono ya se anotó, cómo va su pago.
+  // El resumen del cobro y cómo van los pagos hechos desde este teléfono.
   const cargar = useCallback(() => {
-    const guardado = leerMiAporte(token);
-    return fetch(`/api/pago/${token}${guardado ? `?aporte=${guardado.id}` : ""}`)
+    const guardados = leerMisAportes(token);
+    const ids = guardados.map((g) => g.id).join();
+    return fetch(`/api/pago/${token}${ids ? `?aporte=${ids}` : ""}`)
       .then((res) => (res.ok ? res.json() : Promise.reject()))
       .then((r: Resumen) => {
         // Se anotó otro pago mientras llegaba la respuesta: esta ya no vale.
-        if (leerMiAporte(token)?.id !== guardado?.id) return;
-        const vigente = guardado && r.aportes.find((a) => a.id === guardado.id);
-        if (vigente) setMio({ ...guardado, estado: vigente.estado });
+        if (leerMisAportes(token).map((g) => g.id).join() !== ids) return;
+        setPagos(
+          guardados.flatMap((g) => {
+            const a = r.aportes.find((x) => x.id === g.id);
+            return a ? [{ ...g, nombre: a.nombre, estado: a.estado, motivoRechazo: a.motivoRechazo }] : [];
+          })
+        );
         setResumen(r);
       });
   }, [token]);
@@ -278,62 +289,75 @@ export function PaginaAporte({ token, conSesion = false }: { token: string; conS
     cargar().catch(() => setResumen("error"));
   }, [cargar]);
 
-  const enviado = mio?.estado === "comprobante_subido" || mio?.estado === "confirmado";
+  const enviados = pagos.filter(estaEnviado);
+  const porTerminar = pagos.find((p) => !estaEnviado(p));
+  const enCierre = vista === "cierre" || (vista === "auto" && !porTerminar && enviados.length > 0);
 
   // Quien deja la página abierta y vuelve ve cómo va su pago, sin recargar.
   useEffect(() => {
-    if (!enviado) return;
+    if (!enCierre) return;
     const alVolver = () => {
       if (document.visibilityState === "visible") cargar().catch(() => {});
     };
     document.addEventListener("visibilitychange", alVolver);
     return () => document.removeEventListener("visibilitychange", alVolver);
-  }, [enviado, cargar]);
+  }, [enCierre, cargar]);
 
   if (resumen === null) return <Cargando />;
   if (resumen === "error") return <LinkNoEncontrado />;
-  if (resumen.reserva.estado !== "creada" || (enviado && !pagandoOtra)) {
+  if (resumen.reserva.estado !== "creada" || enCierre) {
     return (
       <CierreAporte
-        situacion={{
-          reserva: resumen.reserva.estado,
-          aporte: mio?.estado ?? null,
-          jugado: yaEmpezoCR(resumen.slot.fecha, resumen.slot.horaFin),
-          motivoRechazo: resumen.motivoRechazo,
-        }}
+        reserva={resumen.reserva.estado}
+        pagos={pagos}
+        jugado={yaEmpezoCR(resumen.slot.fecha, resumen.slot.horaFin)}
         canchaNombre={resumen.cancha?.nombre ?? "Cancha"}
         slot={resumen.slot}
         organizadorNombre={resumen.organizadorNombre}
         confirmados={resumen.aportesConfirmados}
         cantidad={resumen.cantidadAportes}
         conSesion={conSesion}
-        onPagarOtra={resumen.reserva.estado === "creada" && resumen.montoPorAporte > 0 ? () => irA(true) : undefined}
+        otroPago={otroPago()}
       />
     );
   }
 
   // El cierre y el formulario son la misma ruta: se vuelve arriba a mano.
-  function irA(otra: boolean) {
-    setPagandoOtra(otra);
+  function irA(destino: typeof vista) {
+    setVista(destino);
     window.scrollTo(0, 0);
   }
 
-  function empezar(aporte: MiAporte) {
-    guardarMiAporte(token, aporte);
-    setPerdido(false);
-    setPagandoOtra(false);
-    setMio({ ...aporte, estado: "pendiente" });
+  /** Lo que se puede hacer desde el cierre además de salir. */
+  function otroPago() {
+    if (resumen === null || resumen === "error" || resumen.reserva.estado !== "creada") return undefined;
+    if (porTerminar) {
+      return {
+        texto: porTerminar.estado === "rechazado" ? "Enviar otra captura" : "Terminar el otro pago",
+        alTocar: () => irA("auto"),
+      };
+    }
+    return resumen.montoPorAporte > 0
+      ? { texto: "Pagar la parte de otra persona", alTocar: () => irA("otra") }
+      : undefined;
   }
 
-  function soltar() {
-    guardarMiAporte(token, null);
-    setMio(null);
+  function empezar(aporte: MiAporte & { nombre: string }) {
+    guardarMisAportes(token, [...leerMisAportes(token), { id: aporte.id, monto: aporte.monto }]);
+    setPerdido(false);
+    setVista("auto");
+    setPagos((previos) => [...previos, { ...aporte, estado: "pendiente" }]);
+  }
+
+  function soltar(id: string) {
+    guardarMisAportes(token, leerMisAportes(token).filter((a) => a.id !== id));
+    setPagos((previos) => previos.filter((p) => p.id !== id));
+    setVista("otra");
     // Lo que falta pudo cambiar mientras tanto.
     cargar().catch(() => {});
   }
 
-  // Al pagar por otra persona, el pago propio queda guardado hasta anotar el nuevo.
-  const actual = pagandoOtra ? null : mio;
+  const actual = vista === "otra" ? undefined : porTerminar;
   const cubierto = !actual && resumen.montoPorAporte === 0;
   const otros = resumen.aportes.filter((a) => a.estado === "confirmado").slice(0, 3);
 
@@ -399,7 +423,7 @@ export function PaginaAporte({ token, conSesion = false }: { token: string; conS
       ) : (
         <>
           {actual.estado === "rechazado" && (
-            <Aviso tono="error">La cancha rechazó tu comprobante{resumen.motivoRechazo ? `: “${resumen.motivoRechazo}”` : ""}. Revisá el pago y enviá la captura de nuevo.</Aviso>
+            <Aviso tono="error">La cancha rechazó tu comprobante{actual.motivoRechazo ? `: “${actual.motivoRechazo}”` : ""}. Revisá el pago y enviá la captura de nuevo.</Aviso>
           )}
           {resumen.montoPorAporte === 0 && (
             <Aviso tono="atencion">
@@ -407,24 +431,25 @@ export function PaginaAporte({ token, conSesion = false }: { token: string; conS
             </Aviso>
           )}
           <UploaderAporte
+            key={actual.id}
             token={token}
             aporteId={actual.id}
             onEnviado={() => {
-              setMio({ ...actual, estado: "comprobante_subido" });
+              setPagos((previos) => previos.map((p) => (p.id === actual.id ? { ...p, estado: "comprobante_subido", motivoRechazo: null } : p)));
               window.scrollTo(0, 0);
               cargar().catch(() => {});
             }}
             onPerdido={() => {
               setPerdido(true);
-              soltar();
+              soltar(actual.id);
             }}
           />
         </>
       )}
 
-      {pagandoOtra && (
-        <button type="button" onClick={() => irA(false)} className="min-h-11 text-[15px] font-semibold text-terracota-700">
-          Volver a mi pago
+      {enviados.length > 0 && (
+        <button type="button" onClick={() => irA("cierre")} className="min-h-11 text-[15px] font-semibold text-terracota-700">
+          {enviados.length > 1 ? "Volver a mis pagos" : "Volver a mi pago"}
         </button>
       )}
 

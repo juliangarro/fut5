@@ -5,7 +5,7 @@ SPEC.md, para que el siguiente agente no tenga que re-descubrir el contexto.
 
 ## 2026-12-25 — El link de pago termina en una pantalla de cierre
 
-**Qué:** quien paga su parte por `/pago/[token]` ve "Listo, ya enviaste tu parte", los datos del partido y una salida a la app (`CierreAporte.tsx`). El link sigue sirviendo después: dice si el pago está en revisión, confirmado o rechazado, y si el partido se confirmó, se jugó o se canceló. "Pagar la parte de otra persona" es secundario y no borra el pago propio hasta anotar el nuevo.
+**Qué:** quien paga su parte por `/pago/[token]` ve "Listo, ya enviaste tu parte", los datos del partido y una salida a la app (`CierreAporte.tsx`). El link sigue sirviendo después: dice si el pago está en revisión, confirmado o rechazado, y si el partido se confirmó, se jugó o se canceló. "Pagar la parte de otra persona" es secundario: el teléfono recuerda todos los pagos que hizo y los lista en el cierre, así un rechazo nunca se pierde de vista.
 
 **Por qué:** Julián notó (25 dic) que al terminar el único botón era pagar otra vez. La página se pensó para alguien sin cuenta que paga y cierra, y quedó fuera del rediseño del jugador. Eligió el cierre sin pedir cuenta. Plan en `odd/tasks/cierre-pago-amigo.md`.
 
