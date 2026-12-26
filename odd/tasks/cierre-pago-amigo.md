@@ -17,4 +17,10 @@ L1 (25 dic, Julián): "uno de los jugadores termina de pagar, no hay ningún bot
 |---|---|---|---|
 | T1 | S1–S4 | `components/pago/CierreAporte.tsx`, `PaginaAporte.tsx`, `app/pago/[token]/page.tsx` | hecho |
 | T2 | S1–S4 | pruebas en `components/pago/` | hecho |
-| T3 | todos | recorrido en staging: amigo con y sin sesión, Ana y dueño, teléfono y escritorio | pendiente |
+| T3 | todos | recorrido en staging: amigo con y sin sesión, Ana y dueño, teléfono y escritorio | hecho |
+
+## Log
+- 25 dic · PR 43 (cierre) y PR 44 (recordar todos los pagos del mismo teléfono) en feat.
+- 25 dic · T3 en staging real: Ana divide ₡18.000 entre 3; desde un navegador se pagan las tres partes, con sesión y sin ella; el dueño rechaza una con motivo y confirma otra; el amigo lee el motivo, vuelve a sus pagos y manda otra captura; el dueño confirma el resto, la reserva se confirma sola y el link muestra el partido confirmado. Nombre con `<b>` y ñ se ve como texto. Sin desbordes en escritorio ni a 375 px.
+- Encontrado en el recorrido: con un pago rechazado, el botón principal del cierre era salir. Ahora es "Enviar otra captura".
+- Sin probar: un teléfono físico y, en staging, los cierres de partido cancelado o jugado (solo con respuestas simuladas y pruebas).
