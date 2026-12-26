@@ -2,6 +2,8 @@ import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { PaginaAporte } from "./PaginaAporte";
 
+vi.mock("next/navigation", () => ({ usePathname: () => "/pago/t1" }));
+
 const resumen = {
   reserva: { id: "r1", estado: "creada", monto: 20000 },
   cancha: { nombre: "La Bombonera", numeroSinpe: "88887777" },
@@ -9,7 +11,7 @@ const resumen = {
   organizadorNombre: "Ana",
   cantidadAportes: 3,
   montoPorAporte: 6667,
-  confirmados: 0,
+  aportesConfirmados: 0,
   motivoRechazo: null as string | null,
   aportes: [] as { id: string; nombre: string; estado: string }[],
 };
@@ -42,7 +44,7 @@ describe("PaginaAporte", () => {
     localStorage.setItem("dale-aporte-t1", JSON.stringify({ id: "a9", monto: 6666 }));
     responder({ aportes: [{ id: "a9", nombre: "Beto", estado: "comprobante_subido" }] });
     render(<PaginaAporte token="t1" />);
-    expect(await screen.findByText(/Comprobante enviado/)).toBeTruthy();
+    expect(await screen.findByText(/ya enviaste tu parte/)).toBeTruthy();
     expect(screen.queryByLabelText(/nombre/i)).toBeNull();
   });
 
@@ -59,5 +61,59 @@ describe("PaginaAporte", () => {
     render(<PaginaAporte token="t1" />);
     expect(await screen.findByText(/no hace falta pagar/)).toBeTruthy();
     expect(screen.queryByLabelText(/nombre/i)).toBeNull();
+  });
+
+  const conMio = (estado: string) => {
+    localStorage.setItem("dale-aporte-t1", JSON.stringify({ id: "a9", monto: 6666 }));
+    return { aportes: [{ id: "a9", nombre: "Beto", estado }] };
+  };
+
+  test("al terminar hay una salida y los datos del partido", async () => {
+    responder(conMio("comprobante_subido"));
+    render(<PaginaAporte token="t1" />);
+    const salida = await screen.findByRole("link", { name: "Conocer Dale Cancha" });
+    expect(salida.getAttribute("href")).toBe("/");
+    expect(screen.getByText("La Bombonera")).toBeTruthy();
+    expect(screen.getByText(/6:00/)).toBeTruthy();
+  });
+
+  test("con sesión abierta la salida lleva a la app", async () => {
+    responder(conMio("comprobante_subido"));
+    render(<PaginaAporte token="t1" conSesion />);
+    expect(await screen.findByRole("link", { name: "Ir a Dale Cancha" })).toBeTruthy();
+  });
+
+  test("tocar pagar por otra persona no pierde el pago propio", async () => {
+    responder(conMio("comprobante_subido"));
+    render(<PaginaAporte token="t1" />);
+    fireEvent.click(await screen.findByRole("button", { name: /otra persona/ }));
+    expect(screen.getByLabelText(/nombre/i)).toBeTruthy();
+    expect(JSON.parse(localStorage.getItem("dale-aporte-t1")!).id).toBe("a9");
+    fireEvent.click(screen.getByRole("button", { name: "Volver a mi pago" }));
+    expect(screen.getByText(/ya enviaste tu parte/)).toBeTruthy();
+  });
+
+  test("con el monto completo no ofrece pagar por otra persona", async () => {
+    responder({ ...conMio("confirmado"), montoPorAporte: 0 });
+    render(<PaginaAporte token="t1" />);
+    expect(await screen.findByText(/Tu parte ya está pagada/)).toBeTruthy();
+    expect(screen.queryByRole("button", { name: /otra persona/ })).toBeNull();
+  });
+
+  test("con la reserva confirmada el link sigue mostrando el partido", async () => {
+    responder({ ...conMio("confirmado"), reserva: { ...resumen.reserva, estado: "confirmada" } });
+    render(<PaginaAporte token="t1" />);
+    expect(await screen.findByRole("heading", { name: "El partido está confirmado" })).toBeTruthy();
+    expect(screen.getByText("La Bombonera")).toBeTruthy();
+    expect(screen.getByRole("link", { name: "Conocer Dale Cancha" })).toBeTruthy();
+  });
+
+  test("al volver a la página se entera de que confirmaron su pago", async () => {
+    responder(conMio("comprobante_subido"));
+    render(<PaginaAporte token="t1" />);
+    await screen.findByText(/ya enviaste tu parte/);
+    responder(conMio("confirmado"));
+    fireEvent(document, new Event("visibilitychange"));
+    expect(await screen.findByText(/Tu parte ya está pagada/)).toBeTruthy();
   });
 });

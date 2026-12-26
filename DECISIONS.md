@@ -3,6 +3,14 @@
 Ver SPEC.md 10.7. Registro breve de decisiones no cubiertas explícitamente por
 SPEC.md, para que el siguiente agente no tenga que re-descubrir el contexto.
 
+## 2026-12-25 — El link de pago termina en una pantalla de cierre
+
+**Qué:** quien paga su parte por `/pago/[token]` ve "Listo, ya enviaste tu parte", los datos del partido y una salida a la app (`CierreAporte.tsx`). El link sigue sirviendo después: dice si el pago está en revisión, confirmado o rechazado, y si el partido se confirmó, se jugó o se canceló. "Pagar la parte de otra persona" es secundario y no borra el pago propio hasta anotar el nuevo.
+
+**Por qué:** Julián notó (25 dic) que al terminar el único botón era pagar otra vez. La página se pensó para alguien sin cuenta que paga y cierra, y quedó fuera del rediseño del jugador. Eligió el cierre sin pedir cuenta. Plan en `odd/tasks/cierre-pago-amigo.md`.
+
+A quien pagó un partido cancelado se le dice que lo hable con quien organiza: la devolución sigue siendo una decisión abierta.
+
 ## 2026-12-24 — Navegación: menú siempre a la vista y enlaces directos
 
 **Qué:** el menú de abajo del jugador se ve en todas sus pantallas (antes solo en las cuatro pestañas), también en la de pago. La Agenda del dueño acepta `?hora=18:00` y abre esa hora; Inicio, la lista de reservas y la ficha de un cliente enlazan así (`rutaDeHora`). Mis reservas guarda la pestaña en `?ver=historial`. Perfil lleva un contador de solicitudes de amistad.

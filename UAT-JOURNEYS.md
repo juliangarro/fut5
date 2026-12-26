@@ -92,7 +92,8 @@ Status: ⬜ — new spec, same file as A8.
 5. **Expect**: the aporte moves to "En revisión"; the organizer's reservation screen shows the running tally of aportes and their individual states.
 6. AdminCancha opens the validaciones queue → sees the aporte separately from a plain-comprobante reserva (`ColaAportes`, distinct from `ColaValidacion`) → confirms it.
 7. **Expect**: aporte flips to "Pagó" everywhere, without reload.
-8. Edge case: this feature is gated by a feature flag (`cobroGrupalHabilitado`) — confirm the UI to start a cobro grupal simply doesn't appear when the flag is off, rather than erroring.
+8. **Expect** (friend, after sending): "Listo, ya enviaste tu parte", the match details and a way out ("Conocer Dale Cancha", or "Ir a Dale Cancha" with a session). Reopening the link later shows the current state of the payment and the match.
+9. Edge case: this feature is gated by a feature flag (`cobroGrupalHabilitado`) — confirm the UI to start a cobro grupal simply doesn't appear when the flag is off, rather than erroring.
 
 Status: ⬜ — new spec: `e2e/futbolero-cobro-grupal.spec.ts`. Highest-complexity journey in the app (public unauthenticated route + a second approval queue) — prioritize this one.
 
