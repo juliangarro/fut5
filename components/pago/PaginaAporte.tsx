@@ -1,12 +1,14 @@
 "use client";
 
 import Link from "@/components/shared/Enlace";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { CierreAporte } from "@/components/pago/CierreAporte";
 import { Aviso } from "@/components/shared/Aviso";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { comprimirImagen } from "@/lib/comprimirImagen";
+import { yaEmpezoCR } from "@/lib/fecha";
 import { formatearColones, formatearFechaLarga, formatearRangoHoras, iniciales } from "@/lib/formato";
 import { formatearTelefono } from "@/lib/telefono";
 import { Paperclip } from "lucide-react";
@@ -252,36 +254,74 @@ function UploaderAporte({
   );
 }
 
-export function PaginaAporte({ token }: { token: string }) {
+export function PaginaAporte({ token, conSesion = false }: { token: string; conSesion?: boolean }) {
   const [resumen, setResumen] = useState<Resumen | null | "error">(null);
   const [mio, setMio] = useState<(MiAporte & { estado: string }) | null>(null);
   const [perdido, setPerdido] = useState(false);
+  const [pagandoOtra, setPagandoOtra] = useState(false);
 
-  useEffect(() => {
+  // El resumen del cobro y, si este teléfono ya se anotó, cómo va su pago.
+  const cargar = useCallback(() => {
     const guardado = leerMiAporte(token);
-    fetch(`/api/pago/${token}${guardado ? `?aporte=${guardado.id}` : ""}`)
+    return fetch(`/api/pago/${token}${guardado ? `?aporte=${guardado.id}` : ""}`)
       .then((res) => (res.ok ? res.json() : Promise.reject()))
       .then((r: Resumen) => {
+        // Se anotó otro pago mientras llegaba la respuesta: esta ya no vale.
+        if (leerMiAporte(token)?.id !== guardado?.id) return;
         const vigente = guardado && r.aportes.find((a) => a.id === guardado.id);
         if (vigente) setMio({ ...guardado, estado: vigente.estado });
         setResumen(r);
-      })
-      .catch(() => setResumen("error"));
+      });
   }, [token]);
+
+  useEffect(() => {
+    cargar().catch(() => setResumen("error"));
+  }, [cargar]);
+
+  const enviado = mio?.estado === "comprobante_subido" || mio?.estado === "confirmado";
+
+  // Quien deja la página abierta y vuelve ve cómo va su pago, sin recargar.
+  useEffect(() => {
+    if (!enviado) return;
+    const alVolver = () => {
+      if (document.visibilityState === "visible") cargar().catch(() => {});
+    };
+    document.addEventListener("visibilitychange", alVolver);
+    return () => document.removeEventListener("visibilitychange", alVolver);
+  }, [enviado, cargar]);
 
   if (resumen === null) return <Cargando />;
   if (resumen === "error") return <LinkNoEncontrado />;
-  if (resumen.reserva.estado !== "creada") {
+  if (resumen.reserva.estado !== "creada" || (enviado && !pagandoOtra)) {
     return (
-      <div className="mx-auto max-w-md px-5 pt-16">
-        <Aviso tono="info">{mensajeReservaCerrada(resumen.reserva.estado)}</Aviso>
-      </div>
+      <CierreAporte
+        situacion={{
+          reserva: resumen.reserva.estado,
+          aporte: mio?.estado ?? null,
+          jugado: yaEmpezoCR(resumen.slot.fecha, resumen.slot.horaFin),
+          motivoRechazo: resumen.motivoRechazo,
+        }}
+        canchaNombre={resumen.cancha?.nombre ?? "Cancha"}
+        slot={resumen.slot}
+        organizadorNombre={resumen.organizadorNombre}
+        confirmados={resumen.aportesConfirmados}
+        cantidad={resumen.cantidadAportes}
+        conSesion={conSesion}
+        onPagarOtra={resumen.reserva.estado === "creada" && resumen.montoPorAporte > 0 ? () => irA(true) : undefined}
+      />
     );
+  }
+
+  // El cierre y el formulario son la misma ruta: se vuelve arriba a mano.
+  function irA(otra: boolean) {
+    setPagandoOtra(otra);
+    window.scrollTo(0, 0);
   }
 
   function empezar(aporte: MiAporte) {
     guardarMiAporte(token, aporte);
     setPerdido(false);
+    setPagandoOtra(false);
     setMio({ ...aporte, estado: "pendiente" });
   }
 
@@ -289,14 +329,12 @@ export function PaginaAporte({ token }: { token: string }) {
     guardarMiAporte(token, null);
     setMio(null);
     // Lo que falta pudo cambiar mientras tanto.
-    fetch(`/api/pago/${token}`)
-      .then((res) => (res.ok ? res.json() : null))
-      .then((r) => r && setResumen(r))
-      .catch(() => {});
+    cargar().catch(() => {});
   }
 
-  const enviado = mio?.estado === "comprobante_subido" || mio?.estado === "confirmado";
-  const cubierto = !mio && resumen.montoPorAporte === 0;
+  // Al pagar por otra persona, el pago propio queda guardado hasta anotar el nuevo.
+  const actual = pagandoOtra ? null : mio;
+  const cubierto = !actual && resumen.montoPorAporte === 0;
   const otros = resumen.aportes.filter((a) => a.estado === "confirmado").slice(0, 3);
 
   return (
@@ -327,11 +365,11 @@ export function PaginaAporte({ token }: { token: string }) {
         )}
       </div>
 
-      {!enviado && resumen.montoPorAporte > 0 && (
+      {resumen.montoPorAporte > 0 && (
       <div className="flex flex-col items-center gap-1 rounded-card bg-terracota-100 px-[18px] py-5 text-center">
         <span className="text-[12px] font-semibold text-terracota-800">Te toca pagar</span>
         <span className="text-[34px] font-extrabold text-terracota-900">
-          {formatearColones(mio?.monto ?? resumen.montoPorAporte)}
+          {formatearColones(actual?.monto ?? resumen.montoPorAporte)}
         </span>
         {resumen.cancha && (
           <div className="mt-1.5 flex w-full items-center justify-between gap-3 rounded-[14px] bg-white px-3.5 py-2.5">
@@ -351,27 +389,16 @@ export function PaginaAporte({ token }: { token: string }) {
       </div>
       )}
 
-      {perdido && !mio && (
+      {perdido && !actual && (
         <Aviso tono="atencion">No encontramos tu registro anterior. Escribí tu nombre otra vez y enviá la misma captura.</Aviso>
       )}
       {cubierto ? (
         <Aviso tono="info">Ya se completó el monto de este partido, así que no hace falta pagar.</Aviso>
-      ) : !mio ? (
+      ) : !actual ? (
         <FormularioNombre token={token} montoPorAporte={resumen.montoPorAporte} onListo={empezar} />
-      ) : enviado ? (
-        <>
-          <Aviso tono="exito">
-            {mio.estado === "confirmado"
-              ? "La cancha ya confirmó tu pago."
-              : "Comprobante enviado. El organizador ya lo ve y la cancha lo va a revisar."}
-          </Aviso>
-          <Button type="button" variant="ghost" onClick={soltar}>
-            Pagar la parte de otra persona
-          </Button>
-        </>
       ) : (
         <>
-          {mio.estado === "rechazado" && (
+          {actual.estado === "rechazado" && (
             <Aviso tono="error">La cancha rechazó tu comprobante{resumen.motivoRechazo ? `: “${resumen.motivoRechazo}”` : ""}. Revisá el pago y enviá la captura de nuevo.</Aviso>
           )}
           {resumen.montoPorAporte === 0 && (
@@ -381,8 +408,12 @@ export function PaginaAporte({ token }: { token: string }) {
           )}
           <UploaderAporte
             token={token}
-            aporteId={mio.id}
-            onEnviado={() => setMio({ ...mio, estado: "comprobante_subido" })}
+            aporteId={actual.id}
+            onEnviado={() => {
+              setMio({ ...actual, estado: "comprobante_subido" });
+              window.scrollTo(0, 0);
+              cargar().catch(() => {});
+            }}
             onPerdido={() => {
               setPerdido(true);
               soltar();
@@ -391,18 +422,16 @@ export function PaginaAporte({ token }: { token: string }) {
         </>
       )}
 
+      {pagandoOtra && (
+        <button type="button" onClick={() => irA(false)} className="min-h-11 text-[15px] font-semibold text-terracota-700">
+          Volver a mi pago
+        </button>
+      )}
+
       <Aviso tono="info">
         No necesitás cuenta ni instalar nada. Tu comprobante queda ligado a esta reserva y el
         organizador lo ve al instante.
       </Aviso>
     </div>
   );
-}
-
-// Qué decirle a quien abre el link cuando ya no hay nada que pagar.
-export function mensajeReservaCerrada(estado: string): string {
-  if (estado === "cancelada") return "Este partido se canceló, así que no hace falta pagar.";
-  if (estado === "expirada" || estado === "rechazada") return "Esta reserva ya no está activa, así que no hace falta pagar.";
-  if (estado === "pendiente_validacion") return "Quien organiza ya mandó el pago completo, así que no hace falta pagar por acá.";
-  return "Esta reserva ya está pagada, así que no hace falta pagar por acá.";
 }
