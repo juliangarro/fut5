@@ -76,6 +76,9 @@ function pagoQueManda(reserva: string, pagos: { estado: string; motivoRechazo?: 
   };
 }
 
+const PRINCIPAL = cn(buttonVariants({ size: "lg" }), "w-full");
+const SECUNDARIO = "flex min-h-11 items-center justify-center text-[15px] font-semibold text-terracota-700";
+
 const TONO = {
   listo: { icono: Check, circulo: "bg-sage-700" },
   espera: { icono: Hourglass, circulo: "bg-terracota-700" },
@@ -108,7 +111,9 @@ export function CierreAporte({
   conSesion: boolean;
   otroPago?: { texto: string; alTocar: () => void };
 }) {
-  const { tono, titulo, texto } = mensajeCierre({ reserva, jugado, ...pagoQueManda(reserva, pagos) });
+  const situacion = { reserva, jugado, ...pagoQueManda(reserva, pagos) };
+  const { tono, titulo, texto } = mensajeCierre(situacion);
+  const faltaOtro = reserva === "creada" && situacion.faltaOtro;
   const { icono: Icono, circulo } = TONO[tono];
 
   return (
@@ -145,12 +150,13 @@ export function CierreAporte({
           </ul>
         </div>
       )}
-      <div className="flex flex-col gap-1">
-        <Link href="/" className={cn(buttonVariants({ size: "lg" }), "w-full")}>
+      {/* Si algo quedó sin terminar, eso va primero; si no, salir. */}
+      <div className={cn("flex gap-1", faltaOtro ? "flex-col-reverse" : "flex-col")}>
+        <Link href="/" className={faltaOtro ? SECUNDARIO : PRINCIPAL}>
           {conSesion ? "Ir a Dale Cancha" : "Conocer Dale Cancha"}
         </Link>
         {otroPago && (
-          <button type="button" onClick={otroPago.alTocar} className="min-h-11 text-[15px] font-semibold text-terracota-700">
+          <button type="button" onClick={otroPago.alTocar} className={faltaOtro ? PRINCIPAL : SECUNDARIO}>
             {otroPago.texto}
           </button>
         )}
