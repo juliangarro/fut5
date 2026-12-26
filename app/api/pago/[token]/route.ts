@@ -52,12 +52,10 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
   }
   const confirmados = (aportes ?? []).filter((a) => a.estado === "confirmado").length;
 
-  // El motivo es solo para quien trae el id de su propio aporte.
-  const miAporteId = new URL(request.url).searchParams.get("aporte");
-  const motivoRechazo = aportes?.find((a) => a.id === miAporteId && a.estado === "rechazado")?.motivo_rechazo ?? null;
+  // El motivo es solo para quien trae el id de sus propios aportes (uno o varios, con coma).
+  const mios = new Set(new URL(request.url).searchParams.get("aporte")?.split(",") ?? []);
 
   return NextResponse.json({
-    motivoRechazo,
     reserva: { id: reserva.id, estado: reserva.estado, monto: reserva.monto },
     cancha: cancha ? { nombre: cancha.nombre, numeroSinpe: cancha.numero_sinpe } : null,
     slot: { fecha: slot.fecha, horaInicio: slot.hora_inicio, horaFin: slot.hora_fin },
@@ -66,6 +64,11 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
     montoPorAporte,
     aportesConfirmados: confirmados,
     // Solo nombre y estado — nunca teléfono ni comprobante de otros aportes acá.
-    aportes: (aportes ?? []).map((a) => ({ id: a.id, nombre: a.nombre, estado: a.estado })),
+    aportes: (aportes ?? []).map((a) => ({
+      id: a.id,
+      nombre: a.nombre,
+      estado: a.estado,
+      ...(mios.has(a.id) && a.estado === "rechazado" ? { motivoRechazo: a.motivo_rechazo } : {}),
+    })),
   });
 }
